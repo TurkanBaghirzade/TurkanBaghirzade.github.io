@@ -79,7 +79,7 @@ window.PORTFOLIO_DATA = {
     castleTitle: "Castle World",
     castleKicker: "A new world opens",
     castleHeading: "Welcome to the<br><span>Castle World.</span>",
-    castleIntro: "Explore the Holberton and ADA castles, or visit the Skills Garden to collect languages and hobbies."
+    castleIntro: "Explore the two castles, then follow the path to the mine where my skills and hobbies are waiting to be uncovered."
   },
   libraries: {
     school: {
@@ -154,21 +154,53 @@ window.PORTFOLIO_DATA = {
     }
   },
   skillsScene: {
-    title: "Skills Garden",
-    subtitle: "PROGRAMMING LANGUAGES · HOBBIES",
+    title: "The Skill Mine",
+    subtitle: "SKILLS AND HOBBIES · UNEARTHED ONE BY ONE",
     background: "picture/skills.jpeg",
-    intro: "Explore six glowing markers. Open a card to collect it in your Magic Bag.",
+    intro: "Take the pickaxe and uncover my skills and hobbies, one buried sparkle at a time.",
     magicBag: {
-      title: "Magic Bag",
-      empty: "Open a glowing object to collect your first skill."
+      title: "Treasures",
+      diamondLabel: "Battle diamonds",
+      empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure."
     },
     items: [
-      { id: "skill-c", icon: "C", label: "C", title: "C", x: 0.19, y: 0.39, walkX: 0.15, walkY: 0.88, fields: [{ label: "About C", value: "Placeholder: write your own short note about C here." }] },
-      { id: "skill-python", icon: "🐍", label: "Python", title: "Python", x: 0.4, y: 0.42, walkX: 0.39, walkY: 0.88, fields: [{ label: "About Python", value: "Placeholder: write your own short note about Python here." }] },
-      { id: "skill-html", icon: "🌐", label: "HTML", title: "HTML", x: 0.61, y: 0.39, walkX: 0.62, walkY: 0.88, fields: [{ label: "About HTML", value: "Placeholder: write your own short note about HTML here." }] },
-      { id: "skill-css", icon: "✿", label: "CSS", title: "CSS", x: 0.82, y: 0.43, walkX: 0.84, walkY: 0.88, fields: [{ label: "About CSS", value: "Placeholder: write your own short note about CSS here." }] },
-      { id: "hobby-badminton", icon: "🏸", label: "Badminton", title: "Badminton", x: 0.32, y: 0.62, walkX: 0.3, walkY: 0.92, fields: [{ label: "About badminton", value: "Placeholder: write your own short note about badminton here." }] },
-      { id: "hobby-drawing", icon: "🎨", label: "Drawing", title: "Drawing", x: 0.7, y: 0.62, walkX: 0.7, walkY: 0.92, fields: [{ label: "About drawing", value: "Placeholder: write your own short note about drawing here." }] }
+      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Programming skill", description: "I built projects in C during my nine-month computer science program at Holberton School.", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
+      { id: "skill-python", icon: "🐍", label: "Python", title: "Python", category: "Programming skill", description: "Python is one of the languages I used for projects during my computer science studies.", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
+      { id: "skill-html", icon: "🌐", label: "HTML", title: "HTML", category: "Web development", description: "I use HTML as part of my web front-end work.", x: 0.72, y: 0.62, walkX: 0.72, walkY: 0.84 },
+      { id: "skill-css", icon: "✿", label: "CSS", title: "CSS", category: "Web development", description: "I use CSS as part of my web front-end work.", x: 0.9, y: 0.62, walkX: 0.9, walkY: 0.84 },
+      { id: "skill-shell", icon: ">_", label: "Shell", title: "Shell", category: "Programming skill", description: "I worked on Shell projects during my computer science program at Holberton School.", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 },
+      { id: "skill-git", icon: "⌘", label: "Git & GitHub", title: "Git & GitHub", category: "Development tools", description: "I use Git and GitHub to manage and share my project work.", x: 0.28, y: 0.73, walkX: 0.28, walkY: 0.88 },
+      { id: "hobby-badminton", icon: "🏸", label: "Badminton", title: "Badminton", category: "Hobby", description: "I enjoy playing badminton.", x: 0.72, y: 0.73, walkX: 0.72, walkY: 0.88 },
+      { id: "hobby-drawing", icon: "🎨", label: "Drawing", title: "Drawing", category: "Hobby", description: "I enjoy drawing.", x: 0.9, y: 0.73, walkX: 0.9, walkY: 0.88 }
+    ]
+  },
+  bossBattle: {
+    title: "The Ice Queen's Challenge",
+    playerHp: 100,
+    queenHp: 100,
+    diamondsPerTreasure: 2,
+    reviveThreshold: 20,
+    reviveAmount: 50,
+    maxRevives: 2,
+    powers: [
+      { id: "light-strike", name: "Light Strike", cost: 2, damage: 34, description: "A focused burst of fairy light." },
+      { id: "prism-burst", name: "Prism Burst", cost: 4, damage: 60, description: "A brilliant wave of refracted light." },
+      { id: "fairy-ward", name: "Fairy Ward", cost: 2, block: 24, description: "Soften the Ice Queen's next attack." }
+    ],
+    queenAttacks: [
+      { name: "Frost Shards", damage: 38 },
+      { name: "Glacier Wave", damage: 42 },
+      { name: "Winter's Grasp", damage: 34 }
+    ],
+    questions: [
+      { skillId: "skill-c", prompt: "Which programming language did you learn in the mine?" },
+      { skillId: "skill-python", prompt: "Which language did you use for computer science projects?" },
+      { skillId: "skill-html", prompt: "Which language helps structure web pages?" },
+      { skillId: "skill-css", prompt: "Which tool do you use to style web pages?" },
+      { skillId: "skill-shell", prompt: "Which skill did you use for command-line projects?" },
+      { skillId: "skill-git", prompt: "Which tools help you track and share code changes?" },
+      { skillId: "hobby-badminton", prompt: "Which racket sport do you enjoy playing?" },
+      { skillId: "hobby-drawing", prompt: "Which creative hobby do you enjoy?" }
     ]
   },
   sceneNavigation: {
@@ -176,7 +208,7 @@ window.PORTFOLIO_DATA = {
       { id: "home", label: "Home" },
       { id: "university", label: "University Library" },
       { id: "school", label: "School Library" },
-      { id: "skills", label: "Skills" }
+      { id: "mine", label: "Mine" }
     ],
     progressLabel: "Scenes visited"
   },
