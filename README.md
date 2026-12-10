@@ -4,10 +4,10 @@ A personal portfolio for sharing my studies, interests, and project work. The si
 
 ## Pages and features
 
-- **Home (`index.html`):** a normal, scrollable portfolio homepage with a first visit choice between the classic site and the game.
+- **Home (`index.html`):** a normal, scrollable portfolio homepage with a first visit choice between the site and game, using the portfolio’s dark violet theme.
 - **Game (`game.html`):** the full-screen fairy game entry. The Classic view link returns to the normal homepage.
-- **My journey (`about.html`):** the portal world, real portrait, fairy concept, education, interests, and interactive quest tracker.
-- **Projects (`projects.html`):** the workshop world and hackathon/coursework project cards, with my role or contribution where available.
+- **My journey (`about.html`):** my portrait and fairy avatar, education, skills, hobbies, selected projects, and volunteer experience, arranged in a dark violet theme.
+- **Projects (`projects.html`):** coursework and team projects, including Logic Gates, Hour of Code, Robotics, CareerAI, Encore, GoGarabakh, and AI4 Business Management. Uploaded project photos and available repository links are included in the same dark violet theme.
 - **Exploration:** click or drag on the ground to walk, or use arrow keys/WASD. Open the glowing gate by clicking, pressing E nearby, or scrolling; explore the library, interact with its books, blackboard, trophy shelf, and sketchbook, then use its exit to return outside.
 - **Responsive layout:** navigation and content adapt to smaller screens, with reduced-motion support.
 
@@ -27,17 +27,22 @@ The quest tracker saves progress in the visitor's browser using `localStorage`. 
 ├── js/
 │   └── data.js
 ├── picture/
-│   ├── Turkan.jpeg
+│   ├── Turkan-portrait.jpg
 │   ├── background.jpeg
 │   ├── contact.jpeg
 │   ├── home.jpeg
 │   ├── library.jpeg
 │   ├── personality.jpeg
 │   ├── projects.jpeg
-│   └── skills.jpeg
+│   ├── skills.jpeg
+│   └── projects_pictures/
+│       ├── project_1.jpg
+│       ├── project_2.jpg
+│       └── project_3.jpg
 ├── assets/
 │   ├── fairy-avatar.svg
 │   └── turkan-fairy.png
+├── .gitignore
 └── README.md
 ```
 
@@ -54,6 +59,6 @@ Open `index.html` in a browser. No build step or package installation is require
 
 ## Project notes
 
-Project descriptions are based on my current recollection of my work. Robotics is marked as upcoming because I have not started it yet. I will add details and project images after I have completed that work.
+Project descriptions are based on my studies, project photos, and the details I provided. The optimized JPEG project images are used on the site; the original photo uploads are preserved locally and excluded from Git. Personal CV files under `picture/cv/` are also excluded from Git and are not part of the public website.
 
 This repository contains the website source. The full AI conversation export required by the course is a separate submission item and should be exported from the AI chat interface.

@@ -132,6 +132,7 @@ if (stage && player) {
   let y = stage.clientHeight * 0.84;
   let targetX = x;
   let targetY = y;
+  let walkingSpeed = 0;
   let walking = false;
   let entering = false;
   let transitioning = false;
@@ -397,7 +398,8 @@ if (stage && player) {
     player.style.top = `${y - player.offsetHeight}px`;
     player.style.bottom = "auto";
     player.style.transform = "none";
-    const pixieX = Math.max(20, Math.min(width - 20, x + (player.classList.contains("faces-left") ? -45 : 45)));
+    const pixieOffset = player.offsetWidth * 0.45;
+    const pixieX = Math.max(20, Math.min(width - 20, x + (player.classList.contains("faces-left") ? -pixieOffset : pixieOffset)));
     pixie.style.left = `${pixieX}px`;
     pixie.style.top = `${Math.max(104, y - player.offsetHeight * 0.72)}px`;
   }
@@ -408,6 +410,7 @@ if (stage && player) {
     const floorTop = currentLibrary || mineWorld ? 0.73 : 0.56;
     targetY = Math.max(stage.clientHeight * floorTop, Math.min(walkBottom(), py));
     arrivalAction = action;
+    if (!walking) walkingSpeed = 0;
     walking = true;
     player.classList.add("is-moving");
     player.classList.toggle("faces-left", targetX < x);
@@ -425,6 +428,7 @@ if (stage && player) {
     gate.classList.add("is-opening");
     targetX = stage.clientWidth * 0.51;
     targetY = stage.clientHeight * 0.75;
+    walkingSpeed = 0;
     walking = true;
     player.classList.add("is-moving");
     player.classList.toggle("faces-left", targetX < x);
@@ -623,19 +627,13 @@ if (stage && player) {
     if (transitioning || digging || currentLibrary || mineWorld || battleWorld) return;
     const library = sceneDefinition(id);
     if (!library) return;
-    if (doorButton?.classList.contains("castle-object")) {
-      const flyToDoor = () => {
-        player.classList.remove("is-flying");
-        enterLibrary(id, null);
-      };
-      const doorX = doorButton.offsetLeft + doorButton.offsetWidth / 2;
-      const doorY = doorButton.offsetTop + doorButton.offsetHeight * 0.78;
-      player.classList.add("is-flying");
-      requestWalk(doorX, doorY, flyToDoor);
-      return;
-    }
     transitioning = true;
-    doorButton.classList.add("is-opening");
+    walking = false;
+    walkingSpeed = 0;
+    arrivalAction = null;
+    controls.clear();
+    player.classList.remove("is-moving", "is-flying");
+    doorButton?.classList.add("is-opening");
     if (liveMessage) liveMessage.textContent = `Opening ${library.title}.`;
     fade.classList.add("is-active");
     window.setTimeout(() => {
@@ -682,7 +680,7 @@ if (stage && player) {
     const hotspotLayer = libraryLayer.querySelector(".library-hotspots");
     library.items.forEach((item) => {
       const button = makeSceneObject(item, `scene-object library-object library-object-${item.id}`, hotspotLayer);
-      button.addEventListener("click", () => walkToLibraryObject(item));
+      button.addEventListener("click", () => openLibraryCard(item));
     });
     const exit = { id: "library-exit", icon: "🚪", label: "Return to Castle World", x: 0.09, y: 0.73, walkX: 0.15, walkY: 0.89 };
     const exitButton = makeSceneObject(exit, "scene-object scene-object-exit library-exit", hotspotLayer);
@@ -702,15 +700,8 @@ if (stage && player) {
     card.querySelector(".library-card-close").addEventListener("click", closeLibraryCard);
   }
 
-  function walkToLibraryObject(item) {
-    if (transitioning || !currentLibrary || cardOverlay?.hidden === false) return;
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
-    requestWalk(item.walkX * width, item.walkY * height, () => openLibraryCard(item));
-  }
-
   function openLibraryCard(item) {
-    if (!cardOverlay || cardOverlay.hidden === false) return;
+    if (transitioning || !currentLibrary || !cardOverlay || cardOverlay.hidden === false) return;
     const library = sceneDefinition();
     const card = cardOverlay.querySelector(".library-info-card");
     const image = card.querySelector(".library-card-media img");
@@ -745,6 +736,9 @@ if (stage && player) {
     }
     cardOverlay.hidden = false;
     walking = false;
+    walkingSpeed = 0;
+    targetX = x;
+    targetY = y;
     arrivalAction = null;
     controls.clear();
     player.classList.remove("is-moving");
@@ -961,6 +955,7 @@ if (stage && player) {
     const direction = [...controls].reduce((sum, key) => [sum[0] + keyDirections.get(key)[0], sum[1] + keyDirections.get(key)[1]], [0, 0]);
 
     if (!entering && (direction[0] || direction[1])) {
+      walkingSpeed = 0;
       const length = Math.hypot(direction[0], direction[1]) || 1;
       x = Math.max(width * 0.04, Math.min(width * 0.96, x + (direction[0] / length) * 235 * dt));
       y = Math.max(height * (currentLibrary || mineWorld ? 0.73 : 0.56), Math.min(walkBottom(), y + (direction[1] / length) * 235 * dt));
@@ -970,11 +965,16 @@ if (stage && player) {
       const dx = targetX - x;
       const dy = targetY - y;
       const distance = Math.hypot(dx, dy);
-      const step = (entering ? 270 : 225) * dt;
-      if (distance <= step + 1) {
+      const maxSpeed = entering ? 270 : 235;
+      const desiredSpeed = Math.min(maxSpeed, Math.sqrt(2 * 1250 * distance));
+      const speedChange = Math.min(Math.abs(desiredSpeed - walkingSpeed), 1250 * dt);
+      walkingSpeed += Math.sign(desiredSpeed - walkingSpeed) * speedChange;
+      const step = walkingSpeed * dt;
+      if (distance <= Math.max(step, 1)) {
         x = targetX;
         y = targetY;
         walking = false;
+        walkingSpeed = 0;
         player.classList.remove("is-moving");
         if (entering) revealCastle();
         else if (arrivalAction) {
@@ -1062,7 +1062,7 @@ if (stage && player) {
         if (nearby) {
           event.preventDefault();
           if (nearby.id === "library-exit") returnToCastle();
-          else walkToLibraryObject(nearby);
+          else openLibraryCard(nearby);
         }
         return;
       }
@@ -1085,6 +1085,7 @@ if (stage && player) {
     if (!keyDirections.has(event.key)) return;
     event.preventDefault();
     walking = false;
+    walkingSpeed = 0;
     arrivalAction = null;
     controls.add(event.key);
     player.classList.add("is-moving");

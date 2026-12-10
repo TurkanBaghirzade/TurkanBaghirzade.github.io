@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fff8fc">
-    <meta name="description" content="Turkan Baghirzade's education, skills, hobbies, and hackathon experience.">
+    <meta name="theme-color" content="#10091d">
+    <meta name="description" content="Turkan Baghirzade’s education, skills, projects, hobbies, and volunteer experience.">
     <title>My Journey | Turkan Baghirzade</title>
     <link rel="icon" href="assets/fairy-avatar.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=26">
-    <script src="js/data.js?v=9" defer></script>
+    <link rel="stylesheet" href="styles.css?v=32">
+    <script src="js/data.js?v=11" defer></script>
     <script src="script.js" defer></script>
+    <script src="js/about-book.js?v=2" defer></script>
   </head>
-  <body class="classic-page">
+  <body class="classic-page journey-page dark-portfolio">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="wordmark" href="index.html" aria-label="Turkan Baghirzade, home"><span class="wordmark-star" aria-hidden="true">✦</span><span>Turkan<span class="wordmark-dot">.</span></span></a>
@@ -24,31 +25,104 @@
       </div>
     </header>
     <main id="main">
-      <section class="classic-page-hero section-wrap">
-        <p class="eyebrow"><span class="eyebrow-line"></span><span data-copy="about.kicker"></span></p>
-        <h1 data-copy="about.title"></h1>
-        <p data-copy="about.intro"></p>
-      </section>
-      <section class="journey section-wrap page-section" aria-label="Education, skills, hobbies and experience">
-        <div class="journey-layout">
-          <div class="journey-story">
-            <article class="story-card about-photo-card">
-              <div class="identity-images"><div class="real-portrait"><img src="picture/Turkan.jpeg" alt="Turkan outdoors, wearing a yellow top"></div><img class="fairy-reference" src="picture/personality.jpeg" alt="Original sparkly fairy character concept"></div>
-              <div><p class="card-kicker">About me</p><h2>Me, in the real world</h2><p data-copy="about.cards.0"></p></div>
-            </article>
-            <article class="story-card"><span class="story-icon" aria-hidden="true">✧</span><div><p class="card-kicker">Education</p><h2>Where I’m learning</h2><p data-copy="about.cards.1"></p></div></article>
-            <article class="story-card"><span class="story-icon story-icon-peach" aria-hidden="true">⌘</span><div><p class="card-kicker">Skills</p><h2>Tools I’m exploring</h2><p data-copy="about.cards.2"></p></div></article>
-            <article class="story-card"><span class="story-icon story-icon-lilac" aria-hidden="true">♡</span><div><p class="card-kicker">Hobbies</p><h2>Outside the code</h2><p data-copy="about.cards.3"></p></div></article>
+      <section class="journey-hero section-wrap" aria-labelledby="journey-title">
+        <div class="journey-hero-copy">
+          <p class="journey-eyebrow"><span aria-hidden="true">✦</span><span data-copy="about.kicker"></span></p>
+          <h1 id="journey-title" data-copy="about.title"></h1>
+          <p class="journey-lead" data-copy="about.intro"></p>
+          <div class="journey-hero-tags" aria-label="Study areas">
+            <span>Information Technology</span>
+            <span>Computer Science</span>
           </div>
         </div>
+        <figure class="journey-portrait-card">
+          <img class="journey-portrait" src="picture/Turkan-portrait.jpg" alt="Turkan outdoors, wearing a yellow top">
+          <figcaption class="journey-photo-caption"><span>Turkan Baghirzade</span><span>ADA University · IT</span></figcaption>
+          <div class="journey-fairy-card">
+            <img src="picture/personality.jpeg" alt="Turkan’s original sparkly fairy character">
+            <span>My fairy avatar</span>
+          </div>
+          <span class="journey-orbit journey-orbit-one" aria-hidden="true"></span>
+          <span class="journey-orbit journey-orbit-two" aria-hidden="true"></span>
+        </figure>
       </section>
-      <section class="classic-hackathons section-wrap" aria-labelledby="hackathons-title">
-        <div class="section-heading"><p class="eyebrow"><span class="eyebrow-line"></span>Experience</p><h2 class="page-title" id="hackathons-title" data-copy="about.hackathonsTitle"></h2><p class="section-lead" data-copy="about.hackathonsIntro"></p></div>
-        <div class="hackathon-grid">
-          <article class="story-card"><p class="card-kicker">Hackathon</p><h3 data-copy="about.hackathons.0.title"></h3><p data-copy="about.hackathons.0.text"></p></article>
-          <article class="story-card"><p class="card-kicker">Hackathon</p><h3 data-copy="about.hackathons.1.title"></h3><p data-copy="about.hackathons.1.text"></p></article>
-          <article class="story-card"><p class="card-kicker">Gameathon</p><h3 data-copy="about.hackathons.2.title"></h3><p data-copy="about.hackathons.2.text"></p></article>
-          <article class="story-card"><p class="card-kicker">Hackathon</p><h3 data-copy="about.hackathons.3.title"></h3><p data-copy="about.hackathons.3.text"></p></article>
+      <section class="journey-section section-wrap" aria-labelledby="education-title">
+        <header class="journey-section-heading">
+          <p class="journey-eyebrow"><span aria-hidden="true">01</span> EDUCATION</p>
+          <h2 id="education-title" data-copy="about.educationTitle"></h2>
+        </header>
+        <div class="journey-education-grid">
+          <article class="journey-info-card">
+            <p class="journey-card-label" data-copy="about.education.0.label"></p>
+            <h3 data-copy="about.education.0.title"></h3>
+            <p class="journey-card-detail" data-copy="about.education.0.detail"></p>
+            <p class="journey-card-result"><span aria-hidden="true">✦</span><span data-copy="about.education.0.result"></span></p>
+          </article>
+          <article class="journey-info-card">
+            <p class="journey-card-label" data-copy="about.education.1.label"></p>
+            <h3 data-copy="about.education.1.title"></h3>
+            <p class="journey-card-detail" data-copy="about.education.1.detail"></p>
+            <p class="journey-card-result"><span aria-hidden="true">✦</span><span data-copy="about.education.1.result"></span></p>
+          </article>
+        </div>
+      </section>
+      <section class="journey-section section-wrap" aria-labelledby="toolkit-title">
+        <header class="journey-section-heading">
+          <p class="journey-eyebrow"><span aria-hidden="true">02</span> SKILLS & EVERYDAY LIFE</p>
+          <h2 id="toolkit-title">Tools I’m learning with.</h2>
+        </header>
+        <div class="journey-toolkit-grid">
+          <article class="journey-info-card journey-skills-card">
+            <p class="journey-card-label">MY TOOLKIT</p>
+            <h3>Skills I use and practise</h3>
+            <div class="journey-skill-groups">
+              <div><p>Programming</p><div class="journey-tags"><span>C</span><span>Python</span><span>JavaScript</span></div></div>
+              <div><p>Web</p><div class="journey-tags"><span>React</span><span>HTML5</span><span>CSS3</span></div></div>
+              <div><p>Tools</p><div class="journey-tags"><span>Linux</span><span>Shell</span><span>Git</span><span>GitHub</span></div></div>
+            </div>
+          </article>
+          <article class="journey-info-card journey-hobbies-card">
+            <p class="journey-card-label">WHEN I’M OFFLINE</p>
+            <h3>Outside class</h3>
+            <p class="journey-card-detail" data-copy="about.hobbies"></p>
+            <div class="journey-hobby-tags"><span>Badminton</span><span>Drawing</span></div>
+          </article>
+        </div>
+      </section>
+      <section class="journey-section section-wrap journey-experience-section" aria-labelledby="experience-title">
+        <header class="journey-section-heading">
+          <p class="journey-eyebrow"><span aria-hidden="true">03</span> SELECTED WORK</p>
+          <h2 id="experience-title" data-copy="about.experienceTitle"></h2>
+          <p class="journey-section-lead" data-copy="about.experienceIntro"></p>
+        </header>
+        <div class="journey-book" data-journey-book tabindex="-1" aria-label="Projects and experience book">
+          <div class="journey-book-spread">
+            <nav class="journey-book-index" aria-label="Project and experience chapters">
+              <div class="journey-book-index-heading">
+                <span aria-hidden="true">✦</span>
+                <div><p>THE ACADEMY ARCHIVE</p><h3>Choose a chapter</h3></div>
+              </div>
+              <div class="journey-book-tab-groups" data-book-tabs></div>
+              <p class="journey-book-hint">Select a chapter, or use the arrows to turn the pages.</p>
+            </nav>
+            <section class="journey-book-page" id="journey-book-page" role="tabpanel" tabindex="0" aria-label="Selected project or experience" data-book-page>
+              <span class="journey-book-sparkle journey-book-sparkle-one" aria-hidden="true">✦</span>
+              <span class="journey-book-sparkle journey-book-sparkle-two" aria-hidden="true">✧</span>
+              <header class="journey-book-page-heading">
+                <p data-book-category></p>
+                <p data-book-count aria-live="polite"></p>
+              </header>
+              <div class="journey-book-entry" data-book-entry></div>
+              <nav class="journey-book-controls" aria-label="Turn project and experience pages">
+                <button class="journey-book-arrow" type="button" data-book-previous aria-label="Previous entry">
+                  <span aria-hidden="true">←</span><span>Previous</span>
+                </button>
+                <button class="journey-book-arrow journey-book-arrow-next" type="button" data-book-next aria-label="Next entry">
+                  <span>Next</span><span aria-hidden="true">→</span>
+                </button>
+              </nav>
+            </section>
+          </div>
         </div>
       </section>
     </main>
