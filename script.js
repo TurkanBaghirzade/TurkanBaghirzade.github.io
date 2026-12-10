@@ -126,3 +126,19 @@ document.querySelectorAll(".play-game-button").forEach((link) => {
     }
   });
 });
+
+// A shared, lightweight stardust wipe for travel between portfolio worlds.
+const pageCurtain = document.createElement("div");
+pageCurtain.className = "page-stardust-transition";
+pageCurtain.setAttribute("aria-hidden", "true");
+document.body.append(pageCurtain);
+window.requestAnimationFrame(() => document.body.classList.add("page-arrived"));
+document.querySelectorAll('a[href$=".html"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const target = new URL(link.href, window.location.href);
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || target.origin !== location.origin || target.pathname === location.pathname || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    document.body.classList.add("page-leaving");
+    window.setTimeout(() => { window.location.href = target.href; }, 380);
+  });
+});

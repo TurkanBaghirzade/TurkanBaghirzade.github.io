@@ -2,48 +2,48 @@
 window.PORTFOLIO_DATA = {
   home: {
     kicker: "A curious mind in her making",
-    title: "Hi, I’m Turkan.<br><span>I make ideas feel possible.</span>",
-    intro: "CS student, builder, and hopeful AI tinkerer. I like turning ideas into useful things.",
-    note: "Still learning, building, and finding new things to be curious about.",
-    caption: "Computer science student · creative builder",
-    glance: ["CS learner", "Hackathon teammate", "Future AI builder", "Badminton + sketchbooks"],
-    welcomeKicker: "Welcome to my world",
-    welcome: "I'm Turkan, a computer science student who likes turning ideas into useful things. Follow the fairy trail to meet me, see what I’m learning, and explore my projects.",
+    title: "Hi, I’m Turkan.<br><span>I study IT at Ada University.</span>",
+    intro: "I studied Computer Science at Holberton School on a 100% scholarship and graduated with 94%.",
+    note: "Languages and tools: C, Python, JavaScript, HTML, CSS, Linux.",
+    caption: "IT student · Ada University",
+    glance: ["C", "Python", "JavaScript", "HTML · CSS · Linux"],
+    welcomeKicker: "About me",
+    welcome: "I study IT at Ada University.",
     gameTitle: "The first sparkle",
     gameLink: "Begin the adventure"
   },
   about: {
-    kicker: "My journey",
-    title: "A little learning, a lot of becoming.",
-    intro: "I’m building my path through computer science, team projects, and ideas for useful AI tools.",
-    hackathonsTitle: "Hackathons and team projects",
-    hackathonsIntro: "A few of the teams and ideas I’ve contributed to so far.",
+    kicker: "About me",
+    title: "I study IT at Ada University.",
+    intro: "I studied Computer Science at Holberton School on a 100% scholarship and graduated with 94%.",
+    hackathonsTitle: "Hackathons and projects",
+    hackathonsIntro: "My projects at Holberton School and the Urban Planning Ideathon.",
     hackathons: [
-      { title: "GoGarabakh", text: "A travel website with reservations, tours, an AI tour planner, and a KarabakhCoin concept. I contributed as a frontend developer." },
-      { title: "CareerAI", text: "A CV planning project where I worked across frontend and backend development." },
-      { title: "Encore", text: "A game-discovery service for rediscovering owned games, tracking free games and discounts, and choosing what to play next." },
-      { title: "AI for Business Management", text: "A hackathon idea to help businesses choose promising ideas more easily." }
+      { title: "Game Hackathon", text: "I gave the presentation and worked on the front end. TODO: date, team size, what we built." },
+      { title: "Career AI", text: "Our team built a program that analyzes CVs. I worked as the front-end developer and built the front end. TODO: date, team size, technologies." },
+      { title: "GoGarabakh", text: "A platform that brings together services in Karabakh. I worked on the front end. TODO: project link, technologies, team size." },
+      { title: "Urban Planning Ideathon", text: "Our team of 5 took part. Our project was called “Növbədə sən”. The idea: a paper with a QR code is posted at stops, and people scan it to take a place in the queue. TODO: organizer, date, English name, my role." }
     ],
     cards: [
-      "I’m Turkan, a computer science student building my own path one project at a time. I enjoy making useful things and bringing a little creativity to the process.",
-      "I completed Holberton School’s nine-month computer science program. I’m currently a first-year student at ADA University.",
-      "My current skills include C, Python, HTML, CSS, Shell, Git, and GitHub. I’m especially interested in building AI-powered tools.",
-      "I enjoy playing badminton and drawing. Both give me a welcome change of pace and room for new ideas."
+      "I study IT at Ada University.",
+      "I studied Computer Science at Holberton School on a 100% scholarship and graduated with 94%.",
+      "Languages and tools: C, Python, JavaScript, HTML, CSS, Linux.",
+      "My hobbies are badminton and drawing."
     ]
   },
   projects: [
-    { title: "Logic Gates", description: "For Project 1, I built an OR gate and helped with editing as part of this introductory course project.", role: "My contribution · OR gate", image: "picture/projects.jpeg", imageAlt: "Portfolio artwork used while a Logic Gates project screenshot is unavailable.", screenshotNote: "Project screenshot placeholder: replace this portfolio image with a Logic Gates screenshot when available." },
-    { title: "Hour of Code", description: "For Project 2, our team taught algorithms through Hour of Code, introducing step-by-step problem solving.", role: "My contribution · Teaching algorithms", image: "picture/skills.jpeg", imageAlt: "Portfolio artwork used while an Hour of Code project screenshot is unavailable.", screenshotNote: "Project screenshot placeholder: replace this portfolio image with an Hour of Code screenshot when available." },
-    { title: "Robotics", description: "Robotics has not started yet. I’ll add details here once I have begun the project.", role: "Coming soon", image: "picture/library.jpeg", imageAlt: "Portfolio artwork used while a Robotics project screenshot is unavailable.", screenshotNote: "Project screenshot placeholder: replace this portfolio image with a Robotics screenshot when available." },
-    { title: "GoGarabakh", description: "A hackathon travel project for exploring Karabakh, with tour and reservation ideas, an AI tour planner, and a KarabakhCoin concept.", role: "My role · Frontend developer" },
-    { title: "CareerAI", description: "A hackathon project focused on career planning with AI. I contributed to both frontend and backend development.", role: "My role · Frontend + backend" },
-    { title: "Encore", description: "A game-discovery web service that helps people find games to play, including games they already own.", role: "Team project" },
-    { title: "AI for Business Management", description: "A hackathon project exploring how AI could help with business management and decision-making.", role: "Team project" }
+    { title: "Logic Gates", description: "We built AND, OR and NOT gates on a breadboard.", role: "Ada University · Project 1", image: "", imageAlt: "", screenshotNote: "[Image placeholder]" },
+    { title: "Hour of AI", description: "We visited Children's Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm.", role: "Ada University · Project 2", image: "", imageAlt: "", screenshotNote: "[Image placeholder]" },
+    { title: "Robotics", description: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path.", role: "Ada University · Project 3", image: "", imageAlt: "", screenshotNote: "[Image placeholder]" },
+    { title: "Game Hackathon", description: "I gave the presentation and worked on the front end. TODO: date, team size, what we built.", role: "Holberton School", image: "", imageAlt: "", screenshotNote: "[Image placeholder]" },
+    { title: "Career AI", description: "Our team built a program that analyzes CVs. I worked as the front-end developer and built the front end. TODO: date, team size, technologies.", role: "Hackathon", image: "", imageAlt: "", screenshotNote: "[Image placeholder]" },
+    { title: "GoGarabakh", description: "A platform that brings together services in Karabakh. I worked on the front end. TODO: project link, technologies, team size.", role: "Final project · Holberton School", image: "", imageAlt: "", screenshotNote: "[Image placeholder]", link: "" },
+    { title: "Urban Planning Ideathon", description: "Our team of 5 took part. Our project was called “Növbədə sən”. The idea: a paper with a QR code is posted at stops, and people scan it to take a place in the queue. TODO: organizer, date, English name, my role.", role: "Ideathon", image: "", imageAlt: "", screenshotNote: "[Team photo placeholder]" }
   ],
   projectsPage: {
     kicker: "Coursework",
     title: "Projects I’m learning through.",
-    intro: "Three projects from my university path, with room to add screenshots and details as the work grows.",
+    intro: "Projects from my IT studies at Ada University and Holberton School.",
     courseProject: "COURSE PROJECT",
     projectOne: "PROJECT 1",
     projectTwo: "PROJECT 2",
@@ -53,23 +53,23 @@ window.PORTFOLIO_DATA = {
   gameObjects: [
     {
       id: "education", icon: "📚", label: "Open the books", title: "A lesson in learning",
-      body: "I’m in my first year at ADA University and also studying computer science through Holberton School’s nine-month program.",
-      image: "picture/Turkan.jpeg", alt: "Turkan outdoors, wearing a yellow top", x: 0.37, y: 0.59, walkX: 0.25, walkY: 0.89
+      body: "I study IT at Ada University. I studied Computer Science at Holberton School on a 100% scholarship and graduated with 94%. [Diploma image placeholder]",
+      image: "", alt: "", x: 0.37, y: 0.59, walkX: 0.25, walkY: 0.89
     },
     {
       id: "skills", icon: "✎", label: "Read the blackboard", title: "Tools in my kit",
-      body: "I’m learning and building with C, Python, HTML, CSS, Shell, Git, and GitHub. I’m especially curious about AI-powered tools.",
-      image: "picture/skills.jpeg", alt: "A visual from Turkan’s skills portfolio", x: 0.84, y: 0.56, walkX: 0.77, walkY: 0.79
+      body: "C, Python, JavaScript, HTML, CSS, Linux.",
+      image: "", alt: "", x: 0.84, y: 0.56, walkX: 0.77, walkY: 0.79
     },
     {
       id: "projects", icon: "🏆", label: "Inspect the trophy shelf", title: "Projects and hackathons",
-      body: "I worked on GoGarabakh as a frontend developer and CareerAI across frontend and backend. Encore is a game-discovery web service. I also joined an AI-for-business-management hackathon project.",
-      image: "picture/projects.jpeg", alt: "A visual from Turkan’s projects portfolio", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
+      body: "Logic Gates, Hour of AI, Robotics, Game Hackathon, Career AI, GoGarabakh, and Urban Planning Ideathon.",
+      image: "", alt: "", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
     },
     {
       id: "outside-code", icon: "✧", label: "Browse the sketchbook", title: "Away from the screen",
-      body: "Badminton and drawing are two of my favorite ways to reset and make room for new ideas.",
-      image: "picture/personality.jpeg", alt: "Turkan’s original fairy character concept", x: 0.48, y: 0.7, walkX: 0.45, walkY: 0.92
+      body: "My hobbies are badminton and drawing.",
+      image: "", alt: "", x: 0.48, y: 0.7, walkX: 0.45, walkY: 0.92
     }
   ],
   worlds: {
@@ -86,31 +86,19 @@ window.PORTFOLIO_DATA = {
       title: "School Library",
       subtitle: "HOLBERTON SCHOOL · NINE-MONTH CS PROGRAM",
       background: "picture/library.jpeg",
-      intro: "Two glowing volumes from my hackathons and gameathon work.",
+      intro: "My Holberton School projects.",
       items: [
         {
           id: "gogarabakh", icon: "📘", label: "GoGarabakh", title: "GoGarabakh · Hackathon",
           x: 0.38, y: 0.56, walkX: 0.23, walkY: 0.89,
-          image: "picture/projects.jpeg", imageAlt: "Portfolio illustration for project work",
-          fields: [
-            { label: "Date", value: "Not provided" },
-            { label: "My role", value: "Frontend developer" },
-            { label: "What we built", value: "A Karabakh travel website with multiple sections: reservations, tours, an AI tour planner, and a KarabakhCoin system." },
-            { label: "Related skills", value: "My wider toolkit includes C, Python, Shell, and web frontend technologies; the project-specific stack was not recorded." },
-            { label: "What I learned", value: "I gained practice bringing several product features together into one website and contributing frontend work on a team." }
-          ]
+          image: "", imageAlt: "",
+          fields: [ { label: "Project", value: "A platform that brings together services in Karabakh." }, { label: "My role", value: "I worked on the front end." }, { label: "TODO", value: "Project link, technologies, team size." } ]
         },
         {
-          id: "other-hackathons", icon: "🏆", label: "More hackathon projects", title: "CareerAI, Encore & AI for Business",
+          id: "other-hackathons", icon: "🏆", label: "Career AI and Game Hackathon", title: "Career AI and Game Hackathon",
           x: 0.82, y: 0.55, walkX: 0.8, walkY: 0.88,
-          image: "picture/skills.jpeg", imageAlt: "Portfolio illustration for learning and technical skills",
-          fields: [
-            { label: "Date", value: "Dates not provided" },
-            { label: "My role", value: "CareerAI: frontend and backend developer. Encore and AI for Business Management: team projects; an individual role was not specified." },
-            { label: "What we built", value: "CareerAI supported CV planning. Encore helps players rediscover games they own, track free games and discounts, and choose what to play next based on their gaming activity. AI for Business Management explored helping teams choose promising hackathon ideas more easily." },
-            { label: "Related skills", value: "My broader skills include C, Python, Shell, HTML, CSS, and Git/GitHub. Project-specific technology details were not provided." },
-            { label: "What I learned", value: "These projects gave me practice thinking about user needs across different products, from career planning and game discovery to business idea selection." }
-          ]
+          image: "", imageAlt: "",
+          fields: [ { label: "Career AI", value: "Our team built a program that analyzes CVs. I worked as the front-end developer and built the front end." }, { label: "TODO", value: "Date, team size, technologies." }, { label: "Game Hackathon", value: "I gave the presentation and worked on the front end." }, { label: "TODO", value: "Date, team size, what we built." } ]
         }
       ]
     },
@@ -118,36 +106,36 @@ window.PORTFOLIO_DATA = {
       title: "University Library",
       subtitle: "ADA UNIVERSITY · COURSE PROJECTS",
       background: "picture/projects.jpeg",
-      intro: "Browse the three projects from my university learning path.",
+      intro: "Projects from my IT studies at Ada University.",
       items: [
         {
           id: "logic-gates", icon: "📗", label: "Project 1 · Logic Gates", title: "Project 1: Logic Gates",
           x: 0.22, y: 0.43, walkX: 0.18, walkY: 0.88,
-          image: "picture/projects.jpeg", imageAlt: "University project portfolio artwork",
-          screenshotNote: "Project screenshot not supplied; this is the portfolio scene artwork.",
+          image: "", imageAlt: "",
+          screenshotNote: "[Image placeholder]",
           fields: [
-            { label: "Description", value: "I built an OR gate and helped with editing as part of the Logic Gates project." },
-            { label: "Technologies", value: "The specific tools were not provided." }
+            { label: "Description", value: "We built AND, OR and NOT gates on a breadboard." },
+            { label: "Image", value: "[Image placeholder]" }
           ]
         },
         {
-          id: "hour-of-code", icon: "📙", label: "Project 2 · Hour of Code", title: "Project 2: Hour of Code",
+          id: "hour-of-code", icon: "📙", label: "Project 2 · Hour of AI", title: "Project 2: Hour of AI",
           x: 0.78, y: 0.43, walkX: 0.82, walkY: 0.88,
-          image: "picture/projects.jpeg", imageAlt: "University project portfolio artwork",
-          screenshotNote: "Project screenshot not supplied; this is the portfolio scene artwork.",
+          image: "", imageAlt: "",
+          screenshotNote: "[Image placeholder]",
           fields: [
-            { label: "Description", value: "Our team taught algorithms through Hour of Code, introducing step-by-step problem solving." },
-            { label: "Technologies", value: "The teaching platform and specific tools were not provided; the lesson focused on algorithms." }
+            { label: "Description", value: "We visited Children's Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm." },
+            { label: "Image", value: "[Image placeholder]" }
           ]
         },
         {
           id: "robotics", icon: "🤖", label: "Project 3 · Robotics", title: "Project 3: Robotics",
           x: 0.53, y: 0.65, walkX: 0.54, walkY: 0.92,
-          image: "picture/projects.jpeg", imageAlt: "University project portfolio artwork",
-          screenshotNote: "Robotics has not started, so there is no project screenshot yet.",
+          image: "", imageAlt: "",
+          screenshotNote: "[Image placeholder]",
           fields: [
-            { label: "Description", value: "Robotics has not started yet. I’ll add the project details when I begin." },
-            { label: "Technologies", value: "Not started yet." }
+            { label: "Description", value: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path." },
+            { label: "Image", value: "[Image placeholder]" }
           ]
         }
       ]
@@ -164,17 +152,37 @@ window.PORTFOLIO_DATA = {
       empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure."
     },
     items: [
-      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Programming skill", description: "I built projects in C during my nine-month computer science program at Holberton School.", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
-      { id: "skill-python", icon: "🐍", label: "Python", title: "Python", category: "Programming skill", description: "Python is one of the languages I used for projects during my computer science studies.", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
-      { id: "skill-html", icon: "🌐", label: "HTML", title: "HTML", category: "Web development", description: "I use HTML as part of my web front-end work.", x: 0.72, y: 0.62, walkX: 0.72, walkY: 0.84 },
-      { id: "skill-css", icon: "✿", label: "CSS", title: "CSS", category: "Web development", description: "I use CSS as part of my web front-end work.", x: 0.9, y: 0.62, walkX: 0.9, walkY: 0.84 },
-      { id: "skill-shell", icon: ">_", label: "Shell", title: "Shell", category: "Programming skill", description: "I worked on Shell projects during my computer science program at Holberton School.", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 },
-      { id: "skill-git", icon: "⌘", label: "Git & GitHub", title: "Git & GitHub", category: "Development tools", description: "I use Git and GitHub to manage and share my project work.", x: 0.28, y: 0.73, walkX: 0.28, walkY: 0.88 },
-      { id: "hobby-badminton", icon: "🏸", label: "Badminton", title: "Badminton", category: "Hobby", description: "I enjoy playing badminton.", x: 0.72, y: 0.73, walkX: 0.72, walkY: 0.88 },
-      { id: "hobby-drawing", icon: "🎨", label: "Drawing", title: "Drawing", category: "Hobby", description: "I enjoy drawing.", x: 0.9, y: 0.73, walkX: 0.9, walkY: 0.88 }
+      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "C", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
+      { id: "skill-python", icon: "Py", label: "Python", title: "Python", category: "Skill", description: "Python", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
+      { id: "skill-javascript", icon: "JS", label: "JavaScript", title: "JavaScript", category: "Skill", description: "JavaScript", x: 0.46, y: 0.62, walkX: 0.46, walkY: 0.84 },
+      { id: "skill-html", icon: "5", label: "HTML", title: "HTML", category: "Skill", description: "HTML", x: 0.64, y: 0.62, walkX: 0.64, walkY: 0.84 },
+      { id: "skill-css", icon: "3", label: "CSS", title: "CSS", category: "Skill", description: "CSS", x: 0.82, y: 0.62, walkX: 0.82, walkY: 0.84 },
+      { id: "skill-linux", icon: "L", label: "Linux", title: "Linux", category: "Skill", description: "Linux", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 }
     ]
   },
   bossBattle: {
+    timerSeconds: 99,
+    ui: {
+      intro: "A STARDUST DUEL", fight: "FIGHT!", you: "TURKAN · LIGHT FAIRY", queen: "THE ICE QUEEN",
+      hp: "HP", round: "ROUND 01", fightLabel: "DUEL", choose: "Choose a light power.", powers: "LIGHT POWERS",
+      basicAttack: "Basic Attack", free: "FREE", damage: "DAMAGE", attackTelegraph: "The Ice Queen sends an ice wave!",
+      freezeTelegraph: "The Ice Queen casts a freezing burst!", enemyDamage: "The Ice Queen deals {damage} damage.",
+      freezeDamage: "The freezing burst deals {damage} damage.",
+      waiting: "Wait for the Ice Queen's turn · free", reviveKicker: "A memory from the Mine",
+      resultKicker: "THE STARDUST DUEL", ko: "K.O.", win: "You win!", lose: "K.O.",
+      winCopy: "You broke through the frost and protected your sparkle.", loseCopy: "Return to the Mine to uncover more skills and earn diamonds, or answer skill questions to restore HP.",
+      retry: "Try again", return: "Return to Castle World", battleLabel: "Surprise boss battle against the Ice Queen",
+      diamonds: "Battle diamonds", questionStatus: "Your mine memories may restore your light!", lowDiamonds: "No light powers available. Return to the Mine for diamonds.",
+      victoryStatus: "The light wins!", defeatStatus: "The Ice Queen prevails.",
+      wardReady: "Your ward is ready to soften the Ice Queen's next attack.",
+      waitStatus: "You brace for the Ice Queen's next attack.", answerCorrect: "Correct! Your light returns: +{hp} HP.",
+      answerWrong: "Not quite. No HP restored this time.", surpriseStatus: "Surprise! The Ice Queen challenges the light fairy.",
+      victoryQuizKicker: "Final skill challenge", victoryQuizHint: "Answer one question correctly to claim victory.",
+      victoryQuizTryAgain: "Not that one. Try the remaining skills.",
+      cast: "The Ice Queen casts {attack}!", attackDamage: "{attack} deals {damage} damage.",
+      wardDamage: "{attack} hits, but your ward absorbs {damage} damage.",
+      powerDamage: "{power} deals {damage} damage.", powerUse: "{power}!", noTimer: "Time is up!"
+    },
     title: "The Ice Queen's Challenge",
     playerHp: 100,
     queenHp: 100,
@@ -182,10 +190,12 @@ window.PORTFOLIO_DATA = {
     reviveThreshold: 20,
     reviveAmount: 50,
     maxRevives: 2,
-    powers: [
-      { id: "light-strike", name: "Light Strike", cost: 2, damage: 34, description: "A focused burst of fairy light." },
-      { id: "prism-burst", name: "Prism Burst", cost: 4, damage: 60, description: "A brilliant wave of refracted light." },
-      { id: "fairy-ward", name: "Fairy Ward", cost: 2, block: 24, description: "Soften the Ice Queen's next attack." }
+    learnedSkills: ["C", "Python", "JavaScript", "HTML", "CSS", "Linux"],
+    notLearnedSkills: ["Java", "Ruby", "C++", "PHP"],
+    attacks: [
+      { id: "basic", name: "Basic Attack", cost: 0, damage: 8 },
+      { id: "light-strike", name: "Light Strike", cost: 2, damage: 20 },
+      { id: "sun-beam", name: "Sun Beam", cost: 4, damage: 35 }
     ],
     queenAttacks: [
       { name: "Frost Shards", damage: 38 },
@@ -193,14 +203,10 @@ window.PORTFOLIO_DATA = {
       { name: "Winter's Grasp", damage: 34 }
     ],
     questions: [
-      { skillId: "skill-c", prompt: "Which programming language did you learn in the mine?" },
-      { skillId: "skill-python", prompt: "Which language did you use for computer science projects?" },
-      { skillId: "skill-html", prompt: "Which language helps structure web pages?" },
-      { skillId: "skill-css", prompt: "Which tool do you use to style web pages?" },
-      { skillId: "skill-shell", prompt: "Which skill did you use for command-line projects?" },
-      { skillId: "skill-git", prompt: "Which tools help you track and share code changes?" },
-      { skillId: "hobby-badminton", prompt: "Which racket sport do you enjoy playing?" },
-      { skillId: "hobby-drawing", prompt: "Which creative hobby do you enjoy?" }
+      { prompt: "Which of these did I NOT learn at Holberton?", answer: "Java" },
+      { prompt: "Which skill is NOT in my learned list?", answer: "Ruby" },
+      { prompt: "Which language did I NOT list among my skills?", answer: "C++" },
+      { prompt: "Which one is not in my learned skills?", answer: "PHP" }
     ]
   },
   sceneNavigation: {
@@ -232,7 +238,7 @@ document.querySelectorAll("[data-copy]").forEach((node) => {
 
 document.querySelectorAll("[data-image]").forEach((node) => {
   const value = node.dataset.image.split(".").reduce((entry, key) => entry && entry[key], window.PORTFOLIO_DATA);
-  if (typeof value === "string") node.src = value;
+  if (typeof value === "string" && value) node.src = value;
 });
 document.querySelectorAll("[data-image-alt]").forEach((node) => {
   const value = node.dataset.imageAlt.split(".").reduce((entry, key) => entry && entry[key], window.PORTFOLIO_DATA);
@@ -242,4 +248,13 @@ document.querySelectorAll("[data-href]").forEach((node) => {
   const value = node.dataset.href.split(".").reduce((entry, key) => entry && entry[key], window.PORTFOLIO_DATA);
   if (typeof value === "string") node.href = value;
 });
+
+const projectsGrid = document.querySelector(".classic-project-grid");
+if (projectsGrid && window.PORTFOLIO_DATA.projects) {
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  projectsGrid.innerHTML = window.PORTFOLIO_DATA.projects.map((project, index) => {
+    const card = `<div class="project-placeholder">${escapeHtml(project.screenshotNote)}</div><div class="project-content"><div class="project-meta"><span>${index < 3 ? "ADA UNIVERSITY" : "PROJECT"}</span><span>${index < 3 ? `PROJECT ${index + 1}` : "PORTFOLIO"}</span></div><h2>${escapeHtml(project.title)}</h2><p>${escapeHtml(project.description)}</p><div class="project-footer"><span class="role-badge">${escapeHtml(project.role)}</span>${project.link ? `<span class="text-link">View project ↗</span>` : ""}</div></div>`;
+    return project.link ? `<a class="project-card" href="${escapeHtml(project.link)}" target="_blank" rel="noopener noreferrer">${card}</a>` : `<article class="project-card">${card}</article>`;
+  }).join("");
+}
 

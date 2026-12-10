@@ -1,4 +1,4 @@
-const stage = document.querySelector(".game-stage");
+﻿const stage = document.querySelector(".game-stage");
 const player = document.querySelector("[data-player]");
 
 if (stage && player) {
@@ -146,6 +146,7 @@ if (stage && player) {
   let battleWorld = false;
   let bossBattleLayer = null;
   let battleState = null;
+  let battleController = null;
   let libraryLayer = null;
   let cardOverlay = null;
   let skillRevealOverlay = null;
@@ -287,7 +288,7 @@ if (stage && player) {
     magicBagPanel.querySelector(".magic-bag-count").textContent = `${unlocked.length}/${skillItems.length}`;
     magicBagPanel.querySelector(".mine-diamond-count").textContent = String(diamonds);
     const bossPortal = mineHotspots?.querySelector(".boss-portal");
-    if (bossPortal) bossPortal.hidden = unlocked.length < skillItems.length;
+    if (bossPortal) bossPortal.hidden = false;
     const list = magicBagPanel.querySelector(".magic-bag-list");
     list.replaceChildren();
     if (!unlocked.length) {
@@ -540,7 +541,7 @@ if (stage && player) {
   }
 
   function enterBossBattle() {
-    if (!mineWorld || transitioning || digging || unlockedSkills.length !== data.skillsScene.items.length) return;
+    if (!mineWorld || transitioning || digging) return;
     transitioning = true;
     walking = false;
     arrivalAction = null;
@@ -551,299 +552,25 @@ if (stage && player) {
       mineWorld = false;
       battleWorld = true;
       stage.classList.add("is-boss-battle");
-      battleState = createBattleState();
       buildBattleLayer();
-      updateBattleUI();
-      if (liveMessage) liveMessage.textContent = "Surprise! The Ice Queen challenges the light fairy.";
+      if (liveMessage) liveMessage.textContent = data.bossBattle.ui.surpriseStatus;
       transitioning = false;
       window.setTimeout(() => fade.classList.remove("is-active"), reduceMotion.matches ? 0 : 70);
     }, reduceMotion.matches ? 0 : 450);
   }
 
-  function createBattleState() {
-    const rules = data.bossBattle;
-    return {
-      playerHp: rules.playerHp,
-      queenHp: rules.queenHp,
-      diamonds: collectedDiamonds(),
-      startingDiamonds: collectedDiamonds(),
-      queenAttackIndex: 0,
-      reviveQuestionsUsed: 0,
-      usedQuestionIds: [],
-      guard: 0,
-      waitingForAnswer: false,
-      processing: false,
-      ended: false,
-    };
-  }
-
   function buildBattleLayer() {
-    bossBattleLayer?.remove();
-    bossBattleLayer = document.createElement("section");
-    bossBattleLayer.className = "boss-battle-layer";
-    bossBattleLayer.setAttribute("aria-label", "Surprise boss battle against the Ice Queen");
-    bossBattleLayer.innerHTML = `
-      <header class="battle-heading">
-        <p>✦ SURPRISE ENCOUNTER ✦</p>
-        <h2>${data.bossBattle.title}</h2>
-        <p class="battle-energy">💎 Battle diamonds: <strong class="battle-energy-count"></strong></p>
-      </header>
-      <div class="battle-arena">
-        <article class="battle-character-card battle-hero-card">
-          <div class="battle-fairy" role="img" aria-label="Turkan, the light fairy">
-            <span class="battle-light-aura" aria-hidden="true"></span>
-            <img src="assets/turkan-fairy.png?v=2" alt="">
-          </div>
-          <h3>Turkan · Light Fairy</h3>
-          <div class="battle-hp-label"><span>HP</span><strong class="battle-hero-hp-text"></strong></div>
-          <div class="battle-hp-bar" role="progressbar" aria-label="Light fairy health" aria-valuemin="0" aria-valuemax="100">
-            <span class="battle-hp-fill battle-hero-hp"></span>
-          </div>
-        </article>
-        <div class="battle-versus" aria-hidden="true">VS</div>
-        <article class="battle-character-card battle-queen-card">
-          <div class="ice-queen" role="img" aria-label="An original Ice Queen with a crystal crown and flowing frost-blue gown">
-            <span class="ice-queen-crown" aria-hidden="true">✦</span>
-            <span class="ice-queen-hair" aria-hidden="true"></span>
-            <span class="ice-queen-face" aria-hidden="true"></span>
-            <span class="ice-queen-gown" aria-hidden="true"></span>
-            <span class="ice-queen-crystal" aria-hidden="true">❄</span>
-          </div>
-          <h3>The Ice Queen</h3>
-          <div class="battle-hp-label"><span>HP</span><strong class="battle-queen-hp-text"></strong></div>
-          <div class="battle-hp-bar battle-queen-bar" role="progressbar" aria-label="Ice Queen health" aria-valuemin="0" aria-valuemax="100">
-            <span class="battle-hp-fill battle-queen-hp"></span>
-          </div>
-        </article>
-      </div>
-      <p class="battle-status" aria-live="polite">Choose a light power.</p>
-      <section class="battle-power-menu" aria-label="Choose a fairy power">
-        <h3>Your powers</h3>
-        <div class="battle-power-list"></div>
-        <button type="button" class="battle-wait" hidden>Wait for the Ice Queen's turn · free</button>
-      </section>
-      <section class="revive-question" role="dialog" aria-modal="true" aria-labelledby="revive-question-title" hidden>
-        <p class="battle-question-kicker">A memory from the Mine</p>
-        <h3 id="revive-question-title"></h3>
-        <div class="revive-options"></div>
-        <p class="revive-feedback" aria-live="polite"></p>
-      </section>
-      <section class="battle-result" role="dialog" aria-modal="true" aria-labelledby="battle-result-title" hidden>
-        <p class="battle-question-kicker">THE STARDUST DUEL</p>
-        <h3 id="battle-result-title"></h3>
-        <p class="battle-result-copy"></p>
-        <div class="battle-result-actions">
-          <button type="button" class="battle-retry">Try again</button>
-          <button type="button" class="battle-return">Return to Castle World</button>
-        </div>
-      </section>
-    `;
-    stage.append(bossBattleLayer);
-    const powerList = bossBattleLayer.querySelector(".battle-power-list");
-    data.bossBattle.powers.forEach((power) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "battle-power";
-      button.dataset.power = power.id;
-      button.setAttribute("aria-label", `${power.name}, costs ${power.cost} diamonds`);
-      button.innerHTML = `<span class="battle-power-name">${power.name}</span><span class="battle-power-description">${power.description}</span><strong class="battle-power-cost">💎 ${power.cost}</strong>`;
-      button.addEventListener("click", () => useBattlePower(power));
-      powerList.append(button);
+    battleController?.destroy();
+    battleController = window.BattleGame.start({
+      stage, data, diamonds: collectedDiamonds(), onReturn: returnToCastle,
     });
-    bossBattleLayer.querySelector(".battle-wait").addEventListener("click", waitForBattleAttack);
-    bossBattleLayer.querySelector(".battle-retry").addEventListener("click", restartBattle);
-    bossBattleLayer.querySelector(".battle-return").addEventListener("click", returnToCastle);
+    bossBattleLayer = battleController.element;
+    battleState = battleController.state;
   }
-
-  function updateBattleUI() {
-    if (!bossBattleLayer || !battleState) return;
-    const heroFill = bossBattleLayer.querySelector(".battle-hero-hp");
-    const queenFill = bossBattleLayer.querySelector(".battle-queen-hp");
-    const heroBar = heroFill.parentElement;
-    const queenBar = queenFill.parentElement;
-    const heroHp = Math.max(0, battleState.playerHp);
-    const queenHp = Math.max(0, battleState.queenHp);
-    heroFill.style.width = `${heroHp}%`;
-    queenFill.style.width = `${queenHp}%`;
-    heroBar.setAttribute("aria-valuenow", String(heroHp));
-    queenBar.setAttribute("aria-valuenow", String(queenHp));
-    bossBattleLayer.querySelector(".battle-hero-hp-text").textContent = `${heroHp} / ${data.bossBattle.playerHp}`;
-    bossBattleLayer.querySelector(".battle-queen-hp-text").textContent = `${queenHp} / ${data.bossBattle.queenHp}`;
-    bossBattleLayer.querySelector(".battle-energy-count").textContent = String(battleState.diamonds);
-    let hasAffordablePower = false;
-    bossBattleLayer.querySelectorAll(".battle-power").forEach((button) => {
-      const power = data.bossBattle.powers.find((entry) => entry.id === button.dataset.power);
-      const unavailable = battleState.diamonds < power.cost;
-      if (!unavailable) hasAffordablePower = true;
-      button.disabled = unavailable || battleState.processing || battleState.waitingForAnswer || battleState.ended;
-      button.classList.toggle("is-unaffordable", unavailable);
-    });
-    const waitButton = bossBattleLayer.querySelector(".battle-wait");
-    waitButton.hidden = hasAffordablePower || battleState.processing || battleState.waitingForAnswer || battleState.ended;
-    waitButton.disabled = battleState.processing || battleState.waitingForAnswer || battleState.ended;
-  }
-
-  function showBattleDamage(target, damage) {
-    if (!damage) return;
-    const number = document.createElement("span");
-    number.className = "battle-damage-number";
-    number.setAttribute("aria-hidden", "true");
-    number.textContent = `−${damage}`;
-    target.append(number);
-    window.setTimeout(() => number.remove(), reduceMotion.matches ? 100 : 850);
-  }
-
-  function useBattlePower(power) {
-    if (!battleState || battleState.ended || battleState.processing || battleState.waitingForAnswer || battleState.diamonds < power.cost) return;
-    battleState.processing = true;
-    battleState.diamonds -= power.cost;
-    updateBattleUI();
-    const hero = bossBattleLayer.querySelector(".battle-hero-card");
-    const queen = bossBattleLayer.querySelector(".battle-queen-card");
-    hero.classList.add("is-attacking");
-    bossBattleLayer.querySelector(".battle-status").textContent = `${power.name}!`;
-    window.setTimeout(() => {
-      hero.classList.remove("is-attacking");
-      if (power.damage) {
-        queen.classList.add("is-hit");
-        battleState.queenHp = Math.max(0, battleState.queenHp - power.damage);
-        showBattleDamage(queen, power.damage);
-        bossBattleLayer.querySelector(".battle-status").textContent = `${power.name} deals ${power.damage} damage.`;
-      } else {
-        battleState.guard = power.block;
-        bossBattleLayer.querySelector(".battle-status").textContent = `Your ward is ready to soften the Ice Queen's next attack.`;
-      }
-      updateBattleUI();
-      window.setTimeout(() => queen.classList.remove("is-hit"), reduceMotion.matches ? 0 : 420);
-      if (battleState.queenHp <= 0) {
-        finishBattle("win");
-        return;
-      }
-      window.setTimeout(queenTurn, reduceMotion.matches ? 0 : 520);
-    }, reduceMotion.matches ? 0 : 420);
-  }
-
-  function queenTurn() {
-    if (!battleState || battleState.ended) return;
-    const attack = data.bossBattle.queenAttacks[battleState.queenAttackIndex % data.bossBattle.queenAttacks.length];
-    battleState.queenAttackIndex += 1;
-    const queen = bossBattleLayer.querySelector(".battle-queen-card");
-    const hero = bossBattleLayer.querySelector(".battle-hero-card");
-    queen.classList.add("is-attacking");
-    bossBattleLayer.querySelector(".battle-status").textContent = `The Ice Queen casts ${attack.name}!`;
-    window.setTimeout(() => {
-      queen.classList.remove("is-attacking");
-      hero.classList.add("is-hit");
-      const damage = Math.max(0, attack.damage - battleState.guard);
-      battleState.guard = 0;
-      battleState.playerHp = Math.max(0, battleState.playerHp - damage);
-      showBattleDamage(hero, damage);
-      bossBattleLayer.querySelector(".battle-status").textContent = damage < attack.damage
-        ? `${attack.name} hits, but your ward absorbs ${attack.damage - damage} damage.`
-        : `${attack.name} deals ${damage} damage.`;
-      updateBattleUI();
-      window.setTimeout(() => hero.classList.remove("is-hit"), reduceMotion.matches ? 0 : 420);
-      battleState.processing = false;
-      if (battleState.playerHp <= data.bossBattle.reviveThreshold && showReviveQuestion()) return;
-      if (battleState.playerHp <= 0) {
-        finishBattle("lose");
-        return;
-      }
-      updateBattleUI();
-    }, reduceMotion.matches ? 0 : 420);
-  }
-
-  function waitForBattleAttack() {
-    if (!battleState || battleState.ended || battleState.processing || battleState.waitingForAnswer) return;
-    const canUsePower = data.bossBattle.powers.some((power) => battleState.diamonds >= power.cost);
-    if (canUsePower) return;
-    battleState.processing = true;
-    bossBattleLayer.querySelector(".battle-status").textContent = "You brace for the Ice Queen's next attack.";
-    updateBattleUI();
-    window.setTimeout(queenTurn, reduceMotion.matches ? 0 : 420);
-  }
-
-  function showReviveQuestion() {
-    if (!battleState || battleState.reviveQuestionsUsed >= data.bossBattle.maxRevives) return false;
-    const question = data.bossBattle.questions.find((entry) =>
-      unlockedSkills.includes(entry.skillId) && !battleState.usedQuestionIds.includes(entry.skillId));
-    if (!question) return false;
-    const answer = data.skillsScene.items.find((item) => item.id === question.skillId);
-    if (!answer) return false;
-    battleState.reviveQuestionsUsed += 1;
-    battleState.usedQuestionIds.push(question.skillId);
-    battleState.waitingForAnswer = true;
-    const questionPanel = bossBattleLayer.querySelector(".revive-question");
-    questionPanel.querySelector("#revive-question-title").textContent = question.prompt;
-    questionPanel.querySelector(".revive-feedback").textContent = "";
-    const options = [
-      answer,
-      ...data.skillsScene.items
-        .filter((item) => unlockedSkills.includes(item.id) && item.id !== answer.id)
-        .slice(0, 3),
-    ];
-    options.sort(() => Math.random() - 0.5);
-    const optionList = questionPanel.querySelector(".revive-options");
-    optionList.replaceChildren();
-    options.forEach((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "revive-option";
-      button.textContent = item.label;
-      button.dataset.correct = String(item.id === answer.id);
-      button.addEventListener("click", () => answerReviveQuestion(button.dataset.correct === "true"));
-      optionList.append(button);
-    });
-    questionPanel.hidden = false;
-    bossBattleLayer.querySelector(".battle-status").textContent = "Your mine memories may restore your light!";
-    updateBattleUI();
-    optionList.querySelector("button")?.focus();
-    return true;
-  }
-
-  function answerReviveQuestion(correct) {
-    if (!battleState?.waitingForAnswer) return;
-    battleState.waitingForAnswer = false;
-    bossBattleLayer.querySelector(".revive-question").hidden = true;
-    if (correct) {
-      battleState.playerHp = Math.min(data.bossBattle.playerHp, battleState.playerHp + data.bossBattle.reviveAmount);
-      bossBattleLayer.querySelector(".battle-status").textContent = `Correct! Your light returns: +${data.bossBattle.reviveAmount} HP.`;
-    } else {
-      bossBattleLayer.querySelector(".battle-status").textContent = "Not quite. No HP restored this time.";
-    }
-    if (battleState.playerHp <= 0) {
-      finishBattle("lose");
-      return;
-    }
-    updateBattleUI();
-  }
-
-  function finishBattle(result) {
-    if (!battleState || battleState.ended) return;
-    battleState.ended = true;
-    battleState.processing = false;
-    battleState.waitingForAnswer = false;
-    bossBattleLayer.querySelector(".revive-question").hidden = true;
-    const panel = bossBattleLayer.querySelector(".battle-result");
-    panel.querySelector("#battle-result-title").textContent = result === "win" ? "The light wins!" : "The Ice Queen prevails.";
-    panel.querySelector(".battle-result-copy").textContent = result === "win"
-      ? "You broke through the frost and protected your sparkle."
-      : "Gather your courage, then try the duel again.";
-    panel.hidden = false;
-    updateBattleUI();
-    panel.querySelector(".battle-retry").focus();
-  }
-
-  function restartBattle() {
-    if (!battleWorld || !bossBattleLayer) return;
-    battleState = createBattleState();
-    bossBattleLayer.querySelector(".battle-result").hidden = true;
-    bossBattleLayer.querySelector(".battle-status").textContent = "Choose a light power.";
-    updateBattleUI();
-  }
-
   function clearBossBattle() {
     battleWorld = false;
+    battleController?.destroy();
+    battleController = null;
     battleState = null;
     bossBattleLayer?.remove();
     bossBattleLayer = null;
@@ -896,6 +623,17 @@ if (stage && player) {
     if (transitioning || digging || currentLibrary || mineWorld || battleWorld) return;
     const library = sceneDefinition(id);
     if (!library) return;
+    if (doorButton?.classList.contains("castle-object")) {
+      const flyToDoor = () => {
+        player.classList.remove("is-flying");
+        enterLibrary(id, null);
+      };
+      const doorX = doorButton.offsetLeft + doorButton.offsetWidth / 2;
+      const doorY = doorButton.offsetTop + doorButton.offsetHeight * 0.78;
+      player.classList.add("is-flying");
+      requestWalk(doorX, doorY, flyToDoor);
+      return;
+    }
     transitioning = true;
     doorButton.classList.add("is-opening");
     if (liveMessage) liveMessage.textContent = `Opening ${library.title}.`;
@@ -1379,3 +1117,7 @@ if (stage && player) {
   updateWorldMap();
   renderPlayer();
 }
+
+
+
+
