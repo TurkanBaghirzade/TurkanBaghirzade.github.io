@@ -1,28 +1,56 @@
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  function start({ stage, config, worldId, fairySrc, alreadyComplete, onComplete, onClose }) {
+  function start({
+    stage,
+    config,
+    worldId,
+    fairySrc,
+    alreadyComplete,
+    unlockedProjects,
+    onMilestone,
+    onComplete,
+    onClose,
+  }) {
     const world = config.worlds[worldId];
+    const projects = window.PORTFOLIO_DATA?.projects;
     if (!world) throw new Error(`Obstacle run configuration is missing for "${worldId}".`);
+    if (!Array.isArray(projects) || !Array.isArray(config.milestones)) {
+      throw new Error("Obstacle run milestone project data is missing.");
+    }
+    if (typeof onMilestone !== "function" || typeof onComplete !== "function" || typeof onClose !== "function") {
+      throw new Error("Obstacle run callbacks are incomplete.");
+    }
 
     const text = config.ui;
+    const pillarCount = config.pillarCount;
+    const milestones = new Map(config.milestones.map((milestone) => [milestone.pillar, milestone]));
+    const validProjectIndexes = new Set(config.milestones.map((milestone) => milestone.projectIndex));
+    const unlockedProjectIndexes = new Set(
+      Array.isArray(unlockedProjects)
+        ? unlockedProjects.filter((index) => validProjectIndexes.has(index))
+        : []
+    );
+    if (config.milestones.some((milestone) => !projects[milestone.projectIndex])) {
+      throw new Error("An obstacle run milestone references a missing project.");
+    }
+
     const state = {
       playing: false,
-      paused: false,
       closed: false,
-      elapsed: 0,
+      failedTries: 0,
       lastFrame: 0,
-      lane: config.startingLane,
-      jumpUntil: 0,
-      stars: 0,
-      diamonds: 0,
-      streak: 0,
-      comboDiamonds: 0,
-      hits: 0,
-      difficulty: null,
-      events: [],
-      puzzleIndex: -1,
-      completed: alreadyComplete,
+      passed: 0,
+      spawned: 0,
+      checkpoint: 0,
+      pillars: [],
+      playerY: 0,
+      velocityY: 0,
+      playerX: 0,
+      trailElapsed: 0,
+      flapTimeout: 0,
+      milestoneDiamonds: 0,
+      finishDiamonds: 0,
     };
 
     const layer = document.createElement("section");
@@ -39,45 +67,56 @@
         </header>
         <h2 id="obstacle-run-title"></h2>
         <p class="obstacle-run-intro"></p>
-        <section class="obstacle-run-difficulty">
-          <h3></h3>
-          <div class="obstacle-run-difficulty-options"></div>
-          <button type="button" class="obstacle-run-start" disabled></button>
+        <section class="obstacle-run-start-panel">
+          <button type="button" class="obstacle-run-start"></button>
         </section>
         <section class="obstacle-run-play" hidden>
           <div class="obstacle-run-scoreboard">
             <span><small class="obstacle-run-progress-label"></small><strong class="obstacle-run-progress"></strong></span>
-            <span><small class="obstacle-run-stars-label"></small><strong class="obstacle-run-stars"></strong></span>
             <span><small class="obstacle-run-diamonds-label"></small><strong class="obstacle-run-diamonds"></strong></span>
-            <span><small class="obstacle-run-combo-label"></small><strong class="obstacle-run-combo"></strong></span>
           </div>
+          <section class="obstacle-run-project-progress" aria-labelledby="obstacle-run-projects-title">
+            <h3 id="obstacle-run-projects-title"></h3>
+            <ul class="obstacle-run-project-list" aria-live="polite"></ul>
+          </section>
           <div class="obstacle-run-track" role="img">
-            <div class="obstacle-run-lane-lines" aria-hidden="true"></div>
-            <div class="obstacle-run-entities" aria-hidden="true"></div>
-            <img class="obstacle-run-fairy" alt="">
-            <span class="obstacle-run-finish" aria-hidden="true">✦</span>
+            <div class="obstacle-run-pillars" aria-hidden="true"></div>
+            <div class="obstacle-run-sparkles" aria-hidden="true"></div>
+            <div class="obstacle-run-fairy" aria-hidden="true">
+              <span class="obstacle-run-wing obstacle-run-wing-left"></span>
+              <span class="obstacle-run-wing obstacle-run-wing-right"></span>
+              <img alt="">
+            </div>
+            <div class="obstacle-run-hit-effect" aria-hidden="true"></div>
+            <div class="obstacle-run-ground" aria-hidden="true"></div>
           </div>
           <p class="obstacle-run-status" role="status" aria-live="polite"></p>
           <p class="obstacle-run-controls-copy"></p>
           <div class="obstacle-run-touch-controls">
-            <button type="button" data-run-control="up"></button>
-            <button type="button" data-run-control="jump"></button>
-            <button type="button" data-run-control="down"></button>
+            <button type="button" data-run-control="flap"></button>
           </div>
         </section>
-        <section class="obstacle-run-puzzle" role="dialog" aria-modal="true" aria-labelledby="obstacle-run-puzzle-title" hidden>
-          <p class="obstacle-run-puzzle-kicker"></p>
-          <h3 id="obstacle-run-puzzle-title"></h3>
-          <p class="obstacle-run-puzzle-prompt"></p>
-          <div class="obstacle-run-puzzle-choices"></div>
-          <p class="obstacle-run-puzzle-feedback" role="status" aria-live="polite"></p>
+        <section class="obstacle-run-gift" role="dialog" aria-labelledby="obstacle-run-gift-title" hidden>
+          <p class="obstacle-run-gift-kicker"></p>
+          <h3 id="obstacle-run-gift-title"></h3>
+          <div class="obstacle-run-gift-media">
+            <img class="obstacle-run-gift-image" alt="" hidden>
+            <span class="obstacle-run-gift-icon" aria-hidden="true"></span>
+          </div>
+          <p class="obstacle-run-gift-description"></p>
+          <p class="obstacle-run-gift-role"></p>
+          <ul class="obstacle-run-gift-tags"></ul>
+          <p class="obstacle-run-gift-reward" role="status" aria-live="polite"></p>
+          <a class="obstacle-run-gift-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          <button type="button" class="obstacle-run-gift-close"></button>
         </section>
         <section class="obstacle-run-result" hidden>
           <h3></h3>
+          <p class="obstacle-run-reward-popup" role="status" aria-live="polite"></p>
           <p class="obstacle-run-result-copy"></p>
-          <p class="obstacle-run-perfect"></p>
           <div class="obstacle-run-result-actions">
             <button type="button" class="obstacle-run-retry"></button>
+            <button type="button" class="obstacle-run-skip" hidden></button>
             <button type="button" class="obstacle-run-return"></button>
           </div>
         </section>
@@ -85,281 +124,366 @@
     stage.append(layer);
 
     const find = (selector) => layer.querySelector(selector);
-    const difficultyList = find(".obstacle-run-difficulty-options");
-    const entityLayer = find(".obstacle-run-entities");
-    const eventElements = [];
+    const track = find(".obstacle-run-track");
+    const fairy = find(".obstacle-run-fairy");
+    const pillarLayer = find(".obstacle-run-pillars");
+    const sparkleLayer = find(".obstacle-run-sparkles");
+    const projectList = find(".obstacle-run-project-list");
+    const giftCard = find(".obstacle-run-gift");
     let animationFrame = 0;
+    let hitTimeout = 0;
 
     find(".obstacle-run-world").textContent = world.label;
     find("#obstacle-run-title").textContent = text.title.replace("{world}", world.label);
     find(".obstacle-run-intro").textContent = text.intro;
     find(".obstacle-run-close").textContent = text.closeButton;
     find(".obstacle-run-close").setAttribute("aria-label", text.close);
-    find(".obstacle-run-difficulty h3").textContent = text.difficultyTitle;
     find(".obstacle-run-start").textContent = text.start;
     find(".obstacle-run-progress-label").textContent = text.progress;
-    find(".obstacle-run-stars-label").textContent = text.stars;
     find(".obstacle-run-diamonds-label").textContent = text.diamonds;
-    find(".obstacle-run-combo-label").textContent = text.combo;
-    find(".obstacle-run-controls-copy").textContent = text.controls;
-    find('[data-run-control="up"]').textContent = text.up;
-    find('[data-run-control="jump"]').textContent = text.jump;
-    find('[data-run-control="down"]').textContent = text.down;
-    find(".obstacle-run-puzzle-kicker").textContent = text.puzzleTitle;
-    find(".obstacle-run-result h3").textContent = text.finishTitle;
     find(".obstacle-run-retry").textContent = text.retry;
+    find(".obstacle-run-skip").textContent = text.skip;
     find(".obstacle-run-return").textContent = text.resultClose;
-    find(".obstacle-run-fairy").src = fairySrc;
-    find(".obstacle-run-fairy").alt = text.fairyAlt;
-    find(".obstacle-run-track").setAttribute("aria-label", text.trackLabel.replace("{world}", world.label));
-    layer.style.setProperty("--run-lane-count", String(config.lanes));
-    layer.style.setProperty("--run-lane", String(state.lane));
-    layer.style.setProperty("--run-preview", `${config.previewMilliseconds}ms`);
+    find(".obstacle-run-controls-copy").textContent = text.controls;
+    find('[data-run-control="flap"]').textContent = text.flap;
+    find(".obstacle-run-fairy img").src = fairySrc;
+    find(".obstacle-run-fairy img").alt = text.fairyAlt;
+    find(".obstacle-run-project-progress h3").textContent = text.projectListTitle;
+    find(".obstacle-run-gift-kicker").textContent = text.giftKicker;
+    find(".obstacle-run-gift-close").textContent = text.giftClose;
+    find(".obstacle-run-gift-link").textContent = text.openProject;
+    track.setAttribute("aria-label", text.trackLabel.replace("{world}", world.label));
+    layer.style.setProperty("--run-player-x", `${config.playerX * 100}%`);
+    layer.style.setProperty("--run-pillar-width", `${config.pillarWidth}px`);
+    layer.style.setProperty("--run-ground-height", `${config.groundHeight}px`);
+    layer.style.setProperty("--run-player-size", `${config.playerRadius * 2}px`);
 
-    config.difficulties.forEach((difficulty) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "obstacle-run-difficulty-choice";
-      button.dataset.difficulty = difficulty.id;
-      const label = document.createElement("strong");
-      label.textContent = difficulty.label;
-      const description = document.createElement("span");
-      description.textContent = difficulty.description;
-      button.append(label, description);
-      button.addEventListener("click", () => {
-        state.difficulty = difficulty;
-        difficultyList.querySelectorAll("button").forEach((choice) => {
-          choice.setAttribute("aria-pressed", String(choice === button));
-        });
-        find(".obstacle-run-start").disabled = false;
-      });
-      difficultyList.append(button);
-    });
+    function projectTitle(project) {
+      return project.boxTitle || project.title.split(" · ")[0];
+    }
 
-    world.events.forEach((event, index) => {
-      const item = document.createElement("span");
-      item.className = `obstacle-run-event is-${event.kind}`;
-      item.dataset.eventIndex = String(index);
-      item.style.setProperty("--event-lane", String(event.lane ?? config.startingLane));
-      item.textContent = event.icon;
-      item.title = event.kind === "puzzle" ? config.puzzles[event.puzzleId].title : text.eventLabels[event.kind];
-      entityLayer.append(item);
-      eventElements.push(item);
-    });
+    function renderProjectList() {
+      projectList.replaceChildren(...config.milestones.map((milestone) => {
+        const project = projects[milestone.projectIndex];
+        const item = document.createElement("li");
+        const title = document.createElement("span");
+        const status = document.createElement("small");
+        const unlocked = unlockedProjectIndexes.has(milestone.projectIndex);
+        item.className = `obstacle-run-project-item${unlocked ? " is-unlocked" : ""}`;
+        title.textContent = projectTitle(project);
+        status.textContent = unlocked ? text.projectUnlocked : text.projectLocked;
+        item.append(title, status);
+        return item;
+      }));
+    }
+
+    function trackSize() {
+      const bounds = track.getBoundingClientRect();
+      return { width: bounds.width, height: bounds.height };
+    }
 
     function updateHud() {
-      const duration = state.difficulty
-        ? world.durationMilliseconds * state.difficulty.durationMultiplier
-        : world.durationMilliseconds;
-      find(".obstacle-run-progress").textContent = `${Math.min(100, Math.floor(state.elapsed / duration * 100))}%`;
-      find(".obstacle-run-stars").textContent = String(state.stars);
-      find(".obstacle-run-diamonds").textContent = String(state.diamonds + state.comboDiamonds);
-      find(".obstacle-run-combo").textContent = String(state.streak);
-      layer.style.setProperty("--run-lane", String(state.lane));
-      find(".obstacle-run-fairy").classList.toggle("is-jumping", state.elapsed < state.jumpUntil);
+      find(".obstacle-run-progress").textContent = `${state.passed}/${pillarCount}`;
+      find(".obstacle-run-diamonds").textContent = String(state.milestoneDiamonds + state.finishDiamonds);
+      const tilt = clamp(state.velocityY / 16, -24, 34);
+      fairy.style.left = `${state.playerX}px`;
+      fairy.style.top = `${state.playerY}px`;
+      fairy.style.setProperty("--fairy-tilt", `${tilt}deg`);
     }
 
-    function addStreak() {
-      state.streak += 1;
-      if (state.streak % config.comboBonusEvery === 0) {
-        state.comboDiamonds += config.comboBonusDiamonds;
-        find(".obstacle-run-status").textContent = text.comboBonus
-          .replace("{count}", String(state.streak))
-          .replace("{diamonds}", String(config.comboBonusDiamonds));
-      }
+    function createSparkle() {
+      const sparkle = document.createElement("span");
+      sparkle.className = "obstacle-run-sparkle";
+      sparkle.textContent = Math.random() > 0.5 ? "✦" : "·";
+      sparkle.style.left = `${Math.max(0, state.playerX - config.playerRadius - Math.random() * 18)}px`;
+      sparkle.style.top = `${state.playerY + (Math.random() - 0.5) * 28}px`;
+      sparkleLayer.append(sparkle);
+      window.setTimeout(() => sparkle.remove(), config.sparkleLifetimeMilliseconds);
     }
 
-    function answerPuzzle(choice) {
-      if (!state.paused || state.closed) return;
-      const puzzle = config.puzzles[state.events[state.puzzleIndex].puzzleId];
-      const correct = choice === puzzle.answer;
-      const feedback = find(".obstacle-run-puzzle-feedback");
-      find(".obstacle-run-puzzle-choices").querySelectorAll("button").forEach((button) => { button.disabled = true; });
-      if (correct) {
-        state.diamonds += puzzle.rewardDiamonds;
-        addStreak();
-        feedback.textContent = text.puzzleReward.replace("{diamonds}", String(puzzle.rewardDiamonds));
-        find(".obstacle-run-status").textContent = text.puzzleReward.replace("{diamonds}", String(puzzle.rewardDiamonds));
+    function renderGift(milestone, newlyUnlocked) {
+      const project = projects[milestone.projectIndex];
+      const title = projectTitle(project);
+      const image = find(".obstacle-run-gift-image");
+      const icon = find(".obstacle-run-gift-icon");
+      const link = find(".obstacle-run-gift-link");
+      const tags = find(".obstacle-run-gift-tags");
+
+      find("#obstacle-run-gift-title").textContent = title;
+      find(".obstacle-run-gift-description").textContent = project.description || text.giftUnavailable;
+      find(".obstacle-run-gift-role").textContent = project.role || "";
+      find(".obstacle-run-gift-role").hidden = !project.role;
+      tags.replaceChildren(...(project.tags || []).map((tag) => {
+        const item = document.createElement("li");
+        item.textContent = tag;
+        return item;
+      }));
+      if (project.image) {
+        image.src = project.image;
+        image.alt = project.boxImageAlt || project.imageAlt || title;
+        image.hidden = false;
+        icon.hidden = true;
       } else {
-        state.hits += 1;
-        state.streak = 0;
-        feedback.textContent = text.puzzleWrong;
-        find(".obstacle-run-status").textContent = text.puzzleWrong;
+        image.removeAttribute("src");
+        image.alt = "";
+        image.hidden = true;
+        icon.textContent = project.boxIcon || "✦";
+        icon.hidden = false;
       }
-      updateHud();
-      window.setTimeout(() => {
-        if (state.closed) return;
-        find(".obstacle-run-puzzle").hidden = true;
-        state.paused = false;
-        state.lastFrame = performance.now();
-        animationFrame = window.requestAnimationFrame(tick);
-      }, config.puzzleFeedbackMilliseconds);
+      if (project.link) {
+        link.href = project.link;
+        link.hidden = false;
+      } else {
+        link.removeAttribute("href");
+        link.hidden = true;
+      }
+      find(".obstacle-run-gift-reward").textContent = newlyUnlocked
+        ? text.giftReward.replace("{diamonds}", String(config.milestoneRewardDiamonds))
+        : text.giftAlreadyUnlocked;
+      find(".obstacle-run-gift").hidden = false;
+      find(".obstacle-run-gift-close").focus();
     }
 
-    function resolveEvent(event, index) {
-      const element = eventElements[index];
-      element.classList.add("is-resolved");
-      if (event.kind === "puzzle") {
-        state.paused = true;
-        state.puzzleIndex = index;
-        const puzzle = config.puzzles[event.puzzleId];
-        find("#obstacle-run-puzzle-title").textContent = puzzle.title;
-        find(".obstacle-run-puzzle-prompt").textContent = puzzle.prompt;
-        find(".obstacle-run-puzzle-feedback").textContent = "";
-        const choices = find(".obstacle-run-puzzle-choices");
-        choices.replaceChildren();
-        puzzle.choices.forEach((choice) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = choice;
-          button.addEventListener("click", () => answerPuzzle(choice));
-          choices.append(button);
-        });
-        find(".obstacle-run-puzzle").hidden = false;
-        choices.querySelector("button")?.focus();
-        return;
-      }
-
-      const sameLane = state.lane === event.lane;
-      if (event.kind === "obstacle") {
-        if (sameLane && state.elapsed >= state.jumpUntil) {
-          state.hits += 1;
-          state.streak = 0;
-          find(".obstacle-run-status").textContent = text.statusHit;
-          find(".obstacle-run-card").classList.add("has-bumped");
-          window.setTimeout(() => find(".obstacle-run-card").classList.remove("has-bumped"), config.bumpFeedbackMilliseconds);
-        } else {
-          addStreak();
-          find(".obstacle-run-status").textContent = text.statusAvoid;
-        }
-      } else if (sameLane) {
-        if (event.kind === "star") {
-          state.stars += event.reward;
-          find(".obstacle-run-status").textContent = text.statusStar;
-        } else {
-          state.diamonds += event.reward;
-          find(".obstacle-run-status").textContent = text.statusDiamond;
-        }
-        addStreak();
-      }
-      updateHud();
-    }
-
-    function finishRun() {
+    function openMilestoneGift(milestone) {
       state.playing = false;
-      const perfect = state.hits === 0;
-      const firstClear = !state.completed;
-      const reward = firstClear
-        ? state.diamonds + state.comboDiamonds + (perfect ? config.perfectBonusDiamonds : 0)
-        : 0;
-      find(".obstacle-run-play").hidden = true;
-      find(".obstacle-run-result").hidden = false;
-      find(".obstacle-run-result-copy").textContent = firstClear
-        ? text.finishReward
-          .replace("{stars}", String(state.stars))
-          .replace("{diamonds}", String(reward))
-        : text.finishPractice;
-      find(".obstacle-run-perfect").textContent = perfect && firstClear
-        ? text.finishPerfect.replace("{diamonds}", String(config.perfectBonusDiamonds))
-        : (perfect ? "" : text.finishHits.replace("{hits}", String(state.hits)));
-      find(".obstacle-run-retry").hidden = false;
-      find(".obstacle-run-return").focus();
-      if (firstClear) {
-        state.completed = true;
-        onComplete({ worldId, diamonds: reward, stars: state.stars, perfect });
+      state.checkpoint = milestone.pillar;
+      const newlyUnlocked = !unlockedProjectIndexes.has(milestone.projectIndex);
+      if (newlyUnlocked) {
+        unlockedProjectIndexes.add(milestone.projectIndex);
+        state.milestoneDiamonds += config.milestoneRewardDiamonds;
+        onMilestone({
+          worldId,
+          projectIndex: milestone.projectIndex,
+          diamonds: config.milestoneRewardDiamonds,
+        });
+        find(".obstacle-run-status").textContent = text.milestoneStatus
+          .replace("{project}", projectTitle(projects[milestone.projectIndex]));
+      } else {
+        find(".obstacle-run-status").textContent = text.milestoneStatus
+          .replace("{project}", projectTitle(projects[milestone.projectIndex]));
       }
+      renderProjectList();
+      updateHud();
+      renderGift(milestone, newlyUnlocked);
+    }
+
+    function clearAttempt() {
+      state.passed = state.checkpoint;
+      state.spawned = state.checkpoint;
+      state.pillars = [];
+      state.velocityY = 0;
+      state.trailElapsed = 0;
+      pillarLayer.replaceChildren();
+      sparkleLayer.replaceChildren();
+      track.classList.remove("is-hit", "is-flying");
+      fairy.classList.remove("is-hit", "is-flapping");
+      const { width, height } = trackSize();
+      const floorY = height - config.groundHeight;
+      state.playerX = width * config.playerX;
+      state.playerY = Math.min(floorY - config.playerRadius * 2, Math.max(config.playerRadius * 2, height * 0.43));
+      renderProjectList();
+      updateHud();
+    }
+
+    function showFailure() {
+      if (state.closed) return;
+      find(".obstacle-run-play").hidden = true;
+      find(".obstacle-run-result h3").textContent = text.retryTitle;
+      find(".obstacle-run-result-copy").textContent = text.retryCopy.replace(
+        "{pillar}",
+        String(Math.min(state.checkpoint + 1, pillarCount))
+      );
+      find(".obstacle-run-retry").hidden = false;
+      find(".obstacle-run-skip").hidden = state.failedTries < config.failuresBeforeSkip;
+      find(".obstacle-run-result").hidden = false;
+      find(".obstacle-run-retry").focus();
+    }
+
+    function failRun() {
+      if (!state.playing || state.closed) return;
+      state.playing = false;
+      state.failedTries += 1;
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      track.classList.add("is-hit");
+      fairy.classList.add("is-hit");
+      find(".obstacle-run-status").textContent = text.statusHit;
+      window.clearTimeout(hitTimeout);
+      hitTimeout = window.setTimeout(showFailure, config.collisionEffectMilliseconds);
+    }
+
+    function completeRun() {
+      state.playing = false;
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      track.classList.remove("is-flying");
+      const reward = alreadyComplete ? 0 : config.rewardDiamonds;
+      state.finishDiamonds += reward;
+      if (reward > 0) {
+        onComplete({ worldId, diamonds: reward, stars: 0, perfect: false });
+        find(".obstacle-run-reward-popup").textContent = text.rewardPopup.replace("{diamonds}", String(reward));
+      } else {
+        find(".obstacle-run-reward-popup").textContent = text.rewardAlreadyClaimed;
+      }
+      updateHud();
+      find(".obstacle-run-play").hidden = true;
+      find(".obstacle-run-result h3").textContent = text.completeTitle;
+      find(".obstacle-run-result-copy").textContent = text.completeSummary
+        .replace("{milestones}", String(state.milestoneDiamonds))
+        .replace("{finish}", String(reward));
+      find(".obstacle-run-retry").hidden = true;
+      find(".obstacle-run-skip").hidden = true;
+      find(".obstacle-run-result").hidden = false;
+      find(".obstacle-run-return").focus();
+    }
+
+    function flap() {
+      if (!state.playing || state.closed) return;
+      state.velocityY = -config.flapImpulse;
+      fairy.classList.remove("is-flapping");
+      void fairy.offsetWidth;
+      fairy.classList.add("is-flapping");
+      window.clearTimeout(state.flapTimeout);
+      state.flapTimeout = window.setTimeout(() => fairy.classList.remove("is-flapping"), 220);
+      createSparkle();
+    }
+
+    function spawnPillar(width, height) {
+      const floorY = height - config.groundHeight;
+      const gapSize = Math.min(config.gapSize, floorY - config.gapMargin * 2);
+      const minCenter = config.gapMargin + gapSize / 2;
+      const maxCenter = floorY - config.gapMargin - gapSize / 2;
+      const gapCenter = maxCenter > minCenter
+        ? minCenter + Math.random() * (maxCenter - minCenter)
+        : floorY / 2;
+      const gapTop = gapCenter - gapSize / 2;
+      const gapBottom = gapCenter + gapSize / 2;
+      const pair = document.createElement("div");
+      const top = document.createElement("span");
+      const bottom = document.createElement("span");
+      pair.className = "obstacle-run-pillar-pair";
+      top.className = "obstacle-run-pillar obstacle-run-pillar-top";
+      bottom.className = "obstacle-run-pillar obstacle-run-pillar-bottom";
+      top.style.height = `${Math.max(0, gapTop)}px`;
+      bottom.style.top = `${gapBottom}px`;
+      bottom.style.height = `${Math.max(0, floorY - gapBottom)}px`;
+      pair.append(top, bottom);
+      pillarLayer.append(pair);
+      state.pillars.push({ element: pair, x: width - config.pillarWidth, gapTop, gapBottom });
+      state.spawned += 1;
     }
 
     function tick(timestamp) {
       animationFrame = 0;
       if (state.closed || !state.playing) return;
-      if (state.paused) {
-        state.lastFrame = timestamp;
+      const { width, height } = trackSize();
+      if (width <= 0 || height <= 0) {
         animationFrame = window.requestAnimationFrame(tick);
         return;
       }
-      const delta = Math.min(config.maximumFrameMilliseconds, timestamp - (state.lastFrame || timestamp));
+      const delta = Math.min(config.maximumFrameMilliseconds, timestamp - (state.lastFrame || timestamp)) / 1000;
       state.lastFrame = timestamp;
-      state.elapsed += delta;
-      const duration = world.durationMilliseconds * state.difficulty.durationMultiplier;
+      const floorY = height - config.groundHeight;
+      state.velocityY = Math.min(config.maximumFallSpeed, state.velocityY + config.gravity * delta);
+      state.playerY += state.velocityY * delta;
+      const upperFlightLimit = config.playerRadius + config.gapMargin;
+      if (state.playerY < upperFlightLimit) {
+        state.playerY = upperFlightLimit;
+        state.velocityY = Math.max(0, state.velocityY);
+      }
 
-      state.events.forEach((event, index) => {
-        if (event.resolved) return;
-        const crossed = state.elapsed >= event.atMilliseconds;
-        eventElements[index].hidden = event.atMilliseconds - state.elapsed > config.previewMilliseconds;
-        eventElements[index].style.left = `${clamp((event.atMilliseconds - state.elapsed) / config.previewMilliseconds * 100, -12, 108)}%`;
-        if (crossed) {
-          event.resolved = true;
-          resolveEvent(event, index);
+      if (state.pillars.length === 0) {
+        if (state.spawned < pillarCount) spawnPillar(width, height);
+      } else {
+        const lastPillar = state.pillars[state.pillars.length - 1];
+        if (state.spawned < pillarCount && lastPillar.x <= width - config.pillarSpacing - config.pillarWidth) {
+          spawnPillar(width, height);
         }
+      }
+
+      const playerLeft = state.playerX - config.playerRadius;
+      const playerRight = state.playerX + config.playerRadius;
+      const playerTop = state.playerY - config.playerRadius;
+      const playerBottom = state.playerY + config.playerRadius;
+      for (const pillar of state.pillars) {
+        pillar.x -= config.pillarSpeed * delta;
+        pillar.element.style.transform = `translateX(${pillar.x}px)`;
+        const horizontalOverlap = playerRight > pillar.x && playerLeft < pillar.x + config.pillarWidth;
+        const outsideGap = playerTop < pillar.gapTop || playerBottom > pillar.gapBottom;
+        if (horizontalOverlap && outsideGap) {
+          failRun();
+          return;
+        }
+        if (!pillar.passed && pillar.x + config.pillarWidth < playerLeft) {
+          pillar.passed = true;
+          state.passed += 1;
+          updateHud();
+          const milestone = milestones.get(state.passed);
+          if (milestone) {
+            openMilestoneGift(milestone);
+            return;
+          }
+          if (state.passed >= pillarCount) {
+            completeRun();
+            return;
+          }
+        }
+      }
+      state.pillars = state.pillars.filter((pillar) => {
+        if (pillar.x + config.pillarWidth < 0) {
+          pillar.element.remove();
+          return false;
+        }
+        return true;
       });
-      updateHud();
-      if (state.paused) return;
-      if (state.elapsed >= duration) {
-        finishRun();
+
+      if (playerBottom >= floorY) {
+        failRun();
         return;
       }
+
+      state.trailElapsed += delta * 1000;
+      if (state.trailElapsed >= config.sparkleIntervalMilliseconds) {
+        state.trailElapsed = 0;
+        createSparkle();
+      }
+      updateHud();
       animationFrame = window.requestAnimationFrame(tick);
     }
 
-    function beginRun() {
-      if (!state.difficulty || state.closed) return;
+    function closeGift() {
+      if (giftCard.hidden || state.closed) return;
+      giftCard.hidden = true;
       state.playing = true;
-      state.elapsed = 0;
       state.lastFrame = performance.now();
-      state.lane = config.startingLane;
-      state.jumpUntil = 0;
-      state.stars = 0;
-      state.diamonds = 0;
-      state.streak = 0;
-      state.comboDiamonds = 0;
-      state.hits = 0;
-      state.paused = false;
-      state.puzzleIndex = -1;
-      state.events = world.events.map((event) => ({
-        ...event,
-        atMilliseconds: event.atMilliseconds * state.difficulty.durationMultiplier,
-        resolved: false,
-      }));
-      eventElements.forEach((element) => {
-        element.hidden = true;
-        element.classList.remove("is-resolved");
-      });
-      find(".obstacle-run-difficulty").hidden = true;
-      find(".obstacle-run-result").hidden = true;
-      find(".obstacle-run-play").hidden = false;
-      find(".obstacle-run-status").textContent = text.statusRun;
-      find(".obstacle-run-track").classList.add("is-running");
-      updateHud();
       layer.focus();
       animationFrame = window.requestAnimationFrame(tick);
     }
 
-    function moveLane(direction) {
-      if (!state.playing || state.paused || state.closed) return;
-      state.lane = clamp(state.lane + direction, 0, config.lanes - 1);
-      updateHud();
-    }
-
-    function jump() {
-      if (!state.playing || state.paused || state.closed) return;
-      state.jumpUntil = state.elapsed + config.jumpMilliseconds * state.difficulty.durationMultiplier;
-      updateHud();
+    function beginRun() {
+      if (state.closed) return;
+      window.clearTimeout(hitTimeout);
+      find(".obstacle-run-start-panel").hidden = true;
+      find(".obstacle-run-result").hidden = true;
+      find(".obstacle-run-play").hidden = false;
+      clearAttempt();
+      state.playing = true;
+      state.lastFrame = performance.now();
+      find(".obstacle-run-status").textContent = text.statusRun;
+      track.classList.add("is-flying");
+      layer.focus();
+      flap();
+      animationFrame = window.requestAnimationFrame(tick);
     }
 
     function handleKeydown(event) {
       if (event.key === "Escape") {
         event.preventDefault();
-        close();
-      } else if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
+        if (!giftCard.hidden) closeGift();
+        else close();
+      } else if (event.code === "Space" || event.key === " ") {
         event.preventDefault();
-        moveLane(-1);
-      } else if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
-        event.preventDefault();
-        moveLane(1);
-      } else if (event.key === " " || event.key === "ArrowRight") {
-        event.preventDefault();
-        jump();
+        flap();
       }
     }
 
@@ -367,21 +491,25 @@
       if (state.closed) return;
       state.closed = true;
       state.playing = false;
+      window.clearTimeout(hitTimeout);
+      window.clearTimeout(state.flapTimeout);
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
       layer.remove();
       onClose();
     }
 
+    renderProjectList();
+    track.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      flap();
+    });
+    find('[data-run-control="flap"]').addEventListener("click", flap);
     find(".obstacle-run-close").addEventListener("click", close);
     find(".obstacle-run-start").addEventListener("click", beginRun);
-    find(".obstacle-run-retry").addEventListener("click", () => {
-      find(".obstacle-run-result").hidden = true;
-      find(".obstacle-run-difficulty").hidden = false;
-    });
+    find(".obstacle-run-retry").addEventListener("click", beginRun);
+    find(".obstacle-run-skip").addEventListener("click", close);
     find(".obstacle-run-return").addEventListener("click", close);
-    find('[data-run-control="up"]').addEventListener("click", () => moveLane(-1));
-    find('[data-run-control="jump"]').addEventListener("click", jump);
-    find('[data-run-control="down"]').addEventListener("click", () => moveLane(1));
+    find(".obstacle-run-gift-close").addEventListener("click", closeGift);
     layer.addEventListener("keydown", handleKeydown);
     layer.addEventListener("click", (event) => {
       if (event.target === layer) close();

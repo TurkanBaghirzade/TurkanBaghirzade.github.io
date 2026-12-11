@@ -1,867 +1,1249 @@
-/* Isolated, deterministic battle state machine for the Ice Queen encounter. */
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  function start({ stage, data, diamonds, unlockedSkills = [], unlockedCombos = [], onReturn, onWin }) {
-    const rules = data.bossBattle;
-    const text = rules.ui;
-    const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const timers = new Set();
+  function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin }) {
+    const rules = data.bossBattle.realTime;
+    const text = data.bossBattle.realTimeUi;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (!rules || !text || typeof onReturn !== "function" || typeof onWin !== "function") {
+      throw new Error("The real-time Ice Queen battle configuration is incomplete.");
+    }
+
     const startingDiamonds = Math.max(0, Number(diamonds) || 0);
+    const activeSkills = new Set(unlockedSkills);
+    const skillBonusCopy = {
+      "skill-python": text.bonusPython,
+      "skill-c": text.bonusC,
+      "skill-javascript": text.bonusJavaScript,
+      "skill-html": text.bonusHtml,
+      "skill-css": text.bonusCss,
+      "skill-linux": text.bonusLinux,
+    };
     const state = {
-      phase: "difficulty",
-      difficulty: null,
+      phase: "practice",
+      round: 1,
+      playerWins: 0,
+      queenWins: 0,
       playerHp: rules.playerHp,
       queenHp: rules.queenHp,
-      queenPhaseId: rules.phases[0].id,
       diamonds: startingDiamonds,
-      starEnergy: 0,
-      formTurns: 0,
-      usedSkills: [],
-      revivesUsed: 0,
-      playerFrozen: false,
-      queenFrozen: false,
+      energy: 0,
+      timerMilliseconds: rules.roundDurationSeconds * 1000,
+      phaseClockMilliseconds: 0,
+      hitStopMilliseconds: 0,
+      phaseNoticeMilliseconds: 0,
+      comboMilliseconds: 0,
+      comboHits: 0,
+      lastComboHitAt: 0,
+      queenPhaseId: rules.phases[0].id,
+      status: text.skillsUsed,
+      pressed: new Set(),
+      lastDirectionTap: { a: 0, d: 0 },
+      lastMoveId: null,
+      repeatedMoveCount: 0,
+      pythonHealUsed: false,
+      cssBurstUses: 0,
       shieldCharges: 0,
-      wardDamage: 0,
-      lastPowerId: null,
-      processing: true,
-      questionOpen: false,
-      dodgeLane: null,
-      turn: 0,
+      winNotified: false,
       ended: false,
-      challenge: null,
+      player: {
+        x: 0, y: 0, velocityY: 0, grounded: true, facing: 1, targetX: null,
+        attack: null, dashMilliseconds: 0, dashDirection: 1,
+        dashCooldownMilliseconds: 0, invulnerableMilliseconds: 0,
+      },
+      queen: {
+        x: 0, attack: null, attackCooldownMilliseconds: 0,
+        decisionMilliseconds: 0, blockingMilliseconds: 0,
+        reactionBlockCooldownMilliseconds: 0, dashMilliseconds: 0,
+        dashDirection: -1,
+      },
+      projectiles: [],
+      currentQuestion: null,
     };
 
     const root = document.createElement("section");
-    root.className = "boss-battle-layer battle-engine";
-    root.setAttribute("aria-label", text.battleLabel);
-    root.tabIndex = -1;
-    root.style.setProperty("--battle-phase-change-duration", `${rules.animations.phaseChangeMilliseconds}ms`);
+    root.className = "boss-battle-layer real-time-battle";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", text.label);
+    root.tabIndex = 0;
+    root.style.setProperty("--rtb-round-intro-duration", `${rules.roundIntroMilliseconds}ms`);
+    root.style.setProperty("--rtb-knockout-duration", `${rules.knockoutHoldMilliseconds}ms`);
+    root.style.setProperty("--rtb-final-hit-duration", `${rules.finalHitEffectMilliseconds}ms`);
+    root.style.setProperty("--rtb-ko-scale", String(rules.knockoutSlowScale));
     root.innerHTML = `
-      <header class="battle-topbar">
-        <div class="fighter-hud hero-hud">
-          <div class="battle-hp-label"><span class="battle-fighter-name"></span><strong data-player-hp></strong></div>
-          <div class="battle-hp-bar"><span class="battle-hp-fill battle-hero-hp"></span></div>
-          <div class="battle-resource-line"><span class="battle-status-effects" aria-live="polite"></span><span class="battle-diamond-chip">💎 <b data-diamonds></b></span></div>
-        </div>
-        <div class="battle-round"><span class="battle-round-label"></span><strong class="battle-phase-label"></strong></div>
-        <div class="fighter-hud queen-hud">
-          <div class="battle-hp-label"><span class="battle-queen-name"></span><strong data-queen-hp></strong></div>
-          <div class="battle-hp-bar battle-queen-bar"><span class="battle-hp-fill battle-queen-hp"></span></div>
-          <div class="battle-queen-status" aria-live="polite"></div>
-        </div>
+      <header class="rtb-hud">
+        <section class="rtb-fighter-hud rtb-player-hud" aria-label="${text.playerName}">
+          <span class="rtb-portrait" aria-hidden="true"></span>
+          <div class="rtb-health-info">
+            <div class="rtb-health-name"><strong></strong><span>${text.playerHp}</span></div>
+            <div class="rtb-health-track"><span class="rtb-player-health"></span></div>
+            <div class="rtb-resource-row"><span class="rtb-diamonds"></span><span class="rtb-energy-count"></span></div>
+          </div>
+        </section>
+        <section class="rtb-match-hud" aria-label="${text.label}">
+          <strong class="rtb-round"></strong>
+          <span class="rtb-timer-label">${text.timer}</span>
+          <strong class="rtb-timer"></strong>
+          <span class="rtb-score"></span>
+        </section>
+        <section class="rtb-fighter-hud rtb-queen-hud" aria-label="${text.queenName}">
+          <div class="rtb-health-info">
+            <div class="rtb-health-name"><span>${text.queenHp}</span><strong></strong></div>
+            <div class="rtb-health-track"><span class="rtb-queen-health"></span></div>
+            <div class="rtb-resource-row rtb-queen-phase"></div>
+          </div>
+          <span class="rtb-portrait" aria-hidden="true"></span>
+        </section>
       </header>
-      <div class="battle-arena">
-        <article class="battle-character-card battle-hero-card">
-          <div class="battle-fairy"><span class="battle-light-aura"></span><img src="assets/golden-sun-fairy-transparent.png" alt=""></div>
-          <h3 class="battle-hero-caption"></h3>
-        </article>
-        <div class="battle-versus" aria-hidden="true">✦</div>
-        <article class="battle-character-card battle-queen-card">
-          <div class="ice-queen queen-pose-idle" role="img"></div>
-          <h3 class="battle-queen-caption"></h3>
-        </article>
+      <div class="rtb-arena" role="group" aria-label="${text.label}">
+        <div class="rtb-moon"></div>
+        <div class="rtb-crystal-spires" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="rtb-warning" role="alert" hidden></div>
+        <div class="rtb-danger-lane" aria-hidden="true" hidden></div>
+        <div class="rtb-danger-lane" aria-hidden="true" hidden></div>
+        <div class="rtb-round-banner" aria-live="assertive" hidden></div>
+        <div class="rtb-final-burst" aria-hidden="true"></div>
+        <div class="rtb-fighter rtb-player">
+          <span class="rtb-fighter-aura"></span>
+          <span class="rtb-fighter-art"><img alt=""></span>
+          <span class="rtb-fighter-shadow"></span>
+        </div>
+        <div class="rtb-fighter rtb-queen">
+          <span class="rtb-fighter-aura"></span>
+          <span class="rtb-fighter-art rtb-queen-art" role="img">
+            <i class="rtb-queen-hair"></i><i class="rtb-queen-gown"></i><i class="rtb-queen-face"></i>
+            <i class="rtb-queen-collar"></i><i class="rtb-queen-crown"></i>
+          </span>
+          <span class="rtb-fighter-shadow"></span>
+        </div>
+        <div class="rtb-floor"></div>
+        <div class="rtb-projectiles" aria-hidden="true"></div>
       </div>
-      <section class="battle-dodge-warning" aria-live="assertive" hidden>
-        <p class="battle-warning-message"></p>
-        <div class="battle-dodge-lanes">
-          <button type="button" class="battle-dodge" data-lane="left"></button>
-          <button type="button" class="battle-dodge" data-lane="right"></button>
+      <section class="rtb-status-row">
+        <p class="rtb-status" role="status" aria-live="polite"></p>
+        <div class="rtb-energy-meter">
+          <div class="rtb-energy-label"><span></span><strong></strong></div>
+          <div class="rtb-energy-track"><span class="rtb-energy-fill"></span></div>
+        </div>
+        <p class="rtb-combo" aria-live="polite" hidden></p>
+      </section>
+      <section class="rtb-lower">
+        <div class="rtb-actions" aria-label="${text.controlsTitle}"></div>
+        <div class="rtb-touch-controls" aria-label="${text.controlsTitle}">
+          <button type="button" class="rtb-touch-key" data-hold="a"></button>
+          <button type="button" class="rtb-touch-key" data-hold="d"></button>
+          <button type="button" class="rtb-touch-key" data-hold="w"></button>
+          <button type="button" class="rtb-touch-key" data-hold="s"></button>
+          <button type="button" class="rtb-touch-move" data-move="punch"></button>
+          <button type="button" class="rtb-touch-move" data-move="kick"></button>
+          <button type="button" class="rtb-touch-move" data-move="light"></button>
+          <button type="button" class="rtb-touch-move" data-move="special"></button>
+          <button type="button" class="rtb-touch-move" data-move="super"></button>
+        </div>
+        <section class="rtb-skills">
+          <h2></h2>
+          <ul class="rtb-skill-list"></ul>
+        </section>
+      </section>
+      <section class="rtb-practice" role="dialog" aria-modal="true" aria-labelledby="rtb-practice-title">
+        <div class="rtb-panel-card">
+          <p class="rtb-kicker"></p>
+          <h2 id="rtb-practice-title"></h2>
+          <p class="rtb-practice-copy"></p>
+          <button type="button" class="rtb-start"></button>
+          <button type="button" class="rtb-skip"></button>
         </div>
       </section>
-      <div class="battle-phase-change" aria-live="assertive"></div>
-      <div class="battle-intro" aria-hidden="true"><span class="battle-intro-title"></span><strong class="battle-fight-word"></strong></div>
-      <p class="battle-status" aria-live="polite"></p>
-      <section class="battle-starlight">
-        <div class="battle-star-label"><span class="battle-star-title"></span><strong class="battle-star-count"></strong></div>
-        <div class="battle-star-bar"><span class="battle-star-fill"></span></div>
-        <p class="battle-form-copy"></p>
-        <button type="button" class="battle-form-button"></button>
-      </section>
-      <section class="battle-power-menu"><h3 class="battle-power-title"></h3><div class="battle-power-list"></div></section>
-      <section class="battle-skill-menu"><h3 class="battle-skill-title"></h3><div class="battle-skill-list"></div></section>
-      <section class="battle-combo-menu"><h3 class="battle-combo-title"></h3><ul class="battle-combo-list"></ul><p class="battle-combo-empty"></p></section>
-      <button type="button" class="battle-energy-challenge-trigger" hidden></button>
-      <section class="battle-difficulty-overlay" role="dialog" aria-modal="true" aria-labelledby="battle-difficulty-title">
-        <h2 id="battle-difficulty-title"></h2><p class="battle-difficulty-help"></p><div class="battle-difficulty-options"></div>
-      </section>
-      <section class="battle-energy-challenge" role="dialog" aria-modal="true" aria-labelledby="battle-energy-title" hidden>
-        <p class="battle-question-kicker"></p><h2 id="battle-energy-title"></h2><p class="battle-energy-intro"></p>
-        <div class="battle-energy-star" aria-hidden="true">✦</div><p class="battle-energy-status" role="status" aria-live="polite"></p>
-        <button type="button" class="battle-energy-start"></button><button type="button" class="battle-energy-tap" disabled></button>
-        <button type="button" class="battle-energy-retry" hidden></button><button type="button" class="battle-energy-close"></button>
-      </section>
-      <section class="revive-question" role="dialog" aria-modal="true" aria-labelledby="revive-question-title" hidden>
-        <p class="battle-question-kicker revive-question-kicker"></p><h2 id="revive-question-title"></h2><div class="revive-options"></div><p class="revive-feedback" aria-live="polite"></p>
-      </section>
-      <section class="battle-result" role="dialog" aria-modal="true" aria-labelledby="battle-result-title" hidden>
-        <p class="battle-question-kicker battle-result-kicker"></p><h2 id="battle-result-title"></h2><p class="battle-result-copy"></p>
-        <div class="battle-result-actions"><button type="button" class="battle-retry"></button><button type="button" class="battle-return"></button></div>
+      <section class="rtb-result" role="dialog" aria-modal="true" aria-labelledby="rtb-result-title" hidden>
+        <div class="rtb-panel-card">
+          <p class="rtb-kicker"></p>
+          <h2 id="rtb-result-title"></h2>
+          <p class="rtb-result-copy"></p>
+          <div class="rtb-result-actions">
+            <button type="button" class="rtb-retry"></button>
+            <button type="button" class="rtb-return"></button>
+          </div>
+        </div>
       </section>`;
+    root.insertAdjacentHTML("beforeend", `<section class="rtb-diamond-question" role="dialog" aria-modal="true" aria-labelledby="rtb-diamond-question-title" hidden><div class="rtb-panel-card"><p class="rtb-kicker"></p><h2 id="rtb-diamond-question-title"></h2><p class="rtb-diamond-question-prompt"></p><div class="rtb-diamond-question-options"></div><p class="rtb-diamond-question-feedback" aria-live="polite"></p></div></section>`);
     stage.append(root);
 
     const query = (selector) => root.querySelector(selector);
-    const schedule = (callback, delay) => {
+    const queryAll = (selector) => [...root.querySelectorAll(selector)];
+    const arena = query(".rtb-arena");
+    const playerElement = query(".rtb-player");
+    const queenElement = query(".rtb-queen");
+    const timers = new Set();
+    let frame = 0;
+    let lastFrameAt = 0;
+
+    function schedule(callback, delay) {
       const timer = window.setTimeout(() => {
         timers.delete(timer);
         if (!state.ended) callback();
-      }, motionReduced.matches ? 0 : delay);
+      }, reducedMotion.matches ? 0 : delay);
       timers.add(timer);
       return timer;
-    };
-    const clearTimers = () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.clear();
-    };
-    const phaseForHp = () => {
-      return rules.phases.find((phase) => state.queenHp >= phase.minQueenHp && state.queenHp <= phase.maxQueenHp) || rules.phases[0];
-    };
-    const currentCost = (power) => Math.max(rules.minimumPowerCost, power.cost - (state.formTurns > 0 ? rules.starlight.costReduction : 0));
-    const activeCombos = () => rules.combos.filter((combo) => unlockedCombos.includes(combo.id));
-    const phaseName = (phase) => phase && text.phase
-      .replace("{phase}", String(phase.id))
-      .replace("{name}", phase.name);
-
-    query(".battle-fighter-name").textContent = text.you;
-    query(".battle-queen-name").textContent = text.queen;
-    query(".battle-hero-caption").textContent = text.you;
-    query(".battle-queen-caption").textContent = text.queen;
-    query(".battle-fairy img").alt = text.you;
-    query(".ice-queen").setAttribute("aria-label", text.queen);
-    query(".battle-round-label").textContent = text.round;
-    query(".battle-intro-title").textContent = text.intro;
-    query(".battle-fight-word").textContent = text.fight;
-    query(".battle-star-title").textContent = text.starlightLabel;
-    query(".battle-power-title").textContent = text.powers;
-    query(".battle-skill-title").textContent = text.abilities;
-    query(".battle-combo-title").textContent = text.combos;
-    query(".battle-combo-empty").textContent = text.noCombos;
-    query(".battle-difficulty-overlay h2").textContent = text.difficultyTitle;
-    query(".battle-difficulty-help").textContent = text.difficultyHelp;
-    query(".revive-question .revive-question-kicker").textContent = text.reviveKicker;
-    query(".battle-result-kicker").textContent = text.resultKicker;
-    query(".battle-energy-challenge .battle-question-kicker").textContent = text.challengeTitle;
-    query(".battle-energy-challenge h2").textContent = text.challengeTitle;
-    query(".battle-energy-intro").textContent = text.challengeIntro;
-    query(".battle-energy-start").textContent = text.challengeStart;
-    query(".battle-energy-tap").textContent = text.challengeTap;
-    query(".battle-energy-retry").textContent = text.challengeRetry;
-    query(".battle-energy-close").textContent = text.challengeClose;
-    query(".battle-energy-challenge-trigger").textContent = text.noEnergy;
-    query(".battle-form-copy").textContent = text.formDescription;
-    query(".battle-form-button").textContent = text.formActivate;
-    query(".battle-return").textContent = text.return;
-    query(".battle-retry").textContent = text.retry;
-    queryAll(".battle-dodge").forEach((button) => {
-      button.textContent = button.dataset.lane === "left" ? text.dodgeLeft : text.dodgeRight;
-    });
-
-    const powers = rules.attacks;
-    const powerList = query(".battle-power-list");
-    powers.forEach((power) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "battle-power";
-      button.dataset.power = power.id;
-      const name = document.createElement("span");
-      name.className = "battle-power-name";
-      name.textContent = power.name;
-      const description = document.createElement("span");
-      description.className = "battle-power-description";
-      description.textContent = `${power.damage} ${text.damage}`;
-      const cost = document.createElement("strong");
-      cost.className = "battle-power-cost";
-      button.append(name, description, cost);
-      button.addEventListener("click", () => usePower(power));
-      powerList.append(button);
-    });
-
-    const abilityList = query(".battle-skill-list");
-    const abilities = rules.skills.filter((skill) => unlockedSkills.includes(skill.id));
-    abilities.forEach((skill) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "battle-skill";
-      button.dataset.skill = skill.id;
-      const name = document.createElement("strong");
-      name.className = "battle-skill-name";
-      name.textContent = skill.name;
-      const description = document.createElement("span");
-      description.className = "battle-skill-description";
-      description.textContent = skill.description;
-      const cost = document.createElement("span");
-      cost.className = "battle-skill-cost";
-      button.append(name, description, cost);
-      button.addEventListener("click", () => useSkill(skill));
-      abilityList.append(button);
-    });
-
-    const difficultyList = query(".battle-difficulty-options");
-    rules.difficulty.forEach((difficulty) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "battle-difficulty-choice";
-      const label = document.createElement("strong");
-      label.textContent = difficulty.label;
-      const description = document.createElement("span");
-      description.textContent = difficulty.description;
-      button.append(label, description);
-      button.addEventListener("click", () => beginFight(difficulty));
-      difficultyList.append(button);
-    });
-
-    query(".battle-return").addEventListener("click", onReturn);
-    query(".battle-retry").addEventListener("click", resetBattle);
-    query(".battle-form-button").addEventListener("click", activateForm);
-    query(".battle-energy-challenge-trigger").addEventListener("click", openEnergyChallenge);
-    query(".battle-energy-start").addEventListener("click", startEnergyChallenge);
-    query(".battle-energy-retry").addEventListener("click", startEnergyChallenge);
-    query(".battle-energy-close").addEventListener("click", closeEnergyChallenge);
-    queryAll(".battle-dodge").forEach((button) => button.addEventListener("click", () => chooseDodge(button.dataset.lane)));
-    root.addEventListener("keydown", handleBattleKeydown);
-    root.addEventListener("pointerdown", handleBattlePointer);
-    root.querySelectorAll(".battle-result, .revive-question, .battle-difficulty-overlay, .battle-energy-challenge")
-      .forEach((panel) => panel.addEventListener("click", (event) => {
-        if (event.target === panel && panel === query(".battle-energy-challenge")) closeEnergyChallenge();
-      }));
-
-    function queryAll(selector) {
-      return root.querySelectorAll(selector);
     }
 
-    function updateCombos() {
-      const list = query(".battle-combo-list");
-      list.replaceChildren();
-      activeCombos().forEach((combo) => {
-        const item = document.createElement("li");
-        const name = document.createElement("strong");
-        name.textContent = combo.name;
-        const sequence = document.createElement("span");
-        sequence.textContent = combo.sequence.map((id) => powers.find((power) => power.id === id)?.name || id).join(" → ");
-        item.append(name, sequence);
-        list.append(item);
-      });
-      query(".battle-combo-empty").hidden = list.childElementCount > 0;
+    function setStatus(message) {
+      state.status = message;
+      query(".rtb-status").textContent = message;
     }
 
-    function update() {
-      const phase = rules.phases.find((entry) => entry.id === state.queenPhaseId) || phaseForHp();
-      query("[data-player-hp]").textContent = `${state.playerHp} / ${rules.playerHp}`;
-      query("[data-queen-hp]").textContent = `${state.queenHp} / ${rules.queenHp}`;
-      query(".battle-hero-hp").style.width = `${(state.playerHp / rules.playerHp) * 100}%`;
-      query(".battle-queen-hp").style.width = `${(state.queenHp / rules.queenHp) * 100}%`;
-      query("[data-diamonds]").textContent = String(state.diamonds);
-      query(".battle-phase-label").textContent = phaseName(phase);
-      query(".battle-queen-card").classList.toggle("queen-frozen", state.queenFrozen);
-      root.classList.toggle("queen-phase-three", state.queenPhaseId === rules.phases[rules.phases.length - 1].id);
-      const statusEffects = [];
-      if (state.playerFrozen) statusEffects.push(text.freezeStatus);
-      if (state.shieldCharges > 0) statusEffects.push(text.shieldReady);
-      if (state.wardDamage > 0) statusEffects.push(text.wardReady.replace("{damage}", String(state.wardDamage)));
-      query(".battle-status-effects").textContent = statusEffects.join(" ");
-      query(".battle-queen-status").textContent = state.queenFrozen ? text.queenFrozen : "";
-      query(".battle-star-count").textContent = state.formTurns > 0
-        ? text.formActive.replace("{turns}", String(state.formTurns))
-        : `${state.starEnergy} / ${rules.starlight.threshold}`;
-      query(".battle-star-fill").style.width = `${Math.min(100, (state.starEnergy / rules.starlight.threshold) * 100)}%`;
-      query(".battle-form-button").hidden = state.formTurns > 0 || state.starEnergy < rules.starlight.threshold;
-      query(".battle-form-button").disabled = state.phase !== "player" || state.processing || state.ended;
-      queryAll(".battle-power").forEach((button) => {
-        const power = powers.find((entry) => entry.id === button.dataset.power);
-        const cost = currentCost(power);
-        button.querySelector(".battle-power-cost").textContent = `💎 ${cost}`;
-        button.disabled = state.phase !== "player" || state.processing || state.questionOpen || state.ended || state.diamonds < cost;
-        button.classList.toggle("is-unaffordable", state.diamonds < cost);
-        button.classList.toggle("is-combo-ready", activeCombos().some((combo) => combo.sequence[0] === state.lastPowerId && combo.sequence[1] === power.id));
-      });
-      queryAll(".battle-skill").forEach((button) => {
-        const skill = rules.skills.find((entry) => entry.id === button.dataset.skill);
-        button.querySelector(".battle-skill-cost").textContent = `💎 ${skill.cost}`;
-        const used = state.usedSkills.includes(skill.id);
-        button.disabled = state.phase !== "player" || state.processing || state.questionOpen || state.ended || used || state.diamonds < skill.cost;
-        button.classList.toggle("is-used", used);
-        button.classList.toggle("is-unaffordable", state.diamonds < skill.cost);
-      });
-      const noPowerAffordable = powers.every((power) => state.diamonds < currentCost(power));
-      const challengeButton = query(".battle-energy-challenge-trigger");
-      challengeButton.hidden = !noPowerAffordable || state.phase !== "player" || state.ended;
-      challengeButton.disabled = state.processing || state.questionOpen;
-      query(".battle-dodge-warning").hidden = state.phase !== "dodge" || state.ended;
-      queryAll(".battle-dodge").forEach((button) => {
-        button.disabled = state.phase !== "dodge" || state.processing || state.dodgeLane !== null;
-        button.classList.toggle("is-selected", button.dataset.lane === state.dodgeLane);
-      });
-      updateCombos();
+    function phaseForQueen() {
+      const ratio = state.queenHp / rules.queenHp;
+      return rules.phases.find((phase) => ratio >= phase.minimumHpRatio) || rules.phases[rules.phases.length - 1];
     }
 
-    function playParticles(kind, target) {
-      root.classList.remove("battle-shake", "particles-sun", "particles-ice", "particles-dodge", "particles-combo");
-      void root.offsetWidth;
-      root.classList.add("battle-shake", `particles-${kind}`);
-      if (target) target.classList.add("is-hit");
+    function skill(id) {
+      return activeSkills.has(id) ? rules.skills[id] : null;
+    }
+
+    function lightCost() {
+      const discount = skill("skill-html");
+      const base = rules.moves.light.diamondCost;
+      return discount ? Math.max(discount.minimumCost, base - discount.amount) : base;
+    }
+
+    function moveCost(id) {
+      return id === "light" ? lightCost() : rules.moves[id].diamondCost;
+    }
+
+    function formatted(template, values) {
+      return Object.entries(values).reduce(
+        (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+        template
+      );
+    }
+
+    function buildMoveButton(moveId, className = "rtb-action") {
+      const move = rules.moves[moveId];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.dataset.move = moveId;
+      const title = document.createElement("strong");
+      title.className = "rtb-action-name";
+      title.textContent = move.name;
+      const hint = document.createElement("span");
+      hint.className = "rtb-action-hint";
+      hint.textContent = text.moveKeys[moveId];
+      const cost = document.createElement("small");
+      cost.className = "rtb-action-cost";
+      button.append(title, hint, cost);
+      button.addEventListener("click", () => useMove(moveId));
+      return button;
+    }
+
+    query(".rtb-player-hud .rtb-health-name strong").textContent = text.playerName;
+    query(".rtb-queen-hud .rtb-health-name strong").textContent = text.queenName;
+    query(".rtb-player-hud .rtb-portrait").textContent = text.playerPortrait;
+    query(".rtb-queen-hud .rtb-portrait").textContent = text.queenPortrait;
+    query(".rtb-player .rtb-fighter-art img").src = "assets/golden-sun-fairy-transparent.png";
+    query(".rtb-player .rtb-fighter-art img").alt = text.playerName;
+    query(".rtb-queen-art").setAttribute("aria-label", text.queenName);
+    query(".rtb-energy-label span").textContent = text.power;
+    query(".rtb-skills h2").textContent = text.skillsTitle;
+    query(".rtb-practice .rtb-kicker").textContent = text.label;
+    query(".rtb-practice h2").textContent = text.practiceTitle;
+    query(".rtb-practice-copy").textContent = text.practiceHint;
+    query(".rtb-start").textContent = text.startFight;
+    query(".rtb-skip").textContent = text.skipFight;
+    query(".rtb-result .rtb-kicker").textContent = text.label;
+    query(".rtb-retry").textContent = text.retry;
+    query(".rtb-return").textContent = text.return;
+    query(".rtb-diamond-question .rtb-kicker").textContent = text.diamondQuestionKicker;
+    query("#rtb-diamond-question-title").textContent = text.diamondQuestionTitle;
+
+    const actions = query(".rtb-actions");
+    ["punch", "kick", "light", "special", "super"].forEach((moveId) => {
+      actions.append(buildMoveButton(moveId));
+    });
+    queryAll(".rtb-touch-move").forEach((button) => {
+      const action = buildMoveButton(button.dataset.move, "rtb-touch-move-button");
+      button.replaceWith(action);
+    });
+    const touchKeys = {
+      a: [text.touchLeft, text.touchLeftLabel],
+      d: [text.touchRight, text.touchRightLabel],
+      w: [text.touchJump, text.touchJumpLabel],
+      s: [text.touchBlock, text.touchBlockLabel],
+    };
+    queryAll(".rtb-touch-key").forEach((button) => {
+      const [label, accessibleLabel] = touchKeys[button.dataset.hold];
+      button.textContent = label;
+      button.setAttribute("aria-label", accessibleLabel);
+    });
+    const skillList = query(".rtb-skill-list");
+    const skillLabels = [];
+    for (const [id, label] of Object.entries(skillBonusCopy)) {
+      if (!activeSkills.has(id)) continue;
+      const item = document.createElement(id === "skill-python" ? "button" : "li");
+      if (id === "skill-python") {
+        item.type = "button";
+        item.className = "rtb-skill-action";
+        item.setAttribute("aria-label", text.bonusPython);
+        item.addEventListener("click", usePythonHeal);
+      }
+      item.textContent = label;
+      item.dataset.skill = id;
+      skillLabels.push(item);
+    }
+    if (skillLabels.length) skillList.replaceChildren(...skillLabels);
+    else {
+      const item = document.createElement("li");
+      item.className = "rtb-no-skills";
+      item.textContent = text.noSkills;
+      skillList.append(item);
+    }
+
+    function measureArena() {
+      return arena.getBoundingClientRect();
+    }
+
+    let lastArenaWidth = 0;
+    const arenaResizeObserver = typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => {
+        const width = measureArena().width;
+        if (!width) return;
+        if (!lastArenaWidth || state.phase === "practice") {
+          setFighterPositions();
+        } else if (Math.abs(width - lastArenaWidth) >= 1) {
+          const scale = width / lastArenaWidth;
+          const minX = rules.arena.edgePadding;
+          const maxX = Math.max(minX, width - rules.arena.edgePadding);
+          state.player.x = clamp(state.player.x * scale, minX, maxX);
+          state.queen.x = clamp(state.queen.x * scale, minX, maxX);
+        }
+        lastArenaWidth = width;
+        renderUi();
+      })
+      : null;
+
+    function setFighterPositions() {
+      const bounds = measureArena();
+      const minX = rules.arena.edgePadding;
+      const maxPlayerX = bounds.width - rules.arena.edgePadding;
+      state.player.x = clamp(bounds.width * rules.arena.playerStartRatio, minX, maxPlayerX);
+      state.queen.x = clamp(bounds.width * rules.arena.queenStartRatio, minX, maxPlayerX);
+      state.player.y = 0;
+      state.player.velocityY = 0;
+      state.player.grounded = true;
+      state.player.facing = 1;
+      state.player.targetX = null;
+      state.queen.attack = null;
+      state.queen.blockingMilliseconds = 0;
+      state.queen.dashMilliseconds = 0;
+      state.projectiles.forEach((projectile) => projectile.element.remove());
+      state.projectiles = [];
+    }
+
+    function moveCss() {
+      playerElement.style.left = `${state.player.x}px`;
+      playerElement.style.bottom = `${state.player.y}px`;
+      queenElement.style.left = `${state.queen.x}px`;
+      playerElement.classList.toggle("faces-left", state.player.facing < 0);
+      queenElement.classList.toggle("faces-right", state.queen.x < state.player.x);
+    }
+
+    function setBanner(message, visible = true, duration = rules.roundIntroMilliseconds) {
+      const banner = query(".rtb-round-banner");
+      banner.textContent = message;
+      banner.hidden = !visible;
+      if (visible) {
+        banner.style.setProperty("--rtb-banner-duration", `${duration}ms`);
+        banner.classList.remove("is-showing");
+        void banner.offsetWidth;
+        banner.classList.add("is-showing");
+      }
+    }
+
+    function renderUi() {
+      const phase = phaseForQueen();
+      const playerHpPercent = clamp((state.playerHp / rules.playerHp) * 100, 0, 100);
+      const queenHpPercent = clamp((state.queenHp / rules.queenHp) * 100, 0, 100);
+      query(".rtb-player-health").style.width = `${playerHpPercent}%`;
+      query(".rtb-queen-health").style.width = `${queenHpPercent}%`;
+      query(".rtb-player-hud .rtb-health-track").setAttribute("aria-label", `${text.playerHp}: ${state.playerHp}`);
+      query(".rtb-queen-hud .rtb-health-track").setAttribute("aria-label", `${text.queenHp}: ${state.queenHp}`);
+      query(".rtb-round").textContent = formatted(text.round, { round: state.round, total: rules.totalRounds });
+      query(".rtb-match-hud").setAttribute("aria-label", formatted(text.round, { round: state.round, total: rules.totalRounds }));
+      query(".rtb-score").textContent = formatted(text.score, { player: state.playerWins, queen: state.queenWins });
+      query(".rtb-timer").textContent = String(Math.ceil(state.timerMilliseconds / 1000)).padStart(2, "0");
+      query(".rtb-diamonds").textContent = `${text.diamondIcon} ${text.diamonds}: ${state.diamonds}`;
+      query(".rtb-energy-count").textContent = `${text.power}: ${Math.floor(state.energy)}%`;
+      query(".rtb-queen-phase").textContent = formatted(text.phaseChange, { phase: phase.id, name: phase.name });
+      query(".rtb-energy-label strong").textContent = state.energy >= rules.energy.maximum
+        ? text.powerReady
+        : `${Math.floor(state.energy)} / ${rules.energy.maximum}`;
+      query(".rtb-energy-fill").style.width = `${clamp(state.energy / rules.energy.maximum * 100, 0, 100)}%`;
+      query(".rtb-status").textContent = state.status;
+      query(".rtb-combo").textContent = formatted(text.combo, { count: state.comboHits });
+      query(".rtb-combo").hidden = state.comboHits < 2 || state.comboMilliseconds <= 0;
+      query(".rtb-warning").textContent = state.queen.attack
+        ? formatted(text.warning, { attack: state.queen.attack.move.name })
+        : "";
+      query(".rtb-warning").hidden = !state.queen.attack;
+      query(".rtb-danger-lane").hidden = state.queen.attack?.move.type !== "spikes";
+      root.dataset.queenAttack = state.queen.attack?.move.id || "";
+      root.classList.toggle("rtb-warning-spikes", state.queen.attack?.move.type === "spikes");
+      root.classList.toggle("rtb-phase-three", phase.id === rules.phases[rules.phases.length - 1].id);
+      root.classList.toggle("rtb-player-blocking", state.pressed.has("s"));
+      root.classList.toggle("rtb-queen-blocking", state.queen.blockingMilliseconds > 0);
+      root.classList.toggle("rtb-player-airborne", !state.player.grounded);
+      root.classList.toggle("rtb-player-dashing", state.player.dashMilliseconds > 0);
+      root.classList.toggle("rtb-queen-dashing", state.queen.dashMilliseconds > 0);
+      root.classList.toggle("rtb-phase-shift", state.phaseNoticeMilliseconds > 0);
+      playerElement.classList.toggle("is-attacking", Boolean(state.player.attack));
+      queenElement.classList.toggle("is-attacking", Boolean(state.queen.attack));
+      moveCss();
+
+      queryAll("[data-move]").forEach((button) => {
+        const moveId = button.dataset.move;
+        const disabledForPhase = state.phase !== "fight" || Boolean(state.player.attack);
+        const cost = moveCost(moveId);
+        const noDiamonds = cost > state.diamonds;
+        const noSuper = moveId === "super" && state.energy < rules.energy.superCost;
+        button.disabled = disabledForPhase || noDiamonds || noSuper;
+        const costText = moveId === "super"
+          ? formatted(text.superCostFormat, { cost: rules.energy.superCost, diamonds: cost })
+          : text.freeMove;
+        const displayedCost = cost > 0 ? `${cost} ${text.diamondIcon}` : costText;
+        button.querySelector(".rtb-action-cost").textContent = displayedCost;
+        button.classList.toggle("is-unavailable", noDiamonds || noSuper);
+      });
+    }
+
+    function addDamageNumber(target, amount, kind) {
+      const number = document.createElement("span");
+      number.className = `rtb-damage-number ${kind}`;
+      number.textContent = `-${amount}`;
+      number.style.left = `${target.x}px`;
+      number.style.bottom = `${target === state.player ? state.player.y : 0}px`;
+      number.style.setProperty("--rtb-damage-life", `${rules.effects.damageNumberMilliseconds}ms`);
+      arena.append(number);
+      number.addEventListener("animationend", () => number.remove(), { once: true });
+    }
+
+    function createBurst(x, y, kind) {
+      const count = rules.effects.particleCount;
+      for (let index = 0; index < count; index += 1) {
+        const particle = document.createElement("i");
+        particle.className = `rtb-particle ${kind}`;
+        particle.style.left = `${x}px`;
+        particle.style.bottom = `${Math.max(28, y + 100)}px`;
+        particle.style.setProperty("--particle-angle", `${(360 / count) * index}deg`);
+        particle.style.setProperty("--particle-life", `${rules.effects.particleMilliseconds}ms`);
+        arena.append(particle);
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
+      }
+    }
+
+    function flash(target, kind) {
+      const element = target === state.player ? playerElement : queenElement;
+      element.classList.remove("is-hit");
+      void element.offsetWidth;
+      element.classList.add("is-hit");
+      root.classList.add("rtb-shake");
       schedule(() => {
-        root.classList.remove("battle-shake", `particles-${kind}`);
-        if (target) target.classList.remove("is-hit");
-      }, rules.animations.particleMilliseconds);
+        element.classList.remove("is-hit");
+        root.classList.remove("rtb-shake");
+      }, rules.effects.hitFlashMilliseconds);
+      createBurst(target.x, target === state.player ? state.player.y : 0, kind);
     }
 
-    function showDamage(target, amount, kind) {
-      const card = target === "player" ? query(".battle-hero-card") : query(".battle-queen-card");
-      const marker = document.createElement("span");
-      marker.className = `battle-damage-number damage-${kind}`;
-      marker.textContent = `-${amount}`;
-      card.append(marker);
-      schedule(() => marker.remove(), rules.animations.damageNumberMilliseconds);
+    function setEnergy(amount) {
+      state.energy = clamp(state.energy + amount, 0, rules.energy.maximum);
+      if (state.energy >= rules.energy.maximum) setStatus(text.superReady);
     }
 
-    function end(result) {
-      if (state.ended) return;
-      state.ended = true;
-      state.phase = result;
-      state.processing = true;
-      clearTimers();
-      query(".battle-energy-challenge").hidden = true;
-      query(".revive-question").hidden = true;
-      query(".battle-dodge-warning").hidden = true;
-      root.classList.toggle("battle-ko", result === "lose");
-      root.classList.toggle("battle-victory", result === "win");
-      query(".battle-result").hidden = false;
-      query("#battle-result-title").textContent = result === "win" ? text.win : text.lose;
-      query(".battle-result-copy").textContent = result === "win" ? text.winCopy : text.loseCopy;
-      query(".battle-retry").hidden = result === "win";
-      update();
-      query(".battle-return").focus();
-      if (result === "win") onWin?.();
+    function changeQueenPhase() {
+      const next = phaseForQueen();
+      if (next.id === state.queenPhaseId) return;
+      state.queenPhaseId = next.id;
+      state.phaseNoticeMilliseconds = rules.roundIntroMilliseconds;
+      setStatus(formatted(text.phaseChange, { phase: next.id, name: next.name }));
+      setBanner(formatted(text.phaseChange, { phase: next.id, name: next.name }), true, rules.roundIntroMilliseconds);
     }
 
-    function beginFight(difficulty) {
-      if (state.phase !== "difficulty" || state.ended) return;
-      state.difficulty = difficulty;
-      state.phase = "player";
-      state.processing = true;
-      query(".battle-difficulty-overlay").hidden = true;
+    function finishRound(winner, knockout = true) {
+      if (state.phase !== "fight") return;
+      state.phase = "ko";
+      state.phaseClockMilliseconds = knockout
+        ? rules.knockoutHoldMilliseconds
+        : rules.betweenRoundMilliseconds;
+      state.roundWinner = winner;
+      if (winner === "player") {
+        state.playerWins += 1;
+        setStatus(formatted(text.roundWon, { round: state.round }));
+      } else {
+        state.queenWins += 1;
+        setStatus(formatted(text.roundLost, { round: state.round }));
+      }
+      const willEndMatch = state.playerWins >= rules.winsToMatch || state.queenWins >= rules.winsToMatch;
+      if (knockout) {
+        root.classList.add("rtb-ko");
+        root.classList.toggle("rtb-final-queen-falls", winner === "player");
+        root.classList.toggle("rtb-final-player-falls", winner === "queen");
+        setBanner(
+          willEndMatch ? (winner === "player" ? text.finalHit : text.queenFinalHit) : text.knockout,
+          true,
+          willEndMatch ? rules.finalHitEffectMilliseconds : rules.knockoutHoldMilliseconds
+        );
+        state.hitStopMilliseconds = willEndMatch ? rules.finalHitStopMilliseconds : rules.hitStopMilliseconds;
+        if (willEndMatch) {
+          root.classList.add("rtb-final-hit");
+          state.phaseClockMilliseconds = rules.finalHitEffectMilliseconds;
+          createBurst(measureArena().width / 2, 0, winner === "player" ? "light" : "frost");
+        }
+      } else {
+        setBanner(text.timeUp, true, rules.betweenRoundMilliseconds);
+      }
+      state.player.attack = null;
+      state.queen.attack = null;
+      renderUi();
+    }
+
+    function showMatchResult(winner) {
+      state.phase = "result";
+      root.classList.remove("rtb-ko", "rtb-final-hit");
+      root.classList.remove("rtb-final-queen-falls", "rtb-final-player-falls");
+      query(".rtb-practice").hidden = true;
+      query(".rtb-diamond-question").hidden = true;
+      query(".rtb-result").hidden = false;
+      query(".rtb-result h2").textContent = winner === "player" ? text.matchWin : text.matchLose;
+      query(".rtb-result-copy").textContent = winner === "player" ? text.winCopy : text.loseCopy;
+      query(".rtb-retry").hidden = winner === "player";
+      query(".rtb-return").hidden = winner !== "player";
+      if (winner === "player" && !state.winNotified) {
+        state.winNotified = true;
+        onWin();
+      }
+      query(winner === "player" ? ".rtb-return" : ".rtb-retry").focus();
+    }
+
+    function advanceRound() {
+      root.classList.remove("rtb-ko", "rtb-final-hit");
+      if (state.playerWins >= rules.winsToMatch) {
+        showMatchResult("player");
+      } else if (state.queenWins >= rules.winsToMatch) {
+        showMatchResult("queen");
+      } else {
+        state.round += 1;
+        startRound();
+      }
+    }
+
+    function startRound() {
+      state.phase = "intro";
+      state.phaseClockMilliseconds = rules.roundIntroMilliseconds;
+      state.hitStopMilliseconds = 0;
+      state.playerHp = rules.playerHp;
+      state.queenHp = rules.queenHp;
+      state.timerMilliseconds = rules.roundDurationSeconds * 1000;
+      state.comboHits = 0;
+      state.comboMilliseconds = 0;
+      state.lastMoveId = null;
+      state.repeatedMoveCount = 0;
+      state.player.attack = null;
+      state.player.dashMilliseconds = 0;
+      state.player.dashCooldownMilliseconds = 0;
+      state.player.invulnerableMilliseconds = 0;
+      state.queen.attack = null;
+      state.queen.attackCooldownMilliseconds = rules.queenAI.attackCooldownMilliseconds;
+      state.queen.decisionMilliseconds = 0;
+      state.queen.blockingMilliseconds = 0;
+      state.queen.reactionBlockCooldownMilliseconds = 0;
+      state.queen.dashMilliseconds = 0;
+      state.queenPhaseId = rules.phases[0].id;
+      state.phaseNoticeMilliseconds = 0;
+      state.shieldCharges = skill("skill-c")?.chargesPerRound || 0;
+      state.cssBurstUses = skill("skill-css")?.usesPerRound || 0;
+      setFighterPositions();
+      setBanner(formatted(text.introRound, { round: state.round }), true, rules.roundIntroMilliseconds);
+      setStatus(text.fight);
+      renderUi();
+    }
+
+    function beginMatch() {
+      if (state.phase !== "practice" && state.phase !== "result") return;
+      state.playerWins = 0;
+      state.queenWins = 0;
+      state.diamonds = startingDiamonds;
+      state.energy = 0;
+      state.pythonHealUsed = false;
+      state.pressed.clear();
+      state.phase = "intro";
+      query(".rtb-practice").hidden = true;
+      query(".rtb-result").hidden = true;
+      root.classList.remove("rtb-ko", "rtb-final-hit", "rtb-phase-three", "rtb-final-queen-falls", "rtb-final-player-falls");
       root.focus();
-      query(".battle-intro").classList.add("is-visible");
-      update();
-      schedule(() => {
-        query(".battle-intro").classList.remove("is-visible");
-        state.processing = false;
-        query(".battle-status").textContent = text.choose;
-        update();
-      }, rules.introMilliseconds);
+      startRound();
     }
 
-    function transitionPhase(previousId) {
-      const phases = rules.phases
-        .filter((phase) => phase.id > previousId && state.queenHp <= phase.maxQueenHp)
-        .sort((first, second) => first.id - second.id);
-      if (!phases.length) return 0;
-      const showPhase = (index) => {
-        const phase = phases[index];
-        state.queenPhaseId = phase.id;
-        root.classList.add("phase-shift");
-        query(".battle-phase-change").textContent = text.phaseChange.replace("{phase}", String(phase.id));
-        query(".battle-phase-change").classList.add("is-visible");
-        playParticles("ice");
-        update();
-        schedule(() => {
-          query(".battle-phase-change").classList.remove("is-visible");
-          if (index + 1 < phases.length) showPhase(index + 1);
-          else root.classList.remove("phase-shift");
-        }, rules.animations.phaseChangeMilliseconds);
+    function restartMatch() {
+      state.winNotified = false;
+      beginMatch();
+    }
+
+    function startDash(direction) {
+      if (state.phase !== "fight" || state.player.dashCooldownMilliseconds > 0) return;
+      state.player.dashDirection = direction;
+      state.player.dashMilliseconds = rules.player.dashMilliseconds * (skill("skill-javascript")?.durationMultiplier || 1);
+      state.player.dashCooldownMilliseconds = rules.player.dashCooldownMilliseconds;
+      state.player.invulnerableMilliseconds = state.player.dashMilliseconds;
+    }
+
+    function jump() {
+      if (state.phase !== "fight" || !state.player.grounded) return;
+      state.player.velocityY = rules.player.jumpVelocity;
+      state.player.grounded = false;
+      root.classList.add("rtb-jump-flash");
+      schedule(() => root.classList.remove("rtb-jump-flash"), rules.effects.hitFlashMilliseconds);
+    }
+
+    function directionPressed(key) {
+      const now = performance.now();
+      const lastTap = state.lastDirectionTap[key];
+      state.lastDirectionTap[key] = now;
+      if (lastTap && now - lastTap <= rules.player.doubleTapMilliseconds) {
+        startDash(key === "a" ? -1 : 1);
+      }
+    }
+
+    function currentLightCost() {
+      return lightCost();
+    }
+
+    function usePythonHeal() {
+      if (state.phase !== "fight") return;
+      const healSkill = skill("skill-python");
+      if (!healSkill) return;
+      if (state.pythonHealUsed) {
+        setStatus(text.skillHealUsed);
+        return;
+      }
+      if (state.playerHp >= rules.playerHp) {
+        setStatus(text.skillHealFull);
+        return;
+      }
+      state.playerHp = Math.min(rules.playerHp, state.playerHp + healSkill.amount);
+      state.pythonHealUsed = true;
+      setStatus(formatted(text.skillHeal, { amount: healSkill.amount }));
+      createBurst(state.player.x, state.player.y, "light");
+      renderUi();
+    }
+
+    function moveToArenaPoint(event) {
+      if (state.phase !== "fight" || event.button !== 0) return;
+      const bounds = measureArena();
+      const minX = rules.arena.edgePadding;
+      const maxX = Math.max(minX, bounds.width - rules.arena.edgePadding);
+      const queenDirection = Math.sign(state.queen.x - state.player.x) || state.player.facing;
+      const gap = rules.arena.playerHalfWidth + rules.arena.queenHalfWidth + 18;
+      const queenEdge = state.queen.x - queenDirection * gap;
+      const targetMax = queenDirection > 0 ? Math.min(maxX, queenEdge) : maxX;
+      const targetMin = queenDirection < 0 ? Math.max(minX, queenEdge) : minX;
+      state.player.targetX = clamp(event.clientX - bounds.left, targetMin, targetMax);
+      root.focus({ preventScroll: true });
+    }
+
+    function useMove(moveId) {
+      if (state.phase !== "fight" || state.player.attack) return;
+      const move = rules.moves[moveId];
+      if (!move) return;
+
+      const cost = moveId === "light" ? currentLightCost() : move.diamondCost;
+      if (cost > state.diamonds) {
+        setStatus(formatted(text.noDiamonds, { move: move.name }));
+        return;
+      }
+      if (moveId === "super" && state.energy < rules.energy.superCost) {
+        setStatus(text.noPower);
+        return;
+      }
+      state.diamonds -= cost;
+      if (moveId === "super") state.energy = Math.max(0, state.energy - rules.energy.superCost);
+
+      if (state.lastMoveId === moveId) state.repeatedMoveCount += 1;
+      else {
+        state.lastMoveId = moveId;
+        state.repeatedMoveCount = 1;
+      }
+      const readByQueen = state.repeatedMoveCount >= rules.queenAI.blockRepeatedMoveAt;
+      if (readByQueen) {
+        state.queen.blockingMilliseconds = Math.max(
+          state.queen.blockingMilliseconds,
+          rules.queenAI.blockDurationMilliseconds
+        );
+        setStatus(text.blockedQueen);
+      }
+      state.player.attack = {
+        id: moveId,
+        move,
+        elapsed: 0,
+        hit: false,
+        readByQueen,
       };
-      showPhase(0);
-      return phases.length * rules.animations.phaseChangeMilliseconds;
+      if (!readByQueen) setStatus(move.name);
+      renderUi();
     }
 
-    function addStarlight(amount) {
-      state.starEnergy = clamp(state.starEnergy + amount, 0, rules.starlight.threshold);
+    function playerMoveHitsQueen(move) {
+      const horizontalDistance = Math.abs(state.queen.x - state.player.x);
+      const verticalDistance = Math.abs(state.player.y);
+      const facingQueen = Math.sign(state.queen.x - state.player.x) === state.player.facing;
+      return facingQueen
+        && horizontalDistance <= move.range + rules.arena.playerHalfWidth + rules.arena.queenHalfWidth
+        && verticalDistance <= rules.arena.verticalHitTolerance;
     }
 
-    function consumeFormTurn() {
-      if (state.formTurns <= 0) return;
-      state.formTurns -= 1;
-      if (state.formTurns === 0) {
-        root.classList.remove("starlight-form");
-        query(".battle-status").textContent = text.formEnded;
+    function addPlayerCombo(move) {
+      const now = performance.now();
+      if (now - state.lastComboHitAt <= move.comboWindowMilliseconds) state.comboHits += 1;
+      else state.comboHits = 1;
+      state.lastComboHitAt = now;
+      state.comboMilliseconds = move.comboWindowMilliseconds;
+      if (state.comboHits > 1) {
+        setStatus(formatted(text.playerCombo, { hits: state.comboHits }));
+        root.classList.add("rtb-combo-flash");
+        schedule(() => root.classList.remove("rtb-combo-flash"), rules.effects.hitFlashMilliseconds);
       }
     }
 
-    function applyPlayerDamage(amount) {
-      const applied = Math.min(state.playerHp, Math.max(0, amount));
-      state.playerHp = clamp(state.playerHp - applied, 0, rules.playerHp);
-      if (applied > 0) showDamage("player", applied, "ice");
-      return applied;
+    function damageQueen(move) {
+      if (!playerMoveHitsQueen(move)) {
+        setStatus(text.outOfRange);
+        return;
+      }
+      let damage = move.damage;
+      const blocking = state.queen.blockingMilliseconds > 0 || state.player.attack.readByQueen;
+      if (blocking) damage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(damage * rules.queenAI.blockDamageMultiplier));
+      if (skill("skill-css") && state.cssBurstUses > 0) {
+        damage += skill("skill-css").amount;
+        state.cssBurstUses -= 1;
+        setStatus(formatted(text.skillBurst, { amount: skill("skill-css").amount }));
+        createBurst(state.queen.x, 0, "light");
+      } else {
+        setStatus(formatted(text.hitQueen, { attack: move.name, damage }));
+      }
+      state.queenHp = Math.max(0, state.queenHp - damage);
+      addDamageNumber(state.queen, damage, "rtb-player-damage");
+      flash(state.queen, "light");
+      setEnergy(rules.energy.perHit);
+      setEnergy(damage * rules.energy.perDamage);
+      state.hitStopMilliseconds = move.id === "super" ? rules.finalHitStopMilliseconds : rules.hitStopMilliseconds;
+      state.queen.x = clamp(
+        state.queen.x + state.player.facing * move.knockback,
+        rules.arena.edgePadding,
+        measureArena().width - rules.arena.edgePadding
+      );
+      addPlayerCombo(move);
+      changeQueenPhase();
+      if (state.queenHp <= 0) finishRound("player");
     }
 
-    function openReviveQuestion() {
-      if (state.revivesUsed >= rules.reviveCount || state.playerHp > rules.reviveThreshold) return false;
-      state.revivesUsed += 1;
-      state.questionOpen = true;
-      state.processing = true;
-      state.phase = "question";
-      const question = rules.questions[Math.floor(Math.random() * rules.questions.length)];
-      const correctOptions = question.options.filter((option) => option === question.answer);
-      if (correctOptions.length !== 1 || question.options.length !== 4) {
-        throw new Error(`Revive question "${question.prompt}" must provide four choices and exactly one correct answer.`);
+    function hurtPlayer(damage, attack, options = {}) {
+      if (state.phase !== "fight" || state.player.invulnerableMilliseconds > 0) return false;
+      let finalDamage = damage;
+      let message = formatted(text.hitPlayer, { attack: attack.name, damage: finalDamage });
+      const groundedHit = options.groundedOnly && !state.player.grounded;
+      const laneMiss = Number.isFinite(options.laneTarget)
+        && Math.abs(state.player.x - options.laneTarget) > attack.laneHalfWidth;
+      if (groundedHit || laneMiss) {
+        setStatus(text.queenDash);
+        return false;
       }
-      const panel = query(".revive-question");
-      query("#revive-question-title").textContent = question.prompt;
-      query(".revive-feedback").textContent = "";
-      const options = query(".revive-options");
-      options.replaceChildren();
-      [...question.options].sort(() => Math.random() - 0.5).forEach((answer) => {
+      if (state.shieldCharges > 0) {
+        state.shieldCharges -= 1;
+        finalDamage = 0;
+        message = text.shieldSuccess;
+      } else if (state.pressed.has("s")) {
+        const blockMultiplier = skill("skill-linux")?.damageMultiplier || 1;
+        finalDamage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(finalDamage * blockMultiplier));
+        message = formatted(text.guardSuccess, { damage: damage - finalDamage });
+      }
+      state.playerHp = Math.max(0, state.playerHp - finalDamage);
+      if (finalDamage > 0) {
+        addDamageNumber(state.player, finalDamage, "rtb-queen-damage");
+        flash(state.player, "frost");
+      }
+      setEnergy(finalDamage * rules.energy.perDamage);
+      setStatus(message);
+      if (!state.pythonHealUsed && skill("skill-python") && state.playerHp <= skill("skill-python").triggerHp) {
+        const healAmount = skill("skill-python").amount;
+        state.playerHp = Math.min(rules.playerHp, state.playerHp + healAmount);
+        state.pythonHealUsed = true;
+        setStatus(formatted(text.skillHeal, { amount: healAmount }));
+        createBurst(state.player.x, state.player.y, "light");
+      }
+      if (state.playerHp <= 0) finishRound("queen");
+      return finalDamage > 0;
+    }
+
+    function finishQueenAttack() {
+      if (!state.queen.attack) return;
+      const attackState = state.queen.attack;
+      const attack = attackState.move;
+      const distance = Math.abs(state.player.x - state.queen.x);
+      if (attack.type === "projectile") {
+        const projectile = document.createElement("i");
+        projectile.className = "rtb-ice-projectile";
+        query(".rtb-projectiles").append(projectile);
+        state.projectiles.push({
+          element: projectile,
+          x: state.queen.x,
+          y: rules.queenAI.projectileStartHeight,
+          direction: Math.sign(state.player.x - state.queen.x) || -1,
+          damage: attack.damage,
+          name: attack.name,
+          speed: rules.queenAI.projectileSpeed,
+          age: 0,
+        });
+      } else if (attack.type === "teleport") {
+        const direction = Math.sign(state.player.x - state.queen.x) || -1;
+        state.queen.x = clamp(
+          state.player.x - direction * attack.teleportDistance,
+          rules.arena.edgePadding,
+          measureArena().width - rules.arena.edgePadding
+        );
+        state.queen.dashMilliseconds = rules.queenAI.dashDurationMilliseconds;
+        root.classList.add("rtb-queen-dashing");
+        const newDistance = Math.abs(state.player.x - state.queen.x);
+        if (newDistance <= attack.range + rules.arena.playerHalfWidth
+          && state.player.dashMilliseconds <= 0
+          && state.player.grounded) {
+          hurtPlayer(attack.damage, attack);
+        } else {
+          setStatus(text.queenDash);
+        }
+      } else if (attack.type === "spikes") {
+        const target = attackState.targetX;
+        if (Math.abs(state.player.x - target) <= attack.laneHalfWidth
+          && state.player.grounded
+          && state.player.dashMilliseconds <= 0) {
+          hurtPlayer(attack.damage, attack, { laneTarget: target });
+        } else {
+          setStatus(text.queenDash);
+        }
+        createBurst(target, 0, "frost");
+      } else if (attack.type === "wave") {
+        if (distance <= attack.range && state.player.grounded) {
+          hurtPlayer(attack.damage, attack, { groundedOnly: true });
+        } else {
+          setStatus(text.queenDash);
+        }
+        root.classList.add("rtb-wave");
+        schedule(() => root.classList.remove("rtb-wave"), rules.effects.hitFlashMilliseconds * 2);
+      } else if (attack.type === "combo") {
+        if (distance <= attack.range && state.player.dashMilliseconds <= 0) {
+          attackState.hitsLeft = attack.hits;
+          attackState.nextHitMilliseconds = attackState.elapsed;
+          setStatus(formatted(text.queenCombo, { hits: attack.hits }));
+        } else {
+          state.queen.attack = null;
+        }
+      } else if (attack.type === "melee") {
+        if (distance <= attack.range && state.player.dashMilliseconds <= 0) hurtPlayer(attack.damage, attack);
+        else setStatus(text.queenDash);
+      }
+      if (attack.type !== "combo") {
+        state.queen.attack = null;
+        state.queen.attackCooldownMilliseconds = attackState.cooldownMilliseconds;
+      }
+    }
+
+    function startQueenAttack(attack) {
+      state.queen.attack = {
+        move: attack,
+        elapsed: 0,
+        targetX: state.player.x,
+        hitsLeft: 0,
+        nextHitMilliseconds: 0,
+        cooldownMilliseconds: attack.cooldownMilliseconds / phaseForQueen().speedMultiplier,
+      };
+      state.queen.attackCooldownMilliseconds = state.queen.attack.cooldownMilliseconds;
+      if (attack.type === "spikes") {
+        const lane = query(".rtb-danger-lane");
+        lane.style.left = `${state.player.x - attack.laneHalfWidth}px`;
+        lane.style.width = `${attack.laneHalfWidth * 2}px`;
+      }
+      setStatus(formatted(text.warning, { attack: attack.name }));
+    }
+
+    function queenAi(deltaMilliseconds) {
+      const queen = state.queen;
+      queen.blockingMilliseconds = Math.max(0, queen.blockingMilliseconds - deltaMilliseconds);
+      queen.reactionBlockCooldownMilliseconds = Math.max(0, queen.reactionBlockCooldownMilliseconds - deltaMilliseconds);
+      queen.attackCooldownMilliseconds = Math.max(0, queen.attackCooldownMilliseconds - deltaMilliseconds);
+      queen.decisionMilliseconds -= deltaMilliseconds;
+      queen.dashMilliseconds = Math.max(0, queen.dashMilliseconds - deltaMilliseconds);
+
+      if (state.player.attack && !state.player.attack.hit && queen.reactionBlockCooldownMilliseconds <= 0) {
+        const repeatedMove = state.player.attack.readByQueen;
+        if (repeatedMove || Math.random() < rules.queenAI.reactionBlockChance) {
+          queen.blockingMilliseconds = rules.queenAI.blockDurationMilliseconds;
+          queen.reactionBlockCooldownMilliseconds = rules.queenAI.reactionBlockCooldownMilliseconds;
+          if (!repeatedMove) setStatus(text.queenGuard);
+        }
+      }
+      if (queen.attack || queen.decisionMilliseconds > 0) return;
+
+      const distance = Math.abs(state.player.x - queen.x);
+      const directionToPlayer = Math.sign(state.player.x - queen.x) || -1;
+      const phase = phaseForQueen();
+      if (distance > rules.queenAI.approachDistance) {
+        queen.x += directionToPlayer * rules.queenAI.moveSpeed * phase.speedMultiplier * deltaMilliseconds / 1000;
+      } else if (distance < rules.queenAI.retreatDistance
+        && state.player.attack
+        && Math.random() < rules.queenAI.reactionBlockChance) {
+        queen.x = clamp(
+          queen.x - directionToPlayer * rules.queenAI.dashDistance,
+          rules.arena.edgePadding,
+          measureArena().width - rules.arena.edgePadding
+        );
+        queen.dashMilliseconds = rules.queenAI.dashDurationMilliseconds;
+        queen.dashDirection = -directionToPlayer;
+        setStatus(text.queenDash);
+      }
+
+      if (queen.attackCooldownMilliseconds > 0) {
+        queen.decisionMilliseconds = rules.queenAI.decisionMilliseconds;
+        return;
+      }
+      const attack = phase.attacks[Math.floor(Math.random() * phase.attacks.length)];
+      queen.decisionMilliseconds = rules.queenAI.decisionMilliseconds / phase.speedMultiplier;
+      startQueenAttack(attack);
+    }
+
+    function updatePlayer(deltaSeconds, deltaMilliseconds) {
+      const player = state.player;
+      player.dashCooldownMilliseconds = Math.max(0, player.dashCooldownMilliseconds - deltaMilliseconds);
+      player.dashMilliseconds = Math.max(0, player.dashMilliseconds - deltaMilliseconds);
+      player.invulnerableMilliseconds = Math.max(0, player.invulnerableMilliseconds - deltaMilliseconds);
+      const manualDirection = Number(state.pressed.has("d")) - Number(state.pressed.has("a"));
+      if (manualDirection) player.targetX = null;
+      let direction = manualDirection || (player.targetX === null ? 0 : Math.sign(player.targetX - player.x));
+      if (direction) player.facing = direction;
+      if (player.dashMilliseconds > 0) {
+        const dashBonus = skill("skill-javascript")?.speedMultiplier || 1;
+        player.x += player.dashDirection * rules.player.dashSpeed * dashBonus * deltaSeconds;
+      } else if (direction) {
+        const airMultiplier = player.grounded ? 1 : rules.player.airControlMultiplier;
+        player.x += direction * rules.player.moveSpeed * airMultiplier * deltaSeconds;
+      }
+      if (player.targetX !== null
+        && ((direction > 0 && player.x >= player.targetX) || (direction < 0 && player.x <= player.targetX) || direction === 0)) {
+        player.x = player.targetX;
+        player.targetX = null;
+      }
+      player.velocityY -= rules.player.gravity * deltaSeconds;
+      player.y += player.velocityY * deltaSeconds;
+      if (player.y <= 0) {
+        player.y = 0;
+        player.velocityY = 0;
+        player.grounded = true;
+      } else {
+        player.grounded = false;
+      }
+      const width = measureArena().width;
+      player.x = clamp(player.x, rules.arena.edgePadding, width - rules.arena.edgePadding);
+    }
+
+    function updatePlayerAttack(deltaMilliseconds) {
+      const attackState = state.player.attack;
+      if (!attackState) return;
+      const move = attackState.move;
+      attackState.elapsed += deltaMilliseconds;
+      if (!attackState.hit && attackState.elapsed >= move.windupMilliseconds) {
+        attackState.hit = true;
+        damageQueen(move);
+      }
+      if (attackState.elapsed >= move.windupMilliseconds + move.activeMilliseconds + move.recoveryMilliseconds) {
+        state.player.attack = null;
+      }
+    }
+
+    function updateQueenAttack(deltaMilliseconds) {
+      const attackState = state.queen.attack;
+      if (!attackState) return;
+      const attack = attackState.move;
+      attackState.elapsed += deltaMilliseconds;
+      if (attack.type === "combo" && attackState.hitsLeft > 0
+        && attackState.elapsed >= attackState.nextHitMilliseconds) {
+        hurtPlayer(attack.damage, attack);
+        attackState.hitsLeft -= 1;
+        attackState.nextHitMilliseconds += attack.hitIntervalMilliseconds;
+        if (attackState.hitsLeft <= 0) {
+          state.queen.attack = null;
+          return;
+        }
+      } else if (attackState.elapsed >= attack.windupMilliseconds && attackState.hitsLeft === 0) {
+        finishQueenAttack();
+      }
+    }
+
+    function updateProjectiles(deltaSeconds, deltaMilliseconds) {
+      const width = measureArena().width;
+      state.projectiles = state.projectiles.filter((projectile) => {
+        projectile.x += projectile.direction * projectile.speed * deltaSeconds;
+        projectile.age += deltaMilliseconds;
+        projectile.element.style.left = `${projectile.x}px`;
+        projectile.element.style.bottom = `${projectile.y}px`;
+        const withinReach = Math.abs(projectile.x - state.player.x)
+          <= rules.arena.playerHalfWidth + rules.queenAI.projectileRadius;
+        if (withinReach) {
+          if (state.player.dashMilliseconds <= 0 && state.player.y < rules.queenAI.projectileRadius * 2) {
+            hurtPlayer(projectile.damage, { name: projectile.name });
+          } else {
+            setStatus(text.queenDash);
+          }
+          projectile.element.remove();
+          return false;
+        }
+        if (projectile.age >= rules.queenAI.projectileLifeMilliseconds
+          || projectile.x < 0 || projectile.x > width) {
+          projectile.element.remove();
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function openDiamondQuestion() {
+      const pool = data.bossBattle.questions || [];
+      if (state.phase !== "fight" || !pool.length) return;
+      const question = pool[Math.floor(Math.random() * pool.length)];
+      state.currentQuestion = question;
+      state.phase = "resource-question";
+      state.pressed.clear();
+      query(".rtb-diamond-question-prompt").textContent = question.prompt;
+      query(".rtb-diamond-question-feedback").textContent = "";
+      const choices = [...question.options];
+      for (let index = choices.length - 1; index > 0; index -= 1) {
+        const swap = Math.floor(Math.random() * (index + 1));
+        [choices[index], choices[swap]] = [choices[swap], choices[index]];
+      }
+      const optionList = query(".rtb-diamond-question-options");
+      optionList.replaceChildren();
+      choices.forEach((choice) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "revive-option";
-        button.textContent = answer;
-        button.addEventListener("click", () => answerRevive(button, answer === question.answer));
-        options.append(button);
-      });
-      query(".battle-status").textContent = text.questionStatus
-        .replace("{hp}", String(state.playerHp))
-        .replace("{heal}", String(rules.reviveAmount));
-      panel.hidden = false;
-      state.processing = false;
-      update();
-      options.querySelector("button")?.focus();
-      return true;
-    }
-
-    function answerRevive(button, correct) {
-      if (state.processing || !state.questionOpen || state.ended) return;
-      state.processing = true;
-      queryAll(".revive-option").forEach((option) => { option.disabled = true; });
-      if (correct) {
-        state.playerHp = clamp(state.playerHp + rules.reviveAmount, 0, rules.playerHp);
-        query(".revive-feedback").textContent = text.answerCorrect.replace("{hp}", String(rules.reviveAmount));
-        playParticles("sun", query(".battle-hero-card"));
-      } else {
-        query(".revive-feedback").textContent = text.answerWrong;
-      }
-      update();
-      schedule(() => {
-        query(".revive-question").hidden = true;
-        state.questionOpen = false;
-        if (state.playerHp <= 0) {
-          end("lose");
-          return;
-        }
-        state.phase = "player";
-        state.processing = false;
-        query(".battle-status").textContent = text.choose;
-        update();
-        button.blur();
-      }, rules.animations.questionMilliseconds);
-    }
-
-    function startQueenTurn() {
-      if (state.ended) return;
-      state.phase = "enemy";
-      state.processing = true;
-      state.turn += 1;
-      state.dodgeLane = null;
-      const phase = phaseForHp();
-      const attack = phase.attacks[Math.floor(Math.random() * phase.attacks.length)];
-      const lane = Math.random() < rules.dodge.leftLaneProbability ? "left" : "right";
-      const warning = query(".battle-dodge-warning");
-      const dodgeText = text.warning.replace("{attack}", attack.name).replace("{lane}", lane);
-      query(".battle-warning-message").textContent = dodgeText;
-      queryAll(".battle-dodge").forEach((button) => {
-        button.classList.remove("is-hazard");
-        button.classList.toggle("is-hazard", button.dataset.lane === lane);
-      });
-      root.classList.remove("lane-left", "lane-right");
-      root.classList.add(`lane-${lane}`);
-      warning.hidden = false;
-      state.phase = "dodge";
-      state.processing = false;
-      update();
-      root.focus();
-      const warningTime = Math.max(
-        rules.dodge.minimumWarningMilliseconds,
-        Math.round(state.difficulty.warningMilliseconds / phase.speedMultiplier)
-      );
-      schedule(() => resolveQueenAttack(attack, lane), warningTime);
-    }
-
-    function chooseDodge(lane) {
-      if (state.phase !== "dodge" || state.processing || state.dodgeLane !== null || state.ended) return;
-      state.dodgeLane = lane;
-      query(".battle-status").textContent = text.dodgeChosen.replace("{lane}", lane);
-      update();
-    }
-
-    function resolveQueenAttack(attack, lane) {
-      if (state.ended || state.phase !== "dodge") return;
-      state.processing = true;
-      const warning = query(".battle-dodge-warning");
-      warning.hidden = true;
-      const hero = query(".battle-hero-card");
-      const queen = query(".battle-queen-card");
-      queen.classList.add("is-attacking", "queen-casting");
-      schedule(() => {
-        queen.classList.remove("is-attacking", "queen-casting");
-        if (state.dodgeLane !== null && state.dodgeLane !== lane) {
-          state.diamonds += rules.dodge.diamondBonus;
-          addStarlight(rules.starlight.perDodge);
-          query(".battle-status").textContent = text.dodgeSuccess.replace("{diamonds}", String(rules.dodge.diamondBonus));
-          playParticles("dodge", hero);
-          state.playerFrozen = false;
-          update();
-          schedule(() => {
-            state.phase = "player";
-            state.processing = false;
-            query(".battle-status").textContent = text.choose;
-            update();
-          }, rules.animations.enemyRecoveryMilliseconds);
-          return;
-        }
-        let damage = Math.round(attack.damage * state.difficulty.damageMultiplier * phaseForHp().damageMultiplier);
-        const messages = [text.hitStatus.replace("{attack}", attack.name)];
-        if (state.shieldCharges > 0) {
-          state.shieldCharges -= 1;
-          damage = 0;
-          messages.push(text.shieldBreak);
-        } else if (state.wardDamage > 0) {
-          const softened = Math.min(state.wardDamage, damage);
-          damage -= softened;
-          state.wardDamage = 0;
-          messages.push(text.wardReady.replace("{damage}", String(softened)));
-        }
-        if (state.playerFrozen && damage > 0) {
-          damage += rules.frozenPlayer.extraDamage;
-          state.playerFrozen = false;
-          messages.push(text.frozenExtra);
-        }
-        if (damage > 0) {
-          hero.classList.add("is-hit");
-          playParticles("ice", hero);
-          const applied = applyPlayerDamage(damage);
-          messages[0] = text.hitStatus.replace("{attack}", attack.name).replace("{damage}", String(applied));
-        }
-        if (Math.random() < attack.freezeChance) {
-          state.playerFrozen = true;
-          messages.push(text.freezeStatus);
-        }
-        query(".battle-status").textContent = messages.join(" ");
-        update();
-        schedule(() => {
-          hero.classList.remove("is-hit");
-          if (openReviveQuestion()) return;
-          if (state.playerHp <= 0) {
-            end("lose");
-            return;
-          }
-          state.phase = "player";
-          state.processing = false;
-          query(".battle-status").textContent = text.choose;
-          update();
-        }, rules.animations.enemyRecoveryMilliseconds);
-      }, rules.animations.enemyStrikeMilliseconds);
-    }
-
-    function usePower(power) {
-      const cost = currentCost(power);
-      if (state.phase !== "player" || state.processing || state.questionOpen || state.ended || state.diamonds < cost) return;
-      state.processing = true;
-      state.diamonds -= cost;
-      state.phase = "player-action";
-      const previousPhase = phaseForHp().id;
-      let damage = power.damage * (state.formTurns > 0 ? rules.starlight.damageMultiplier : 1);
-      const messages = [text.powerUse.replace("{power}", power.name)];
-      if (state.queenFrozen) {
-        damage *= rules.weakness.frozenQueenMultiplier;
-        state.queenFrozen = false;
-        messages.push(text.melted);
-      }
-      let combo = activeCombos().find((item) => item.sequence[0] === state.lastPowerId && item.sequence[1] === power.id);
-      if (combo) {
-        const bonus = Math.round(combo.bonusDamage * (state.formTurns > 0 ? rules.starlight.damageMultiplier : 1));
-        damage += bonus;
-        messages.push(text.combo.replace("{name}", combo.name).replace("{damage}", String(bonus)));
-        root.classList.add("combo-flash");
-      }
-      damage = Math.round(damage);
-      const hero = query(".battle-hero-card");
-      const queen = query(".battle-queen-card");
-      hero.classList.add("is-attacking");
-      query(".battle-status").textContent = messages.join(" ");
-      update();
-      schedule(() => {
-        hero.classList.remove("is-attacking");
-        queen.classList.add("is-hit");
-        state.queenHp = clamp(state.queenHp - damage, 0, rules.queenHp);
-        addStarlight(rules.starlight.perHit);
-        showDamage("queen", damage, combo ? "combo" : "sun");
-        playParticles(combo ? "combo" : "sun", queen);
-        if (state.queenHp <= 0) {
-          end("win");
-          return;
-        }
-        const phaseChangeDelay = transitionPhase(previousPhase);
-        if (power.effect === "freezeQueen") {
-          state.queenFrozen = true;
-          query(".battle-queen-status").textContent = text.queenFrozen;
-        }
-        state.lastPowerId = power.id;
-        consumeFormTurn();
-        query(".battle-status").textContent = [
-          text.powerDamage.replace("{power}", power.name).replace("{damage}", String(damage)),
-          ...messages.slice(1),
-          ...(power.effect === "freezeQueen" ? [text.queenFrozen] : []),
-        ].join(" ");
-        update();
-        schedule(() => {
-          queen.classList.remove("is-hit");
-          root.classList.remove("combo-flash");
-          if (phaseChangeDelay) {
-            schedule(startQueenTurn, phaseChangeDelay);
+        button.className = "rtb-question-choice";
+        button.textContent = choice;
+        button.addEventListener("click", () => {
+          if (state.phase !== "resource-question" || state.currentQuestion !== question) return;
+          optionList.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+          if (choice === question.answer) {
+            state.diamonds += text.diamondReward;
+            query(".rtb-diamond-question-feedback").textContent = formatted(text.diamondQuestionCorrect, { diamonds: text.diamondReward });
+            query(".rtb-diamond-question").hidden = true;
+            state.currentQuestion = null;
+            state.phase = "fight";
+            setStatus(formatted(text.diamondQuestionCorrect, { diamonds: text.diamondReward }));
+            renderUi();
           } else {
-            startQueenTurn();
+            query(".rtb-diamond-question-feedback").textContent = text.diamondQuestionWrong;
+            schedule(() => {
+              state.queenWins = rules.winsToMatch;
+              showMatchResult("queen");
+            }, 700);
           }
-        }, rules.animations.playerRecoveryMilliseconds);
-      }, rules.animations.playerStrikeMilliseconds);
-    }
-
-    function useSkill(skill) {
-      if (state.phase !== "player" || state.processing || state.questionOpen || state.ended
-        || state.usedSkills.includes(skill.id) || state.diamonds < skill.cost) return;
-      state.processing = true;
-      state.phase = "player-action";
-      state.diamonds -= skill.cost;
-      state.usedSkills.push(skill.id);
-      state.lastPowerId = null;
-      const previousPhase = phaseForHp().id;
-      let damage = 0;
-      let effectMessage = "";
-      switch (skill.effect) {
-        case "shield":
-          state.shieldCharges += skill.amount;
-          effectMessage = skill.effectCopy;
-          break;
-        case "heal":
-          state.playerHp = clamp(state.playerHp + skill.amount, 0, rules.playerHp);
-          effectMessage = skill.effectCopy.replace("{amount}", String(skill.amount));
-          break;
-        case "starlight":
-          addStarlight(skill.amount);
-          effectMessage = skill.effectCopy.replace("{amount}", String(skill.amount));
-          break;
-        case "melt":
-          state.playerFrozen = false;
-          state.diamonds += skill.amount;
-          effectMessage = skill.effectCopy.replace("{amount}", String(skill.amount));
-          break;
-        case "damage":
-          damage = Math.round(skill.amount * (state.formTurns > 0 ? rules.starlight.damageMultiplier : 1));
-          state.queenHp = clamp(state.queenHp - damage, 0, rules.queenHp);
-          addStarlight(rules.starlight.perHit);
-          effectMessage = skill.effectCopy.replace("{amount}", String(damage));
-          break;
-        case "ward":
-          state.wardDamage = skill.amount;
-          effectMessage = skill.effectCopy.replace("{amount}", String(skill.amount));
-          break;
-        default:
-          throw new Error(`Unknown battle skill effect "${skill.effect}".`);
-      }
-      const hero = query(".battle-hero-card");
-      const queen = query(".battle-queen-card");
-      if (damage > 0) {
-        queen.classList.add("is-hit");
-        showDamage("queen", damage, "sun");
-        playParticles("sun", queen);
-      }
-      query(".battle-status").textContent = effectMessage;
-      update();
-      if (damage > 0 && state.queenHp <= 0) {
-        end("win");
-        return;
-      }
-      const phaseChangeDelay = transitionPhase(previousPhase);
-      consumeFormTurn();
-      schedule(() => {
-        hero.classList.remove("is-attacking");
-        queen.classList.remove("is-hit");
-        if (phaseChangeDelay) schedule(startQueenTurn, phaseChangeDelay);
-        else startQueenTurn();
-      }, rules.animations.playerRecoveryMilliseconds);
-    }
-
-    function activateForm() {
-      if (state.phase !== "player" || state.processing || state.ended || state.formTurns > 0
-        || state.starEnergy < rules.starlight.threshold) return;
-      state.starEnergy = 0;
-      state.formTurns = rules.starlight.turns;
-      root.classList.add("starlight-form");
-      query(".battle-status").textContent = text.formActivate;
-      playParticles("sun");
-      update();
-    }
-
-    function openEnergyChallenge() {
-      if (state.phase !== "player" || state.processing || state.ended) return;
-      state.phase = "energy-challenge";
-      state.processing = true;
-      state.challenge = { round: 0, hits: 0, ready: false, active: false };
-      query(".battle-energy-start").hidden = false;
-      query(".battle-energy-retry").hidden = true;
-      query(".battle-energy-tap").disabled = true;
-      query(".battle-energy-status").textContent = text.challengeWait;
-      query(".battle-energy-challenge").hidden = false;
-      query(".battle-energy-start").focus();
-      update();
-    }
-
-    function closeEnergyChallenge() {
-      if (state.phase !== "energy-challenge" || state.ended) return;
-      clearTimers();
-      state.phase = "player";
-      state.processing = false;
-      state.challenge = null;
-      query(".battle-energy-challenge").hidden = true;
-      query(".battle-status").textContent = text.choose;
-      update();
-    }
-
-    function finishEnergyChallenge() {
-      const challenge = state.challenge;
-      if (!challenge) return;
-      challenge.active = false;
-      query(".battle-energy-tap").disabled = true;
-      query(".battle-energy-retry").hidden = challenge.hits >= rules.energyChallenge.requiredHits;
-      if (challenge.hits >= rules.energyChallenge.requiredHits) {
-        state.diamonds += rules.energyChallenge.rewardDiamonds;
-        query(".battle-energy-status").textContent = text.challengeWin.replace("{diamonds}", String(rules.energyChallenge.rewardDiamonds));
-        playParticles("sun");
-      } else {
-        query(".battle-energy-status").textContent = text.challengeMiss;
-        query(".battle-energy-retry").hidden = false;
-      }
-      state.phase = "energy-challenge";
-      state.processing = false;
-      update();
-    }
-
-    function serveEnergyRound() {
-      const challenge = state.challenge;
-      if (!challenge?.active) return;
-      if (challenge.round >= rules.energyChallenge.rounds) {
-        finishEnergyChallenge();
-        return;
-      }
-      challenge.round += 1;
-      challenge.ready = false;
-      query(".battle-energy-tap").disabled = true;
-      query(".battle-energy-status").textContent = text.challengeWait;
-      schedule(() => {
-        if (!challenge.active) return;
-        challenge.ready = true;
-        query(".battle-energy-tap").disabled = false;
-        query(".battle-energy-challenge").classList.add("is-glowing");
-        query(".battle-energy-status").textContent = text.challengeReady;
-        schedule(() => {
-          if (!challenge.ready) return;
-          challenge.ready = false;
-          query(".battle-energy-tap").disabled = true;
-          query(".battle-energy-challenge").classList.remove("is-glowing");
-          query(".battle-energy-status").textContent = text.challengeMiss;
-          schedule(serveEnergyRound, rules.energyChallenge.betweenRoundsMilliseconds);
-        }, rules.energyChallenge.hitWindowMilliseconds);
-      }, rules.energyChallenge.leadInMilliseconds);
-    }
-
-    function startEnergyChallenge() {
-      if (state.phase !== "energy-challenge" || state.ended) return;
-      clearTimers();
-      state.challenge = { round: 0, hits: 0, ready: false, active: true };
-      query(".battle-energy-start").hidden = true;
-      query(".battle-energy-retry").hidden = true;
-      query(".battle-energy-tap").disabled = true;
-      query(".battle-energy-status").textContent = text.challengeWait;
-      serveEnergyRound();
-    }
-
-    function chooseEnergyTap() {
-      const challenge = state.challenge;
-      if (!challenge?.active || !challenge.ready) return;
-      challenge.ready = false;
-      challenge.hits += 1;
-      query(".battle-energy-tap").disabled = true;
-      query(".battle-energy-challenge").classList.remove("is-glowing");
-      query(".battle-energy-status").textContent = text.challengeHit;
-      schedule(serveEnergyRound, rules.energyChallenge.betweenRoundsMilliseconds);
-    }
-
-    function handleBattleKeydown(event) {
-      if (state.phase === "dodge" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-        event.preventDefault();
-        chooseDodge(event.key === "ArrowLeft" ? "left" : "right");
-      } else if (state.phase === "energy-challenge" && (event.key === " " || event.key === "Enter")) {
-        if (event.target === query(".battle-energy-tap")) return;
-        event.preventDefault();
-        chooseEnergyTap();
-      }
-    }
-
-    function handleBattlePointer(event) {
-      if (state.phase === "dodge" && event.target.closest(".battle-arena")) {
-        const rect = query(".battle-arena").getBoundingClientRect();
-        chooseDodge(event.clientX < rect.left + rect.width / 2 ? "left" : "right");
-      }
-    }
-
-    function resetBattle() {
-      if (state.phase !== "lose" || !state.ended) return;
-      clearTimers();
-      Object.assign(state, {
-        phase: "difficulty",
-        difficulty: null,
-        playerHp: rules.playerHp,
-        queenHp: rules.queenHp,
-        queenPhaseId: rules.phases[0].id,
-        diamonds: startingDiamonds,
-        starEnergy: 0,
-        formTurns: 0,
-        usedSkills: [],
-        revivesUsed: 0,
-        playerFrozen: false,
-        queenFrozen: false,
-        shieldCharges: 0,
-        wardDamage: 0,
-        lastPowerId: null,
-        processing: true,
-        questionOpen: false,
-        dodgeLane: null,
-        turn: 0,
-        ended: false,
-        challenge: null,
+        });
+        optionList.append(button);
       });
-      root.classList.remove("battle-ko", "battle-victory", "battle-shake", "starlight-form", "queen-phase-three", "phase-shift", "combo-flash");
-      query(".battle-result").hidden = true;
-      query(".revive-question").hidden = true;
-      query(".battle-energy-challenge").hidden = true;
-      query(".battle-difficulty-overlay").hidden = false;
-      query(".battle-intro").classList.remove("is-visible");
-      query(".battle-queen-card").classList.remove("queen-defeated", "is-hit", "is-attacking", "queen-casting", "queen-frozen");
-      query(".battle-hero-card").classList.remove("is-hit", "is-attacking");
-      query(".battle-status").textContent = "";
-      update();
+      query(".rtb-diamond-question").hidden = false;
+      setStatus(text.diamondQuestionTitle);
+      renderUi();
+      optionList.querySelector("button")?.focus();
     }
 
-    query(".battle-energy-tap").addEventListener("click", chooseEnergyTap);
-    update();
-    updateCombos();
+    function maybeAskForDiamonds() {
+      if (state.phase !== "fight" || state.player.attack || state.queen.attack || state.projectiles.length) return;
+      const regularAttackCosts = ["punch", "kick", "light", "special"].map((id) => moveCost(id));
+      if (state.energy >= rules.energy.superCost) regularAttackCosts.push(moveCost("super"));
+      if (regularAttackCosts.some((cost) => state.diamonds >= cost)) return;
+      openDiamondQuestion();
+    }
+
+    function step(deltaMilliseconds) {
+      if (state.phaseNoticeMilliseconds > 0) {
+        state.phaseNoticeMilliseconds = Math.max(0, state.phaseNoticeMilliseconds - deltaMilliseconds);
+      }
+      if (state.comboMilliseconds > 0) {
+        state.comboMilliseconds = Math.max(0, state.comboMilliseconds - deltaMilliseconds);
+        if (state.comboMilliseconds === 0) state.comboHits = 0;
+      }
+      if (state.phase === "intro" || state.phase === "between" || state.phase === "ko") {
+        state.phaseClockMilliseconds -= deltaMilliseconds;
+        if (state.phaseClockMilliseconds <= 0) {
+          if (state.phase === "intro") {
+            state.phase = "fight";
+            setBanner("", false);
+            setStatus(text.fight);
+          } else if (state.phase === "between") {
+            startRound();
+          } else {
+            advanceRound();
+          }
+        }
+        renderUi();
+        return;
+      }
+      if (state.phase !== "fight") return;
+
+      state.timerMilliseconds = Math.max(0, state.timerMilliseconds - deltaMilliseconds);
+      if (state.timerMilliseconds <= 0) {
+        finishRound(state.playerHp > state.queenHp ? "player" : "queen", false);
+        return;
+      }
+      if (state.hitStopMilliseconds > 0) {
+        state.hitStopMilliseconds = Math.max(0, state.hitStopMilliseconds - deltaMilliseconds);
+        renderUi();
+        return;
+      }
+      const scaledMilliseconds = deltaMilliseconds;
+      const scaledSeconds = scaledMilliseconds / 1000;
+      updatePlayer(scaledSeconds, scaledMilliseconds);
+      queenAi(scaledMilliseconds);
+      updatePlayerAttack(scaledMilliseconds);
+      updateQueenAttack(scaledMilliseconds);
+      updateProjectiles(scaledSeconds, scaledMilliseconds);
+      maybeAskForDiamonds();
+      if (state.phase === "fight") renderUi();
+    }
+
+    function tick(timestamp) {
+      if (state.ended) return;
+      const elapsed = lastFrameAt ? Math.min(timestamp - lastFrameAt, 50) : 0;
+      lastFrameAt = timestamp;
+      step(elapsed);
+      frame = window.requestAnimationFrame(tick);
+    }
+
+    function beginLoop() {
+      if (frame) window.cancelAnimationFrame(frame);
+      lastFrameAt = 0;
+      frame = window.requestAnimationFrame(tick);
+    }
+
+    function handleActionKey(key) {
+      if (key === "w") jump();
+      else if (key === "z") {
+        const specialInput = (state.pressed.has("d") || state.pressed.has("ArrowRight"))
+          && (state.pressed.has("ArrowDown") || state.pressed.has("s"));
+        useMove(specialInput ? "special" : "punch");
+      } else if (key === "x") useMove("kick");
+      else if (key === "c") useMove("light");
+      else if (key === "v") useMove("super");
+    }
+
+    function normalizeKey(key) {
+      return key.length === 1 ? key.toLowerCase() : key;
+    }
+
+    function handleKeyDown(event) {
+      const key = normalizeKey(event.key);
+      if (state.phase === "practice" && (event.key === "Enter" || event.key === " " || event.code === "Space")) {
+        if (event.target.closest?.(".rtb-skip")) return;
+        event.preventDefault();
+        beginMatch();
+        return;
+      }
+      const supported = ["a", "d", "w", "s", "z", "x", "c", "v", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
+      if (!supported.includes(key)) return;
+      event.preventDefault();
+      root.focus({ preventScroll: true });
+      if (event.repeat) return;
+      state.pressed.add(key);
+      if (key === "a" || key === "d") directionPressed(key);
+      if (["w", "z", "x", "c", "v"].includes(key)) handleActionKey(key);
+      renderUi();
+    }
+
+    function handleKeyUp(event) {
+      state.pressed.delete(normalizeKey(event.key));
+      renderUi();
+    }
+
+    function handleTouchHoldStart(event) {
+      const button = event.currentTarget;
+      const key = button.dataset.hold;
+      event.preventDefault();
+      button.setPointerCapture?.(event.pointerId);
+      if (key === "w") {
+        jump();
+        return;
+      }
+      state.pressed.add(key);
+      if (key === "a" || key === "d") directionPressed(key);
+      renderUi();
+    }
+
+    function handleTouchHoldEnd(event) {
+      const button = event.currentTarget;
+      const key = button.dataset.hold;
+      if (key !== "w") state.pressed.delete(key);
+      renderUi();
+    }
+
+    function destroy() {
+      if (state.ended) return;
+      state.ended = true;
+      if (frame) window.cancelAnimationFrame(frame);
+      arenaResizeObserver?.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+      root.removeEventListener("keydown", handleKeyDown);
+      root.removeEventListener("keyup", handleKeyUp);
+      root.remove();
+    }
+
+    const startButton = query(".rtb-start");
+    startButton.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || state.phase !== "practice") return;
+      event.preventDefault();
+      beginMatch();
+    });
+    startButton.addEventListener("click", beginMatch);
+    query(".rtb-skip").addEventListener("click", () => {
+      const cvUrl = new URL(data.gameProgress.cv.href, document.baseURI).href;
+      window.open(cvUrl, "_blank", "noopener,noreferrer");
+    });
+    query(".rtb-retry").addEventListener("click", restartMatch);
+    query(".rtb-return").addEventListener("click", onReturn);
+    queryAll(".rtb-touch-key").forEach((button) => {
+      button.addEventListener("pointerdown", handleTouchHoldStart);
+      button.addEventListener("pointerup", handleTouchHoldEnd);
+      button.addEventListener("pointercancel", handleTouchHoldEnd);
+      button.addEventListener("lostpointercapture", handleTouchHoldEnd);
+    });
+    arena.addEventListener("pointerdown", moveToArenaPoint);
+    root.addEventListener("keydown", handleKeyDown);
+    root.addEventListener("keyup", handleKeyUp);
+    root.addEventListener("pointerdown", (event) => {
+      if (event.target === root) root.focus({ preventScroll: true });
+    });
+
+    setFighterPositions();
+    if (arenaResizeObserver) arenaResizeObserver.observe(arena);
+    else {
+      window.requestAnimationFrame(() => {
+        if (state.ended) return;
+        setFighterPositions();
+        renderUi();
+      });
+    }
+    beginLoop();
+    startButton.focus();
+
     return {
       element: root,
       state,
-      destroy() {
-        clearTimers();
-        root.removeEventListener("keydown", handleBattleKeydown);
-        root.removeEventListener("pointerdown", handleBattlePointer);
-        root.remove();
-      },
+      destroy,
     };
   }
 

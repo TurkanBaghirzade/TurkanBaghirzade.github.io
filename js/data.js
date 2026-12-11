@@ -203,48 +203,8 @@ window.PORTFOLIO_DATA = {
   },
   bossBattle: {
     ui: {
-      intro: "A STARDUST DUEL", fight: "FIGHT!", you: "TURKAN · LIGHT FAIRY", queen: "THE ICE QUEEN",
-      hp: "HP", round: "CHOOSE YOUR PATH", fightLabel: "DUEL", choose: "Choose a diamond-powered light spell.",
-      powers: "LIGHT POWERS", abilities: "MINE SKILL ABILITIES", combos: "UNLOCKED COMBOS",
-      damage: "damage", cost: "diamonds", phase: "PHASE {phase} · {name}",
-      warning: "{attack} is coming for the {lane} lane — dodge now!",
-      dodgeLeft: "Dodge left", dodgeRight: "Dodge right", dodgeChosen: "You chose the {lane} lane. Brace for impact!",
-      dodgeSuccess: "You slipped past the attack! +{diamonds} diamond and starlight.",
-      hitStatus: "{attack} hits for {damage} damage.", freezeStatus: "The frost clings to you. Your next hit will hurt more, but you can still act.",
-      frozenExtra: "Your frozen chill makes the hit hurt more.",
-      powerUse: "{power}!", powerDamage: "{power} deals {damage} damage.",
-      queenFrozen: "The Ice Queen is frozen. Your next light spell will deal double damage.",
-      melted: "Your light spell melts the Queen's frost!",
-      combo: "COMBO · {name}! Bonus damage: {damage}.",
-      noCombos: "Pass the scene obstacles to unlock combos.",
-      starlightLabel: "Starlight energy", starlightReady: "Starlight Form is ready!",
-      formName: "Aurora Mantle", formDescription: "A self-made dawnlight veil: stronger spells for fewer diamonds.",
-      formActivate: "Awaken Aurora Mantle", formActive: "Aurora Mantle · {turns} turns",
-      formEnded: "Aurora Mantle fades. Your light is still yours.",
-      phaseChange: "The Ice Queen shifts to Phase {phase}!",
-      skillUsed: "{skill}: {effect}",
-      shieldReady: "Your crystal shield will stop one hit.",
-      shieldBreak: "Your crystal shield absorbed the attack.",
-      wardReady: "Your code ward softens the next hit by {damage}.",
-      reviveKicker: "A hard question from your Mine skills",
-      questionStatus: "You are at {hp} HP. One careful answer could restore {heal} HP.",
-      answerCorrect: "Correct! Your light returns: +{hp} HP.",
-      answerWrong: "Not quite. No HP restored this time.",
-      resultKicker: "THE STARDUST DUEL", win: "You win!", lose: "Try again",
-      winCopy: "You broke through the frost and protected your sparkle.",
-      loseCopy: "The Ice Queen wins this round. Try again or return to the Castle World.",
-      retry: "Try again", return: "Return to Castle World",
-      battleLabel: "Surprise boss battle against the Ice Queen",
       surpriseStatus: "Surprise! The Ice Queen challenges the light fairy.",
-      difficultyTitle: "Choose your challenge", difficultyHelp: "The Queen changes her damage and warning speed with difficulty.",
-      difficultyEasy: "Easy", difficultyNormal: "Normal", difficultyHard: "Hard",
-      challengeTitle: "A little spark challenge", challengeIntro: "Tap the star when it glows. Pass to earn battle diamonds.",
-      challengeStart: "Start challenge", challengeTap: "Tap the star!", challengeWait: "Watch for the glow…",
-      challengeReady: "Now!", challengeHit: "Nice timing!", challengeMiss: "Missed the sparkle.",
-      challengeFailed: "The challenge ended. Try again when you are ready.",
-      challengeWin: "You earned {diamonds} diamonds. Your light can always continue.",
-      challengeRetry: "Try again", challengeClose: "Back to the battle",
-      noEnergy: "No affordable light powers. Play the spark challenge to earn diamonds.",
+      challengeTap: "Tap the crystal!",
       obstacleTitle: "Scene obstacle", obstacleStart: "Begin the timing challenge",
       obstacleReady: "Tap the crystal now!", obstacleWait: "Wait for its glow…",
       obstacleHit: "The obstacle weakens!", obstacleMiss: "Not yet. Keep trying.",
@@ -253,73 +213,227 @@ window.PORTFOLIO_DATA = {
       obstacleComplete: "This obstacle is already passed.",
       enemyDefeated: "The Ice Queen has fallen!"
     },
-    title: "The Ice Queen's Challenge",
-    playerHp: 100,
-    queenHp: 100,
-    minimumPowerCost: 1,
-    diamondsPerTreasure: 2,
-    reviveThreshold: 25,
-    reviveAmount: 50,
-    reviveCount: 1,
-    introMilliseconds: 900,
-    phases: [
-      {
-        id: 1, name: "First Frost", minQueenHp: 61, maxQueenHp: 100, damageMultiplier: 1, speedMultiplier: 1,
-        attacks: [
-          { id: "ice-shot", name: "Ice Shot", damage: 13, freezeChance: 0.18 },
-          { id: "glittering-shard", name: "Glittering Shard", damage: 16, freezeChance: 0.12 }
-        ]
+    realTimeUi: {
+      label: "Stardust Arena",
+      title: "The Ice Queen",
+      playerName: "Turkan · Light Fairy",
+      queenName: "The Ice Queen",
+      playerPortrait: "☼",
+      queenPortrait: "❄",
+      diamondIcon: "💎",
+      freeMove: "",
+      superCostFormat: "{cost}% POWER + {diamonds} 💎",
+      moveKeys: { punch: "Z", kick: "X", light: "C", special: "↓ + → + Z", super: "V" },
+      playerHp: "LIGHT",
+      queenHp: "FROST",
+      round: "ROUND {round} / {total}",
+      score: "WINS {player} — {queen}",
+      timer: "TIME",
+      diamonds: "DIAMONDS",
+      power: "STARDUST",
+      powerReady: "SUPER READY",
+      combo: "HIT STREAK ×{count}",
+      practiceTitle: "Before the first bell",
+      practiceHint: "Click the arena or use A/D to move. Jump with W, block with S, and use Z/X/C for attacks. C spends diamonds; V needs a full Stardust bar. Arrow Down + D + Z unleashes your special. Double-tap A or D to dash.",
+      startFight: "Start the duel",
+      skipFight: "Skip fight, show CV",
+      introRound: "ROUND {round} — FIGHT!",
+      fight: "FIGHT!",
+      warning: "{attack} is winding up — react now!",
+      phaseChange: "PHASE {phase} · {name}",
+      guardSuccess: "You guarded {damage} damage.",
+      shieldSuccess: "Your C skill shield stopped the hit!",
+      hitPlayer: "{attack} lands for {damage}.",
+      hitQueen: "{attack} connects for {damage}.",
+      blockedQueen: "The Queen read that repeated move and blocked it.",
+      queenGuard: "The Ice Queen guards!",
+      queenDash: "The Ice Queen slips away!",
+      noDiamonds: "Not enough diamonds for {move}. Collect more in the Mine.",
+      noPower: "Fill the Stardust bar to use your super.",
+      superReady: "Stardust is full. Press V for your super!",
+      outOfRange: "Move closer to land that strike.",
+      roundWon: "ROUND {round} · YOUR POINT",
+      roundLost: "ROUND {round} · QUEEN'S POINT",
+      timeUp: "Time!",
+      knockout: "K.O.",
+      finalHit: "STARDUST BREAK!",
+      queenFinalHit: "FROSTFALL!",
+      matchWin: "You win!",
+      matchLose: "Try again",
+      winCopy: "You outplayed the Ice Queen. Your CV is unlocked!",
+      loseCopy: "Go back and collect more diamonds, then return when you are ready.",
+      retry: "Retry",
+      return: "Return to Castle World",
+      controlsTitle: "Fight controls",
+      move: "Move",
+      jump: "Jump",
+      block: "Block",
+      punch: "Punch",
+      kick: "Kick",
+      light: "Light power",
+      special: "Special",
+      super: "Super",
+      skillsTitle: "Mine skills active",
+      noSkills: "No Mine skills equipped yet.",
+      bonusPython: "Python · click to heal once per round",
+      bonusC: "C · one-hit crystal guard each round",
+      bonusJavaScript: "JavaScript · faster dash",
+      bonusHtml: "HTML · cheaper light power",
+      bonusCss: "CSS · one sparkle burst each round",
+      bonusLinux: "Linux · stronger blocks",
+      touchLeft: "←",
+      touchRight: "→",
+      touchLeftLabel: "A · Move left",
+      touchRightLabel: "D · Move right",
+      touchJumpLabel: "W · Jump",
+      touchBlockLabel: "S · Block",
+      touchJump: "Jump",
+      touchBlock: "Block",
+      touchPunch: "Punch",
+      touchKick: "Kick",
+      touchLight: "Light",
+      touchSpecial: "Special",
+      touchSuper: "Super",
+      queenCombo: "ICE COMBO ×{hits}",
+      playerCombo: "LIGHT COMBO ×{hits}",
+      skillHeal: "Python restores {amount} HP!",
+      skillHealFull: "Python can heal after you lose HP.",
+      skillHealUsed: "Python's heal has already been used this round.",
+      skillBurst: "CSS Sparkle Burst adds {amount} damage!",
+      skillsUsed: "Your Mine skills are ready when you need them.",
+      cvAlt: "Open Turkan's CV in a new tab",
+      diamondQuestionKicker: "Starlight reserve",
+      diamondQuestionTitle: "Your diamonds are spent. Answer a skills question to continue.",
+      diamondQuestionCorrect: "Correct! +{diamonds} diamonds. The fight continues.",
+      diamondQuestionWrong: "Not quite. The Ice Queen wins this round.",
+      diamondReward: 4
+    },
+    realTime: {
+      playerHp: 100,
+      queenHp: 135,
+      totalRounds: 3,
+      winsToMatch: 2,
+      roundDurationSeconds: 55,
+      roundIntroMilliseconds: 1350,
+      betweenRoundMilliseconds: 1250,
+      knockoutHoldMilliseconds: 1050,
+      knockoutSlowScale: 0.22,
+      hitStopMilliseconds: 90,
+      finalHitStopMilliseconds: 190,
+      finalHitEffectMilliseconds: 1450,
+      arena: {
+        playerStartRatio: 0.19,
+        queenStartRatio: 0.81,
+        edgePadding: 72,
+        playerHalfWidth: 42,
+        queenHalfWidth: 48,
+        verticalHitTolerance: 118
       },
-      {
-        id: 2, name: "Rising Winter", minQueenHp: 31, maxQueenHp: 60, damageMultiplier: 1.12, speedMultiplier: 1,
-        attacks: [
-          { id: "freezing-wave", name: "Freezing Wave", damage: 19, freezeChance: 0.3 },
-          { id: "ice-spikes", name: "Ice Spikes", damage: 22, freezeChance: 0.2 }
-        ]
+      player: {
+        moveSpeed: 250,
+        airControlMultiplier: 0.78,
+        jumpVelocity: 620,
+        gravity: 1550,
+        dashSpeed: 650,
+        dashMilliseconds: 180,
+        dashCooldownMilliseconds: 420,
+        doubleTapMilliseconds: 260
       },
-      {
-        id: 3, name: "Queen's Fury", minQueenHp: 0, maxQueenHp: 30, damageMultiplier: 1.3, speedMultiplier: 1.3,
-        attacks: [
-          { id: "fury-burst", name: "Fury Burst", damage: 26, freezeChance: 0.38 },
-          { id: "avalanche", name: "Avalanche", damage: 29, freezeChance: 0.3 }
-        ]
+      energy: {
+        maximum: 100,
+        perHit: 18,
+        perDamage: 0.28,
+        superCost: 100
+      },
+      effects: {
+        particleCount: 12,
+        particleMilliseconds: 620,
+        hitFlashMilliseconds: 180,
+        damageNumberMilliseconds: 720
+      },
+      moves: {
+        punch: {
+          name: "Radiant Jab", damage: 9, diamondCost: 1, range: 158,
+          windupMilliseconds: 95, activeMilliseconds: 90, recoveryMilliseconds: 260,
+          knockback: 20, energyGain: 10, comboWindowMilliseconds: 820
+        },
+        kick: {
+          name: "Comet Kick", damage: 14, diamondCost: 2, range: 180,
+          windupMilliseconds: 190, activeMilliseconds: 120, recoveryMilliseconds: 370,
+          knockback: 34, energyGain: 14, comboWindowMilliseconds: 820
+        },
+        light: {
+          name: "Prism Bolt", damage: 22, diamondCost: 3, range: 420,
+          windupMilliseconds: 260, activeMilliseconds: 110, recoveryMilliseconds: 440,
+          knockback: 48, energyGain: 18, comboWindowMilliseconds: 900
+        },
+        special: {
+          name: "Dawnflare Arc", damage: 30, diamondCost: 3, range: 235,
+          windupMilliseconds: 340, activeMilliseconds: 140, recoveryMilliseconds: 560,
+          knockback: 65, energyGain: 22, comboWindowMilliseconds: 950
+        },
+        super: {
+          name: "Aurora Break", damage: 58, diamondCost: 5, range: 470,
+          windupMilliseconds: 520, activeMilliseconds: 180, recoveryMilliseconds: 780,
+          knockback: 100, energyGain: 0, comboWindowMilliseconds: 1200
+        }
+      },
+      queenAI: {
+        moveSpeed: 142,
+        approachDistance: 330,
+        retreatDistance: 152,
+        decisionMilliseconds: 240,
+        attackCooldownMilliseconds: 460,
+        reactWindowMilliseconds: 240,
+        blockRepeatedMoveAt: 2,
+        blockDurationMilliseconds: 680,
+        blockDamageMultiplier: 0.18,
+        reactionBlockChance: 0.16,
+        reactionBlockCooldownMilliseconds: 950,
+        dashSpeed: 530,
+        dashDistance: 150,
+        dashDurationMilliseconds: 230,
+        projectileSpeed: 465,
+        projectileRadius: 22,
+        projectileLifeMilliseconds: 1800,
+        projectileStartHeight: 62,
+        minimumBlockedDamage: 1
+      },
+      phases: [
+        {
+          id: 1, name: "Frost Scout", minimumHpRatio: 0.66, speedMultiplier: 1,
+          attacks: [
+            { id: "ice-shot", name: "Ice Shot", type: "projectile", damage: 13, range: 850, windupMilliseconds: 760, recoveryMilliseconds: 700, cooldownMilliseconds: 1120 },
+            { id: "shard-swipe", name: "Glacier Swipe", type: "melee", damage: 16, range: 205, windupMilliseconds: 620, recoveryMilliseconds: 520, cooldownMilliseconds: 950 }
+          ]
+        },
+        {
+          id: 2, name: "Rising Winter", minimumHpRatio: 0.34, speedMultiplier: 1.18,
+          attacks: [
+            { id: "freezing-wave", name: "Freezing Wave", type: "wave", damage: 21, range: 580, windupMilliseconds: 680, recoveryMilliseconds: 740, cooldownMilliseconds: 1050 },
+            { id: "ice-spikes", name: "Ice Spikes", type: "spikes", damage: 19, range: 680, laneHalfWidth: 92, windupMilliseconds: 820, recoveryMilliseconds: 690, cooldownMilliseconds: 1080 },
+            { id: "ice-shot", name: "Ice Shot", type: "projectile", damage: 17, range: 900, windupMilliseconds: 620, recoveryMilliseconds: 580, cooldownMilliseconds: 920 }
+          ]
+        },
+        {
+          id: 3, name: "Queen's Fury", minimumHpRatio: 0, speedMultiplier: 1.42,
+          attacks: [
+            { id: "teleport-strike", name: "Mirrorstep Strike", type: "teleport", damage: 27, range: 280, teleportDistance: 118, windupMilliseconds: 720, recoveryMilliseconds: 700, cooldownMilliseconds: 1150 },
+            { id: "shard-combo", name: "Shiverstorm Combo", type: "combo", damage: 9, hits: 3, hitIntervalMilliseconds: 205, range: 235, windupMilliseconds: 650, recoveryMilliseconds: 780, cooldownMilliseconds: 1320 },
+            { id: "ice-spikes", name: "Crownfall Spikes", type: "spikes", damage: 25, range: 760, laneHalfWidth: 106, windupMilliseconds: 700, recoveryMilliseconds: 650, cooldownMilliseconds: 980 }
+          ]
+        }
+      ],
+      skills: {
+        "skill-python": { name: "Python", effect: "heal", amount: 24, triggerHp: 34 },
+        "skill-c": { name: "C", effect: "shield", chargesPerRound: 1 },
+        "skill-javascript": { name: "JavaScript", effect: "dash", speedMultiplier: 1.35, durationMultiplier: 1.2 },
+        "skill-html": { name: "HTML", effect: "discount", amount: 1, minimumCost: 1 },
+        "skill-css": { name: "CSS", effect: "burst", amount: 9, usesPerRound: 1 },
+        "skill-linux": { name: "Linux", effect: "block", damageMultiplier: 0.42 }
       }
-    ],
-    difficulty: [
-      { id: "easy", label: "Easy", description: "Gentler hits and more time to dodge.", damageMultiplier: 0.72, warningMilliseconds: 1800 },
-      { id: "normal", label: "Normal", description: "A balanced starlight duel.", damageMultiplier: 1, warningMilliseconds: 1350 },
-      { id: "hard", label: "Hard", description: "Sharper hits and a shorter warning.", damageMultiplier: 1.3, warningMilliseconds: 950 }
-    ],
-    attacks: [
-      { id: "light-strike", name: "Light Strike", cost: 2, damage: 20, effect: "damage" },
-      { id: "sun-beam", name: "Sun Beam", cost: 4, damage: 35, effect: "damage" },
-      { id: "prism-snare", name: "Prism Snare", cost: 3, damage: 12, effect: "freezeQueen" }
-    ],
-    skills: [
-      { id: "skill-c", name: "C · Crystal Guard", cost: 1, description: "Block the next Queen hit.", effect: "shield", amount: 1, effectCopy: "Your crystal shield is ready." },
-      { id: "skill-python", name: "Python · Restore", cost: 1, description: "Restore 15 HP.", effect: "heal", amount: 15, effectCopy: "Restored {amount} HP." },
-      { id: "skill-javascript", name: "JavaScript · Star Charge", cost: 1, description: "Add 45 Starlight energy.", effect: "starlight", amount: 45, effectCopy: "Added {amount} Starlight energy." },
-      { id: "skill-html", name: "HTML · Frost Melt", cost: 1, description: "Melt your freeze and gain a diamond.", effect: "melt", amount: 1, effectCopy: "Melted your freeze and gained {amount} diamond." },
-      { id: "skill-css", name: "CSS · Sparkle Burst", cost: 2, description: "Burst for 12 damage.", effect: "damage", amount: 12, effectCopy: "Dealt {amount} sparkle damage." },
-      { id: "skill-linux", name: "Linux · Code Ward", cost: 1, description: "Reduce the next hit by 12.", effect: "ward", amount: 12, effectCopy: "Your next hit will be softened by {amount}." }
-    ],
-    animations: {
-      playerStrikeMilliseconds: 420, playerRecoveryMilliseconds: 420,
-      enemyStrikeMilliseconds: 430, enemyRecoveryMilliseconds: 420,
-      questionMilliseconds: 700, phaseChangeMilliseconds: 650,
-      particleMilliseconds: 500, damageNumberMilliseconds: 800
     },
-    weakness: { frozenQueenMultiplier: 2 },
-    starlight: {
-      name: "Aurora Mantle", threshold: 100, perHit: 20, perDodge: 30,
-      turns: 3, damageMultiplier: 1.5, costReduction: 1
-    },
-    dodge: { diamondBonus: 1, leftLaneProbability: 0.5, minimumWarningMilliseconds: 550 },
-    frozenPlayer: { extraDamage: 7 },
-    energyChallenge: {
-      rewardDiamonds: 3, rounds: 3, requiredHits: 2,
-      leadInMilliseconds: 650, hitWindowMilliseconds: 950, betweenRoundsMilliseconds: 300
-    },
+    diamondsPerTreasure: 2,
     combos: [
       { id: "lunar-flare", name: "Lunar Flare", sequence: ["light-strike", "sun-beam"], bonusDamage: 20 },
       { id: "prism-shatter", name: "Prism Shatter", sequence: ["prism-snare", "sun-beam"], bonusDamage: 24 },
@@ -400,7 +514,7 @@ window.PORTFOLIO_DATA = {
     },
     battleGate: {
       label: "Ice Queen’s Gate",
-      ariaLabel: "Enter the Ice Queen battle after collecting every Mine skill"
+      ariaLabel: "Enter the Ice Queen battle"
     },
     storage: {
       saveError: "Progress could not be saved in this browser. You can keep playing, but it may not persist."
@@ -412,157 +526,84 @@ window.PORTFOLIO_DATA = {
       buttonAria: "Start an obstacle run in {world}",
       closeButton: "×",
       title: "{world} · Starlight Run",
-      intro: "The fairy runs forward on her own. Move between lanes, jump over hazards, and gather stars and diamonds.",
-      controls: "↑ / ↓ or W / S to change lanes · Space to jump · Touch the buttons on mobile",
-      difficultyTitle: "Choose your run",
-      start: "Start run",
+      intro: "Fly through 20 glowing crystal pillars. Tap, click, or press Space to flap upward.",
+      controls: "Tap, click, or press Space to flap. Avoid every crystal pillar and the ground.",
+      start: "Start flight",
       close: "Leave run",
-      jump: "Jump",
-      up: "Move up",
-      down: "Move down",
-      fairyAlt: "Turkan’s fairy running through the world",
-      trackLabel: "Three-lane obstacle run through {world}",
-      progress: "Distance",
-      stars: "Stars",
-      diamonds: "Diamonds",
-      combo: "Streak",
-      comboBonus: "{count} in a row! +{diamonds} diamond combo bonus.",
-      eventLabels: {
-        obstacle: "Hazard",
-        star: "Starlight",
-        diamond: "Diamond",
-        puzzle: "Project puzzle"
-      },
-      statusRun: "Keep moving!",
-      statusStar: "A star joins your trail!",
-      statusDiamond: "Diamond collected!",
-      statusAvoid: "Nice dodge!",
-      statusHit: "A bump broke your streak. Keep going!",
-      puzzleTitle: "Project puzzle",
-      puzzleReward: "Correct! The path is clear. +{diamonds} diamonds.",
-      puzzleWrong: "Not quite. The fairy bumps past the obstacle.",
-      finishTitle: "Run complete!",
-      finishReward: "You collected {stars} stars and earned {diamonds} diamonds.",
-      finishPerfect: "Perfect run! Starlight bonus: +{diamonds} diamonds.",
-      finishPractice: "Practice run complete. This world's diamond reward was already collected.",
-      finishHits: "Bumps along the way: {hits}. Try again for a perfect run.",
-      retry: "Run again",
+      flap: "Flap",
+      fairyAlt: "Turkan’s fairy flying between glowing crystal pillars",
+      trackLabel: "Flappy flight through {world}",
+      progress: "Pillars passed",
+      diamonds: "Diamonds earned",
+      statusRun: "Flap to stay aloft!",
+      statusHit: "A crystal hit! Try again.",
+      retryTitle: "Try again",
+      retryCopy: "Restart from pillar {pillar}. Your unlocked project gifts are saved.",
+      retry: "Try again",
+      skip: "Skip",
       resultClose: "Return to the world",
+      completeTitle: "Flight complete!",
+      rewardPopup: "+{diamonds} diamonds!",
+      rewardAlreadyClaimed: "You have already earned this section’s diamond reward.",
+      projectListTitle: "Project gifts",
+      projectLocked: "Locked",
+      projectUnlocked: "Unlocked",
+      giftKicker: "MILESTONE PROJECT GIFT",
+      giftClose: "Continue flight",
+      giftReward: "+{diamonds} diamond added!",
+      giftAlreadyUnlocked: "This project gift is already unlocked.",
+      giftUnavailable: "Project information is unavailable.",
+      openProject: "View project",
+      milestoneStatus: "Project gift unlocked: {project}",
+      completeSummary: "Project gifts: {milestones} diamonds · Finish reward: {finish} diamonds.",
     },
-    lanes: 3,
-    startingLane: 1,
-    previewMilliseconds: 2400,
-    jumpMilliseconds: 620,
+    gravity: 980,
+    flapImpulse: 300,
+    maximumFallSpeed: 540,
     maximumFrameMilliseconds: 50,
-    bumpFeedbackMilliseconds: 280,
-    puzzleFeedbackMilliseconds: 700,
-    comboBonusEvery: 3,
-    comboBonusDiamonds: 1,
-    perfectBonusDiamonds: 2,
-    difficulties: [
-      { id: "easy", label: "Easy", description: "A gentler pace with more time to react.", durationMultiplier: 1.22 },
-      { id: "normal", label: "Normal", description: "A steady run through each world.", durationMultiplier: 1 },
-      { id: "hard", label: "Hard", description: "The course moves faster.", durationMultiplier: 0.82 }
+    playerRadius: 18,
+    playerX: 0.22,
+    pillarWidth: 54,
+    gapSize: 138,
+    gapMargin: 18,
+    pillarSpacing: 235,
+    pillarSpeed: 170,
+    pillarCount: 20,
+    groundHeight: 30,
+    failuresBeforeSkip: 3,
+    rewardDiamonds: 2,
+    milestoneRewardDiamonds: 1,
+    milestones: [
+      { pillar: 4, projectIndex: 0 },
+      { pillar: 5, projectIndex: 1 },
+      { pillar: 8, projectIndex: 2 },
+      { pillar: 12, projectIndex: 3 },
+      { pillar: 15, projectIndex: 4 },
+      { pillar: 18, projectIndex: 5 }
     ],
-    puzzles: {
-      "logic-gate": {
-        title: "Logic Gates Door",
-        prompt: "The door opens only when both rune switches are on. Which gate should you build?",
-        choices: ["AND", "OR", "NOT"],
-        answer: "AND",
-        rewardDiamonds: 2
-      },
-      "robotics-path": {
-        title: "Robotics Path",
-        prompt: "The robot starts facing the path. Which commands reach the gem one tile ahead and to its right?",
-        choices: ["Forward → Turn Right → Forward", "Turn Left → Forward → Forward", "Back → Turn Right → Forward"],
-        answer: "Forward → Turn Right → Forward",
-        rewardDiamonds: 2
-      },
-      "bug-arena": {
-        title: "Bug Arena",
-        prompt: "Which algorithm guides a character around all four sides of a square?",
-        choices: ["Random", "Square", "Back and Forth"],
-        answer: "Square",
-        rewardDiamonds: 2
-      }
-    },
+    collisionEffectMilliseconds: 420,
+    sparkleIntervalMilliseconds: 120,
+    sparkleLifetimeMilliseconds: 500,
     worlds: {
       home: {
         label: "Home",
-        theme: "home",
-        durationMilliseconds: 12800,
-        events: [
-          { atMilliseconds: 1100, lane: 1, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 2450, lane: 1, kind: "obstacle", icon: "🌿" },
-          { atMilliseconds: 3650, lane: 0, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 5050, lane: 2, kind: "obstacle", icon: "🪨" },
-          { atMilliseconds: 6500, lane: 2, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 8050, lane: 1, kind: "obstacle", icon: "🌙" },
-          { atMilliseconds: 9650, lane: 0, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 11100, lane: 2, kind: "star", icon: "✦", reward: 1 }
-        ]
+        theme: "home"
       },
       castle: {
         label: "Castle World",
-        theme: "castle",
-        durationMilliseconds: 13200,
-        events: [
-          { atMilliseconds: 1000, lane: 1, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 2350, lane: 1, kind: "obstacle", icon: "🏰" },
-          { atMilliseconds: 3900, lane: 0, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 5350, lane: 2, kind: "obstacle", icon: "🛡️" },
-          { atMilliseconds: 6900, lane: 2, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 8500, lane: 1, kind: "obstacle", icon: "🗝️" },
-          { atMilliseconds: 10100, lane: 0, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 11600, lane: 2, kind: "diamond", icon: "◆", reward: 1 }
-        ]
+        theme: "castle"
       },
       university: {
         label: "University Library",
-        theme: "university",
-        durationMilliseconds: 15800,
-        events: [
-          { atMilliseconds: 1000, lane: 1, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 2250, lane: 1, kind: "obstacle", icon: "📚" },
-          { atMilliseconds: 3650, lane: 0, kind: "puzzle", icon: "⊳", puzzleId: "logic-gate" },
-          { atMilliseconds: 5350, lane: 2, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 6800, lane: 2, kind: "obstacle", icon: "⚙️" },
-          { atMilliseconds: 8350, lane: 1, kind: "puzzle", icon: "🤖", puzzleId: "robotics-path" },
-          { atMilliseconds: 10100, lane: 0, kind: "obstacle", icon: "📖" },
-          { atMilliseconds: 11700, lane: 2, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 13700, lane: 1, kind: "diamond", icon: "◆", reward: 1 }
-        ]
+        theme: "university"
       },
       school: {
         label: "School Library",
-        theme: "school",
-        durationMilliseconds: 14400,
-        events: [
-          { atMilliseconds: 1100, lane: 1, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 2500, lane: 1, kind: "obstacle", icon: "📘" },
-          { atMilliseconds: 4050, lane: 0, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 5650, lane: 2, kind: "puzzle", icon: "🐞", puzzleId: "bug-arena" },
-          { atMilliseconds: 7300, lane: 2, kind: "obstacle", icon: "🧩" },
-          { atMilliseconds: 9000, lane: 1, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 10600, lane: 0, kind: "obstacle", icon: "🖥️" },
-          { atMilliseconds: 12400, lane: 2, kind: "diamond", icon: "◆", reward: 1 }
-        ]
+        theme: "school"
       },
       mine: {
         label: "The Mine",
-        theme: "mine",
-        durationMilliseconds: 13600,
-        events: [
-          { atMilliseconds: 1050, lane: 1, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 2450, lane: 1, kind: "obstacle", icon: "🪨" },
-          { atMilliseconds: 4000, lane: 0, kind: "star", icon: "✦", reward: 1 },
-          { atMilliseconds: 5550, lane: 2, kind: "obstacle", icon: "⛏️" },
-          { atMilliseconds: 7100, lane: 2, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 8750, lane: 1, kind: "obstacle", icon: "💎" },
-          { atMilliseconds: 10350, lane: 0, kind: "diamond", icon: "◆", reward: 1 },
-          { atMilliseconds: 12000, lane: 2, kind: "star", icon: "✦", reward: 1 }
-        ]
+        theme: "mine"
       }
     }
   },

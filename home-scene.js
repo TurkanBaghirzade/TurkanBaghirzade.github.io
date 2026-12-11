@@ -32,6 +32,7 @@ if (stage && player) {
       unlockedCombos: [],
       obstacleDiamonds: 0,
       completedRuns: [],
+      unlockedRunProjects: [],
       runDiamonds: 0,
       queenDefeated: false,
       muted: false,
@@ -44,6 +45,7 @@ if (stage && player) {
       const validKnowledgeCrystals = new Set(data.libraries.university.crystalIds);
       const validObstacles = new Set(data.bossBattle.obstacles.map((item) => item.id));
       const validCombos = new Set(data.bossBattle.combos.map((item) => item.id));
+      const validRunProjects = new Set(data.obstacleRuns.milestones.map((item) => item.projectIndex));
       return {
         ...defaults,
         achievements: Array.isArray(saved.achievements) ? [...new Set(saved.achievements.filter((id) => validAchievements.has(id)))] : [],
@@ -53,6 +55,7 @@ if (stage && player) {
         unlockedCombos: Array.isArray(saved.unlockedCombos) ? [...new Set(saved.unlockedCombos.filter((id) => validCombos.has(id)))] : [],
         obstacleDiamonds: Number.isSafeInteger(saved.obstacleDiamonds) && saved.obstacleDiamonds > 0 ? saved.obstacleDiamonds : 0,
         completedRuns: Array.isArray(saved.completedRuns) ? [...new Set(saved.completedRuns.filter((id) => data.obstacleRuns.worlds[id]))] : [],
+        unlockedRunProjects: Array.isArray(saved.unlockedRunProjects) ? [...new Set(saved.unlockedRunProjects.filter((index) => validRunProjects.has(index)))] : [],
         runDiamonds: Number.isSafeInteger(saved.runDiamonds) && saved.runDiamonds > 0 ? saved.runDiamonds : 0,
         queenDefeated: saved.queenDefeated === true,
         muted: saved.muted === true,
@@ -364,8 +367,18 @@ if (stage && player) {
       worldId,
       fairySrc: player.querySelector("img").src,
       alreadyComplete: gameProgress.completedRuns.includes(worldId),
+      unlockedProjects: gameProgress.unlockedRunProjects,
+      onMilestone: (result) => {
+        if (gameProgress.unlockedRunProjects.includes(result.projectIndex)) return;
+        gameProgress.unlockedRunProjects.push(result.projectIndex);
+        gameProgress.runDiamonds += result.diamonds;
+        saveGameProgress();
+        updateMagicBag();
+      },
       onComplete: (result) => {
-        gameProgress.completedRuns.push(result.worldId);
+        if (!gameProgress.completedRuns.includes(result.worldId)) {
+          gameProgress.completedRuns.push(result.worldId);
+        }
         gameProgress.runDiamonds += result.diamonds;
         saveGameProgress();
         updateMagicBag();
@@ -776,7 +789,7 @@ if (stage && player) {
     magicBagPanel.querySelector(".magic-bag-count").textContent = `${unlocked.length}/${skillItems.length}`;
     magicBagPanel.querySelector(".mine-diamond-count").textContent = String(diamonds);
     const battleGate = magicBagPanel.querySelector(".mine-battle-trigger");
-    battleGate.hidden = unlocked.length !== skillItems.length;
+    battleGate.hidden = false;
     const list = magicBagPanel.querySelector(".magic-bag-list");
     list.replaceChildren();
     if (!unlocked.length) {
@@ -1187,7 +1200,7 @@ if (stage && player) {
   }
 
   function enterBossBattle() {
-    if (!mineWorld || transitioning || digging || unlockedSkills.length !== data.skillsScene.items.length) return;
+    if (!mineWorld || transitioning || digging) return;
     transitioning = true;
     walking = false;
     arrivalAction = null;
@@ -1197,6 +1210,7 @@ if (stage && player) {
     window.setTimeout(() => {
       mineWorld = false;
       battleWorld = true;
+      document.body.classList.add("is-boss-battle");
       stage.classList.add("is-boss-battle");
       buildBattleLayer();
       if (liveMessage) liveMessage.textContent = data.bossBattle.ui.surpriseStatus;
@@ -1226,6 +1240,7 @@ if (stage && player) {
   }
   function clearBossBattle() {
     battleWorld = false;
+    document.body.classList.remove("is-boss-battle");
     battleController?.destroy();
     battleController = null;
     battleState = null;
