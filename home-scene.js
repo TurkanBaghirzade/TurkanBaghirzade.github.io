@@ -4,8 +4,66 @@ const player = document.querySelector("[data-player]");
 if (stage && player) {
   const data = window.PORTFOLIO_DATA || {};
   const copy = data.worlds || {};
+  const progressCopy = data.gameProgress;
   const liveMessage = document.querySelector(".stage-live");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const gameProgressKey = "turkan-fairy-game-progress-v1";
+  let storageErrorNotified = false;
+  let storageWarning = null;
+
+  function reportStorageError(error) {
+    console.error("Could not save game progress.", error);
+    if (storageErrorNotified) return;
+    storageErrorNotified = true;
+    if (liveMessage) liveMessage.textContent = progressCopy.storage.saveError;
+    if (storageWarning) {
+      storageWarning.textContent = progressCopy.storage.saveError;
+      storageWarning.hidden = false;
+    }
+  }
+
+  function readGameProgress() {
+    const defaults = {
+      version: 1,
+      achievements: [],
+      visitedScenes: [],
+      knowledgeCrystals: [],
+      completedObstacles: [],
+      unlockedCombos: [],
+      obstacleDiamonds: 0,
+      completedRuns: [],
+      runDiamonds: 0,
+      queenDefeated: false,
+      muted: false,
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(gameProgressKey) || "null");
+      if (!saved || saved.version !== defaults.version) return defaults;
+      const validAchievements = new Set(progressCopy.achievements.map((item) => item.id));
+      const validScenes = new Set(["home", "castle", "university", "school", "mine"]);
+      const validKnowledgeCrystals = new Set(data.libraries.university.crystalIds);
+      const validObstacles = new Set(data.bossBattle.obstacles.map((item) => item.id));
+      const validCombos = new Set(data.bossBattle.combos.map((item) => item.id));
+      return {
+        ...defaults,
+        achievements: Array.isArray(saved.achievements) ? [...new Set(saved.achievements.filter((id) => validAchievements.has(id)))] : [],
+        visitedScenes: Array.isArray(saved.visitedScenes) ? [...new Set(saved.visitedScenes.filter((id) => validScenes.has(id)))] : [],
+        knowledgeCrystals: Array.isArray(saved.knowledgeCrystals) ? [...new Set(saved.knowledgeCrystals.filter((id) => validKnowledgeCrystals.has(id)))] : [],
+        completedObstacles: Array.isArray(saved.completedObstacles) ? [...new Set(saved.completedObstacles.filter((id) => validObstacles.has(id)))] : [],
+        unlockedCombos: Array.isArray(saved.unlockedCombos) ? [...new Set(saved.unlockedCombos.filter((id) => validCombos.has(id)))] : [],
+        obstacleDiamonds: Number.isSafeInteger(saved.obstacleDiamonds) && saved.obstacleDiamonds > 0 ? saved.obstacleDiamonds : 0,
+        completedRuns: Array.isArray(saved.completedRuns) ? [...new Set(saved.completedRuns.filter((id) => data.obstacleRuns.worlds[id]))] : [],
+        runDiamonds: Number.isSafeInteger(saved.runDiamonds) && saved.runDiamonds > 0 ? saved.runDiamonds : 0,
+        queenDefeated: saved.queenDefeated === true,
+        muted: saved.muted === true,
+      };
+    } catch (error) {
+      reportStorageError(error);
+      return defaults;
+    }
+  }
+
+  let gameProgress = readGameProgress();
   const fade = document.createElement("div");
   fade.className = "stage-transition";
   fade.setAttribute("aria-hidden", "true");
@@ -33,9 +91,13 @@ if (stage && player) {
     { id: "home", label: "Home" }, { id: "university", label: "University Library" },
     { id: "school", label: "School Library" }, { id: "mine", label: "Mine" },
   ];
-  const visitedScenes = new Set(["home"]);
+  const visitedScenes = new Set(["home", ...gameProgress.visitedScenes]);
   sceneNav.innerHTML = `<div class="scene-nav-items">${navItems.map((item) => `<button type="button" class="scene-nav-item" data-scene="${item.id}">${item.label}</button>`).join("")}</div><span class="scene-visit-count" aria-live="polite"></span>`;
   stage.append(sceneNav);
+  const sceneTaskHint = document.createElement("p");
+  sceneTaskHint.className = "scene-task-hint";
+  sceneTaskHint.setAttribute("aria-live", "polite");
+  stage.append(sceneTaskHint);
   const mapPlaces = [
     { id: "home", label: "Home", shortLabel: "Home", x: 12, y: 56 },
     { id: "castle", label: "Castle World", shortLabel: "Castle", x: 35, y: 38 },
@@ -103,11 +165,64 @@ if (stage && player) {
   `;
   stage.append(miniMap);
 
-  const pixie = document.createElement("span");
+  const pixie = document.createElement("button");
+  pixie.type = "button";
   pixie.className = "pixie-companion";
-  pixie.setAttribute("aria-hidden", "true");
+  pixie.setAttribute("aria-label", progressCopy.guide.buttonLabel);
+  pixie.setAttribute("aria-controls", "pixie-quest-overlay");
+  pixie.setAttribute("aria-expanded", "false");
   pixie.innerHTML = '<span class="pixie-wing pixie-wing-left"></span><span class="pixie-wing pixie-wing-right"></span><span class="pixie-core">✦</span>';
   stage.append(pixie);
+
+  const questOverlay = document.createElement("div");
+  questOverlay.className = "pixie-quest-overlay";
+  questOverlay.id = "pixie-quest-overlay";
+  questOverlay.hidden = true;
+  questOverlay.innerHTML = `
+    <section class="pixie-quest-card" role="dialog" aria-modal="true" aria-labelledby="pixie-quest-title">
+      <header class="pixie-quest-header">
+        <h2 id="pixie-quest-title"></h2>
+        <button class="pixie-quest-close" type="button"></button>
+      </header>
+      <ol class="pixie-quest-list"></ol>
+      <h3 class="pixie-badges-title"></h3>
+      <ul class="pixie-badges-list"></ul>
+    </section>
+  `;
+  stage.append(questOverlay);
+
+  const gameControls = document.createElement("div");
+  gameControls.className = "game-system-controls";
+  const soundButton = document.createElement("button");
+  soundButton.type = "button";
+  soundButton.className = "game-sound-toggle";
+  const cvButton = document.createElement("button");
+  cvButton.type = "button";
+  cvButton.className = "game-cv-control";
+  cvButton.disabled = true;
+  gameControls.append(soundButton, cvButton);
+  const obstacleRunButton = document.createElement("button");
+  obstacleRunButton.type = "button";
+  obstacleRunButton.className = "game-obstacle-run";
+  gameControls.append(obstacleRunButton);
+  stage.append(gameControls);
+
+  const achievementToast = document.createElement("aside");
+  achievementToast.className = "game-achievement-toast";
+  achievementToast.setAttribute("role", "status");
+  achievementToast.setAttribute("aria-live", "polite");
+  achievementToast.hidden = true;
+  achievementToast.innerHTML = '<span class="achievement-toast-icon" aria-hidden="true"></span><span class="achievement-toast-copy"><strong></strong><small></small></span>';
+  stage.append(achievementToast);
+
+  storageWarning = document.createElement("aside");
+  storageWarning.className = "game-save-warning";
+  storageWarning.setAttribute("role", "alert");
+  storageWarning.hidden = !storageErrorNotified;
+  if (storageErrorNotified) storageWarning.textContent = progressCopy.storage.saveError;
+  stage.append(storageWarning);
+
+  const goalSummary = document.querySelector("[data-goal-summary]");
   const pickaxe = document.createElement("span");
   pickaxe.className = "fairy-pickaxe";
   pickaxe.setAttribute("aria-hidden", "true");
@@ -115,6 +230,20 @@ if (stage && player) {
 
   const mapCloseButton = worldMap.querySelector(".world-map-close");
   let worldMapOpen = false;
+  let questOpen = false;
+  let obstacleLayer = null;
+  let obstacleReturnFocus = null;
+  let obstacleTimers = [];
+  let obstacleState = null;
+  let obstacleRun = null;
+  let obstacleRunLayer = null;
+  let achievementTimer = 0;
+  let audioContext = null;
+  let audioMasterGain = null;
+  let musicTimer = 0;
+  let musicNoteIndex = 0;
+  let audioUnavailableReported = false;
+  let cvControl = cvButton;
   if (hudTitle && copy.homeTitle) hudTitle.textContent = copy.homeTitle;
   if (intro && copy.homeIntro) intro.textContent = copy.homeIntro;
   if (stageLink) stageLink.hidden = true;
@@ -165,6 +294,92 @@ if (stage && player) {
     return currentLibrary || (mineWorld ? "mine" : (castleWorld ? "castle" : "home"));
   }
 
+  function currentFloor() {
+    return data.sceneFloors[currentPlaceId()] || data.sceneFloors.home;
+  }
+
+  function floorBottom() {
+    return Math.min(stage.clientHeight * currentFloor().bottom, walkBottom());
+  }
+
+  function setSceneHint(message = null) {
+    const placeId = currentPlaceId();
+    const hint = message || (placeId === "home"
+      ? data.home.sceneHint
+      : (placeId === "castle"
+        ? copy.sceneHint
+        : (placeId === "mine" ? data.skillsScene.sceneHint : data.libraries[placeId].hint)));
+    sceneTaskHint.textContent = hint;
+    stage.dataset.actionHint = hint;
+  }
+
+  function collectedKnowledgeCrystals() {
+    return gameProgress.knowledgeCrystals.length;
+  }
+
+  function isMineUnlocked() {
+    return collectedKnowledgeCrystals() === data.libraries.university.crystalIds.length;
+  }
+
+  function updateKnowledgeCrystalCounter() {
+    if (!libraryLayer || currentLibrary !== "university") return;
+    libraryLayer.querySelector(".knowledge-crystal-count").textContent = data.knowledgeCrystals.counter
+      .replace("{current}", String(collectedKnowledgeCrystals()))
+      .replace("{total}", String(data.libraries.university.crystalIds.length));
+  }
+
+  function collectKnowledgeCrystal(item) {
+    if (currentLibrary !== "university" || !data.libraries.university.crystalIds.includes(item.id)
+      || gameProgress.knowledgeCrystals.includes(item.id)) return;
+    gameProgress.knowledgeCrystals.push(item.id);
+    saveGameProgress();
+    updateKnowledgeCrystalCounter();
+    const collected = collectedKnowledgeCrystals();
+    const total = data.libraries.university.crystalIds.length;
+    const counter = data.knowledgeCrystals.counter
+      .replace("{current}", String(collected))
+      .replace("{total}", String(total));
+    setSceneHint(collected === total
+      ? data.knowledgeCrystals.mineUnlockedHint
+      : data.knowledgeCrystals.collectedHint.replace("{counter}", counter));
+    if (liveMessage) liveMessage.textContent = sceneTaskHint.textContent;
+  }
+
+  function updateObstacleRunButton() {
+    const world = data.obstacleRuns.worlds[currentPlaceId()];
+    obstacleRunButton.textContent = data.obstacleRuns.ui.button;
+    obstacleRunButton.setAttribute("aria-label", data.obstacleRuns.ui.buttonAria.replace("{world}", world.label));
+  }
+
+  function openObstacleRun() {
+    if (entering || transitioning || digging || battleWorld || questOpen || obstacleLayer || obstacleRunLayer) return;
+    controls.clear();
+    walking = false;
+    arrivalAction = null;
+    player.classList.remove("is-moving");
+    const worldId = currentPlaceId();
+    obstacleRun = window.ObstacleRuns.start({
+      stage,
+      config: data.obstacleRuns,
+      worldId,
+      fairySrc: player.querySelector("img").src,
+      alreadyComplete: gameProgress.completedRuns.includes(worldId),
+      onComplete: (result) => {
+        gameProgress.completedRuns.push(result.worldId);
+        gameProgress.runDiamonds += result.diamonds;
+        saveGameProgress();
+        updateMagicBag();
+        syncAchievements();
+      },
+      onClose: () => {
+        obstacleRun = null;
+        obstacleRunLayer = null;
+        obstacleRunButton.focus();
+      },
+    });
+    obstacleRunLayer = obstacleRun.element;
+  }
+
   function updateWorldMap() {
     const activeId = currentPlaceId();
     const place = mapPlaces.find((entry) => entry.id === activeId);
@@ -185,7 +400,8 @@ if (stage && player) {
   }
 
   function openWorldMap() {
-    if (entering || transitioning || digging || battleWorld || worldMapOpen) return;
+    if (entering || transitioning || digging || battleWorld || obstacleLayer || obstacleRunLayer || worldMapOpen) return;
+    if (questOpen) setQuestJournal(false, false);
     if (cardOverlay?.hidden === false) closeLibraryCard();
     if (skillRevealOverlay?.hidden === false) closeSkillReveal();
     worldMapOpen = true;
@@ -246,7 +462,9 @@ if (stage && player) {
   }
 
   function markSceneVisited(id) {
+    const isNewVisit = !visitedScenes.has(id);
     visitedScenes.add(id);
+    if (isNewVisit) saveGameProgress();
     if (id !== "home") celebrateArrival();
     const activeScene = id === "castle" ? "home" : id;
     const count = sceneNav.querySelector(".scene-visit-count");
@@ -258,6 +476,8 @@ if (stage && player) {
       else button.removeAttribute("aria-current");
     });
     updateWorldMap();
+    updateObstacleRunButton();
+    setSceneHint();
   }
 
   function syncSceneNav() {
@@ -269,6 +489,272 @@ if (stage && player) {
       else button.removeAttribute("aria-current");
     });
     updateWorldMap();
+    updateObstacleRunButton();
+    setSceneHint();
+  }
+
+  function saveGameProgress() {
+    try {
+      gameProgress.visitedScenes = [...visitedScenes];
+      localStorage.setItem(gameProgressKey, JSON.stringify(gameProgress));
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+
+  function saveMagicBag() {
+    try {
+      localStorage.setItem(magicBagKey, JSON.stringify(unlockedSkills));
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+
+  function isCvUnlocked() {
+    return unlockedSkills.length === data.skillsScene.items.length && gameProgress.queenDefeated;
+  }
+
+  function mineDiamonds() {
+    return unlockedSkills.length * data.bossBattle.diamondsPerTreasure;
+  }
+
+  function questProgress(id) {
+    const skillTotal = data.skillsScene.items.length;
+    const obstacleRunQuest = progressCopy.quests.find((quest) => quest.id === "obstacle-run");
+    const values = {
+      "mine-diamonds": [Math.min(mineDiamonds(), 3), 3],
+      "all-skills": [Math.min(unlockedSkills.length, skillTotal), skillTotal],
+      "obstacle-run": [Math.min(gameProgress.completedRuns.length, obstacleRunQuest.target), obstacleRunQuest.target],
+      "ice-queen": [gameProgress.queenDefeated ? 1 : 0, 1],
+      cv: [isCvUnlocked() ? 1 : 0, 1],
+    };
+    const [current, target] = values[id] || [0, 1];
+    return { current, target, complete: current >= target };
+  }
+
+  function renderGoalSummary() {
+    if (!goalSummary) return;
+    const goal = progressCopy.goal;
+    const title = document.createElement("h2");
+    title.textContent = goal.title;
+    const steps = document.createElement("ol");
+    goal.steps.forEach((step) => {
+      const item = document.createElement("li");
+      item.textContent = step;
+      steps.append(item);
+    });
+    goalSummary.replaceChildren(title, steps);
+    goalSummary.hidden = castleWorld || currentLibrary !== null || mineWorld || battleWorld;
+  }
+
+  function setGoalSummaryVisible(visible) {
+    if (goalSummary) goalSummary.hidden = !visible;
+  }
+
+  function updateCvControl() {
+    const unlocked = isCvUnlocked();
+    if (unlocked && cvControl.tagName !== "A") {
+      const link = document.createElement("a");
+      link.className = "game-cv-control";
+      link.href = progressCopy.cv.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      cvControl.replaceWith(link);
+      cvControl = link;
+    } else if (!unlocked && cvControl.tagName !== "BUTTON") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "game-cv-control";
+      button.disabled = true;
+      cvControl.replaceWith(button);
+      cvControl = button;
+    }
+    cvControl.textContent = unlocked ? progressCopy.cv.openLabel : progressCopy.cv.lockedLabel;
+    cvControl.setAttribute("aria-label", unlocked ? progressCopy.cv.openAria : progressCopy.cv.lockedAria);
+    if (!unlocked) cvControl.disabled = true;
+  }
+
+  function updateSoundControl() {
+    const muted = gameProgress.muted;
+    soundButton.textContent = muted ? progressCopy.audio.soundOffLabel : progressCopy.audio.soundOnLabel;
+    soundButton.setAttribute("aria-label", muted ? progressCopy.audio.soundOffAria : progressCopy.audio.soundOnAria);
+    soundButton.setAttribute("aria-pressed", String(muted));
+  }
+
+  function reportAudioUnavailable(error = null) {
+    if (audioUnavailableReported) return;
+    audioUnavailableReported = true;
+    if (error) console.error("Could not start the portfolio audio.", error);
+    if (liveMessage) liveMessage.textContent = progressCopy.audio.unsupportedMessage;
+  }
+
+  function startAmbientAudio() {
+    if (gameProgress.muted) return;
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      reportAudioUnavailable();
+      return;
+    }
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContextConstructor();
+        audioMasterGain = audioContext.createGain();
+        audioMasterGain.gain.value = 0.12;
+        audioMasterGain.connect(audioContext.destination);
+        [174.61, 220, 261.63].forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const voiceGain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          voiceGain.gain.value = [0.07, 0.045, 0.025][index];
+          oscillator.connect(voiceGain);
+          voiceGain.connect(audioMasterGain);
+          oscillator.start();
+        });
+      } else {
+        audioMasterGain.gain.setTargetAtTime(0.12, audioContext.currentTime, 0.18);
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(reportAudioUnavailable);
+      }
+      if (!musicTimer) musicTimer = window.setInterval(playAmbientNote, 1500);
+    } catch (error) {
+      reportAudioUnavailable(error);
+    }
+  }
+
+  function playAmbientNote() {
+    if (gameProgress.muted || !audioContext || audioContext.state !== "running" || !audioMasterGain) return;
+    const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 587.33];
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const now = audioContext.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.value = notes[musicNoteIndex % notes.length];
+    musicNoteIndex += 1;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+    oscillator.connect(gain);
+    gain.connect(audioMasterGain);
+    oscillator.start(now);
+    oscillator.stop(now + 0.68);
+  }
+
+  function playSoundEffect(kind) {
+    if (gameProgress.muted || !audioContext || !audioMasterGain) return;
+    const frequencies = { badge: 880, dig: 620, return: 740, victory: 1046, sparkle: 980 };
+    const frequency = frequencies[kind];
+    if (!frequency) return;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const now = audioContext.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    oscillator.connect(gain);
+    gain.connect(audioMasterGain);
+    oscillator.start(now);
+    oscillator.stop(now + 0.3);
+  }
+
+  function toggleSound() {
+    gameProgress.muted = !gameProgress.muted;
+    saveGameProgress();
+    updateSoundControl();
+    if (gameProgress.muted) {
+      if (audioContext && audioMasterGain) audioMasterGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
+      window.clearInterval(musicTimer);
+      musicTimer = 0;
+    } else {
+      startAmbientAudio();
+    }
+  }
+
+  function updateQuestJournal() {
+    const list = questOverlay.querySelector(".pixie-quest-list");
+    list.replaceChildren();
+    let activeQuest = null;
+    progressCopy.quests.forEach((quest) => {
+      const progress = questProgress(quest.id);
+      if (!progress.complete && !activeQuest) activeQuest = quest;
+      const item = document.createElement("li");
+      item.className = progress.complete ? "is-complete" : "";
+      const title = document.createElement("span");
+      title.className = "pixie-quest-name";
+      title.textContent = quest.title;
+      const count = document.createElement("strong");
+      count.className = "pixie-quest-progress";
+      count.textContent = progressCopy.guide.progressFormat
+        .replace("{current}", String(progress.current))
+        .replace("{target}", String(progress.target));
+      item.append(title, count);
+      list.append(item);
+    });
+
+    const hint = activeQuest ? activeQuest.hint : progressCopy.guide.completeLine;
+    pixie.dataset.quest = hint;
+    pixie.title = hint;
+    pixie.setAttribute("aria-label", `${progressCopy.guide.buttonLabel}. ${hint}`);
+
+    const badges = questOverlay.querySelector(".pixie-badges-list");
+    badges.replaceChildren();
+    progressCopy.achievements.forEach((achievement) => {
+      const earned = gameProgress.achievements.includes(achievement.id);
+      const badge = document.createElement("li");
+      badge.className = earned ? "is-earned" : "is-locked";
+      badge.title = earned ? achievement.description : progressCopy.guide.lockedBadgeLabel;
+      badge.setAttribute("aria-label", `${achievement.title}: ${earned ? achievement.description : progressCopy.guide.lockedBadgeLabel}`);
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = achievement.icon;
+      const name = document.createElement("span");
+      name.textContent = achievement.title;
+      badge.append(icon, name);
+      badges.append(badge);
+    });
+  }
+
+  function setQuestJournal(open, restoreFocus = true) {
+    questOpen = open;
+    questOverlay.hidden = !open;
+    pixie.setAttribute("aria-expanded", String(open));
+    if (open) {
+      walking = false;
+      arrivalAction = null;
+      controls.clear();
+      player.classList.remove("is-moving");
+      questOverlay.querySelector(".pixie-quest-close").focus();
+    }
+    else if (restoreFocus) pixie.focus();
+  }
+
+  function unlockAchievement(id) {
+    if (gameProgress.achievements.includes(id)) return;
+    const achievement = progressCopy.achievements.find((item) => item.id === id);
+    if (!achievement) return;
+    gameProgress.achievements.push(id);
+    saveGameProgress();
+    updateQuestJournal();
+    achievementToast.querySelector(".achievement-toast-icon").textContent = achievement.icon;
+    achievementToast.querySelector(".achievement-toast-copy strong").textContent = achievement.title;
+    achievementToast.querySelector(".achievement-toast-copy small").textContent = achievement.description;
+    achievementToast.hidden = false;
+    window.clearTimeout(achievementTimer);
+    achievementTimer = window.setTimeout(() => { achievementToast.hidden = true; }, 4200);
+    playSoundEffect("badge");
+  }
+
+  function syncAchievements() {
+    if (mineDiamonds() >= 3) unlockAchievement("mine-spark");
+    if (unlockedSkills.length === data.skillsScene.items.length) unlockAchievement("skill-seeker");
+    if (gameProgress.completedRuns.length > 0) unlockAchievement("starlight-runner");
+    if (gameProgress.queenDefeated) unlockAchievement("ice-queen-slayer");
+    if (isCvUnlocked()) unlockAchievement("cv-unlocked");
+    updateCvControl();
+    updateQuestJournal();
   }
 
   function readMagicBag() {
@@ -276,7 +762,8 @@ if (stage && player) {
       const saved = JSON.parse(localStorage.getItem(magicBagKey) || "[]");
       const validIds = new Set((window.PORTFOLIO_DATA?.skillsScene?.items || []).map((item) => item.id));
       return Array.isArray(saved) ? [...new Set(saved.filter((id) => validIds.has(id)))] : [];
-    } catch {
+    } catch (error) {
+      reportStorageError(error);
       return [];
     }
   }
@@ -285,11 +772,11 @@ if (stage && player) {
     if (!magicBagPanel) return;
     const skillItems = data.skillsScene.items;
     const unlocked = skillItems.filter((item) => unlockedSkills.includes(item.id));
-    const diamonds = unlocked.length * data.bossBattle.diamondsPerTreasure;
+    const diamonds = collectedDiamonds();
     magicBagPanel.querySelector(".magic-bag-count").textContent = `${unlocked.length}/${skillItems.length}`;
     magicBagPanel.querySelector(".mine-diamond-count").textContent = String(diamonds);
-    const bossPortal = mineHotspots?.querySelector(".boss-portal");
-    if (bossPortal) bossPortal.hidden = false;
+    const battleGate = magicBagPanel.querySelector(".mine-battle-trigger");
+    battleGate.hidden = unlocked.length !== skillItems.length;
     const list = magicBagPanel.querySelector(".magic-bag-list");
     list.replaceChildren();
     if (!unlocked.length) {
@@ -310,8 +797,11 @@ if (stage && player) {
   function unlockSkill(item) {
     if (!mineWorld || !data.skillsScene.items.some((skill) => skill.id === item.id) || unlockedSkills.includes(item.id)) return;
     unlockedSkills.push(item.id);
-    try { localStorage.setItem(magicBagKey, JSON.stringify(unlockedSkills)); } catch { /* Keep this session's unlocks. */ }
+    saveMagicBag();
+    saveGameProgress();
     updateMagicBag();
+    syncAchievements();
+    playSoundEffect("dig");
   }
 
   function openSkillReveal(item, button) {
@@ -390,10 +880,10 @@ if (stage && player) {
 
   function renderPlayer() {
     const width = stage.clientWidth;
-    const height = stage.clientHeight;
     const half = player.offsetWidth / 2 + 8;
-    x = Math.max(half, Math.min(width - half, x));
-    y = Math.max(player.offsetHeight * 0.58, Math.min(walkBottom(), y));
+    const floor = currentFloor();
+    x = Math.max(width * floor.left + half, Math.min(width * floor.right - half, x));
+    y = Math.max(stage.clientHeight * floor.top, Math.min(floorBottom(), y));
     player.style.left = `${x - player.offsetWidth / 2}px`;
     player.style.top = `${y - player.offsetHeight}px`;
     player.style.bottom = "auto";
@@ -402,13 +892,15 @@ if (stage && player) {
     const pixieX = Math.max(20, Math.min(width - 20, x + (player.classList.contains("faces-left") ? -pixieOffset : pixieOffset)));
     pixie.style.left = `${pixieX}px`;
     pixie.style.top = `${Math.max(104, y - player.offsetHeight * 0.72)}px`;
+    pixie.classList.toggle("is-right", pixieX > width * 0.68);
   }
 
   function requestWalk(px, py, action = null) {
-    if (entering || transitioning || digging || battleWorld || worldMapOpen || cardOverlay?.hidden === false || skillRevealOverlay?.hidden === false) return;
-    targetX = Math.max(stage.clientWidth * 0.04, Math.min(stage.clientWidth * 0.96, px));
-    const floorTop = currentLibrary || mineWorld ? 0.73 : 0.56;
-    targetY = Math.max(stage.clientHeight * floorTop, Math.min(walkBottom(), py));
+    if (entering || transitioning || digging || battleWorld || worldMapOpen || questOpen || obstacleLayer || obstacleRunLayer || cardOverlay?.hidden === false || skillRevealOverlay?.hidden === false) return;
+    const floor = currentFloor();
+    const half = player.offsetWidth / 2 + 8;
+    targetX = Math.max(stage.clientWidth * floor.left + half, Math.min(stage.clientWidth * floor.right - half, px));
+    targetY = Math.max(stage.clientHeight * floor.top, Math.min(floorBottom(), py));
     arrivalAction = action;
     if (!walking) walkingSpeed = 0;
     walking = true;
@@ -443,6 +935,7 @@ if (stage && player) {
       stage.style.setProperty("--stage-image", 'url("picture/background.jpeg")');
       stage.classList.add("is-castle-world");
       castleWorld = true;
+      setGoalSummaryVisible(false);
       player.classList.add("has-pickaxe");
       markSceneVisited("castle");
       gate.remove();
@@ -460,7 +953,7 @@ if (stage && player) {
       entering = false;
       transitioning = false;
       player.classList.remove("is-moving");
-      stage.dataset.actionHint = "Explore the castles · Enter the Mine to dig for skills";
+      setSceneHint();
       if (liveMessage) liveMessage.textContent = "You arrived in the Castle World.";
       renderPlayer();
       addCastleHotspots();
@@ -484,6 +977,141 @@ if (stage && player) {
     return button;
   }
 
+  function clearObstacleTimers() {
+    obstacleTimers.forEach((timer) => window.clearTimeout(timer));
+    obstacleTimers = [];
+  }
+
+  function scheduleObstacle(callback, delay) {
+    const timer = window.setTimeout(() => {
+      obstacleTimers = obstacleTimers.filter((activeTimer) => activeTimer !== timer);
+      if (obstacleLayer) callback();
+    }, delay);
+    obstacleTimers.push(timer);
+  }
+
+  function finishObstacleChallenge() {
+    if (!obstacleLayer || !obstacleState) return;
+    obstacleState.playing = false;
+    const passed = obstacleState.hits >= obstacleState.obstacle.requiredHits;
+    const retry = obstacleLayer.querySelector(".obstacle-retry");
+    const tap = obstacleLayer.querySelector(".obstacle-tap");
+    tap.disabled = true;
+    retry.hidden = passed;
+    if (passed) {
+      const { obstacle } = obstacleState;
+      if (!gameProgress.completedObstacles.includes(obstacle.id)) {
+        gameProgress.completedObstacles.push(obstacle.id);
+        gameProgress.unlockedCombos.push(obstacle.comboId);
+        gameProgress.obstacleDiamonds += obstacle.rewardDiamonds;
+        saveGameProgress();
+        obstacleReturnFocus?.classList.add("is-complete");
+      }
+      const combo = data.bossBattle.combos.find((item) => item.id === obstacle.comboId);
+      obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleWin
+        .replace("{diamonds}", String(obstacle.rewardDiamonds))
+        .replace("{combo}", combo?.name || obstacle.comboId);
+    } else {
+      obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleMiss;
+    }
+  }
+
+  function serveObstacleRound() {
+    if (!obstacleLayer || !obstacleState?.playing) return;
+    const { obstacle } = obstacleState;
+    if (obstacleState.round >= obstacle.rounds) {
+      finishObstacleChallenge();
+      return;
+    }
+    obstacleState.round += 1;
+    obstacleState.ready = false;
+    const tap = obstacleLayer.querySelector(".obstacle-tap");
+    tap.disabled = true;
+    obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleWait;
+    scheduleObstacle(() => {
+      if (!obstacleState?.playing) return;
+      obstacleState.ready = true;
+      tap.disabled = false;
+      obstacleLayer.classList.add("is-glowing");
+      obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleReady;
+      scheduleObstacle(() => {
+        if (!obstacleState?.ready) return;
+        obstacleState.ready = false;
+        tap.disabled = true;
+        obstacleLayer.classList.remove("is-glowing");
+        obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleMiss;
+        scheduleObstacle(serveObstacleRound, obstacle.betweenRoundsMilliseconds);
+      }, obstacle.hitWindowMilliseconds);
+    }, obstacle.leadInMilliseconds);
+  }
+
+  function startObstacleChallenge() {
+    if (!obstacleLayer || !obstacleState) return;
+    clearObstacleTimers();
+    obstacleState = { ...obstacleState, round: 0, hits: 0, ready: false, playing: true };
+    obstacleLayer.querySelector(".obstacle-start").hidden = true;
+    obstacleLayer.querySelector(".obstacle-retry").hidden = true;
+    obstacleLayer.querySelector(".obstacle-tap").disabled = true;
+    obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleWait;
+    serveObstacleRound();
+  }
+
+  function closeObstacleChallenge(restoreFocus = true) {
+    if (!obstacleLayer) return;
+    clearObstacleTimers();
+    obstacleLayer.remove();
+    obstacleLayer = null;
+    obstacleState = null;
+    if (restoreFocus && obstacleReturnFocus?.isConnected) obstacleReturnFocus.focus();
+    obstacleReturnFocus = null;
+  }
+
+  function openObstacleChallenge(obstacle, button) {
+    if (transitioning || battleWorld || questOpen || obstacleLayer || obstacleRunLayer) return;
+    if (gameProgress.completedObstacles.includes(obstacle.id)) return;
+    controls.clear();
+    walking = false;
+    arrivalAction = null;
+    player.classList.remove("is-moving");
+    obstacleReturnFocus = button;
+    obstacleState = { obstacle, round: 0, hits: 0, ready: false, playing: false };
+    obstacleLayer = document.createElement("div");
+    obstacleLayer.className = "battle-obstacle-overlay";
+    obstacleLayer.innerHTML = `
+      <section class="battle-obstacle-card" role="dialog" aria-modal="true" aria-labelledby="obstacle-title">
+        <p class="obstacle-kicker"></p>
+        <h2 class="obstacle-title" id="obstacle-title"></h2>
+        <p class="obstacle-description"></p>
+        <div class="obstacle-crystal" aria-hidden="true">✦</div>
+        <p class="obstacle-status" role="status" aria-live="polite"></p>
+        <button class="obstacle-start" type="button"></button>
+        <button class="obstacle-tap" type="button" disabled></button>
+        <button class="obstacle-retry" type="button" hidden></button>
+        <button class="obstacle-close" type="button"></button>
+      </section>`;
+    stage.append(obstacleLayer);
+    obstacleLayer.querySelector(".obstacle-kicker").textContent = data.bossBattle.ui.obstacleTitle;
+    obstacleLayer.querySelector(".obstacle-title").textContent = obstacle.label;
+    obstacleLayer.querySelector(".obstacle-description").textContent = obstacle.description;
+    obstacleLayer.querySelector(".obstacle-start").textContent = data.bossBattle.ui.obstacleStart;
+    obstacleLayer.querySelector(".obstacle-tap").textContent = data.bossBattle.ui.challengeTap;
+    obstacleLayer.querySelector(".obstacle-retry").textContent = data.bossBattle.ui.obstacleRetry;
+    obstacleLayer.querySelector(".obstacle-close").textContent = data.bossBattle.ui.obstacleClose;
+    obstacleLayer.querySelector(".obstacle-start").addEventListener("click", startObstacleChallenge);
+    obstacleLayer.querySelector(".obstacle-retry").addEventListener("click", startObstacleChallenge);
+    obstacleLayer.querySelector(".obstacle-close").addEventListener("click", () => closeObstacleChallenge());
+    obstacleLayer.querySelector(".obstacle-tap").addEventListener("click", () => {
+      if (!obstacleState?.playing || !obstacleState.ready) return;
+      obstacleState.ready = false;
+      obstacleState.hits += 1;
+      obstacleLayer.querySelector(".obstacle-tap").disabled = true;
+      obstacleLayer.classList.remove("is-glowing");
+      obstacleLayer.querySelector(".obstacle-status").textContent = data.bossBattle.ui.obstacleHit;
+      scheduleObstacle(serveObstacleRound, obstacleState.obstacle.betweenRoundsMilliseconds);
+    });
+    obstacleLayer.querySelector(".obstacle-close").focus();
+  }
+
   function addCastleHotspots() {
     castleHotspots?.remove();
     castleHotspots = document.createElement("div");
@@ -491,12 +1119,25 @@ if (stage && player) {
     const castles = [
       { id: "school", icon: "🏰", label: "Holberton Castle · School Library", x: 0.26, y: 0.4, walkX: 0.26, walkY: 0.84 },
       { id: "university", icon: "🏰", label: "ADA University Castle · University Library", x: 0.76, y: 0.4, walkX: 0.76, walkY: 0.84 },
-      { id: "mine", icon: "⛏️", label: "Enter the Skill Mine", x: 0.51, y: 0.59, walkX: 0.51, walkY: 0.84 },
+      {
+        id: "mine",
+        icon: "⛏️",
+        label: isMineUnlocked() ? data.knowledgeCrystals.castleMineLabel : data.knowledgeCrystals.castleMineLockedLabel,
+        x: 0.51, y: 0.59, walkX: 0.51, walkY: 0.84,
+      },
     ];
     castles.forEach((castle) => {
       const className = castle.id === "mine" ? "scene-object castle-object mine-entrance" : "scene-object castle-object";
       const button = makeSceneObject(castle, className, castleHotspots);
-      button.addEventListener("click", () => castle.id === "mine" ? enterMine(button) : enterLibrary(castle.id, button));
+      if (castle.id === "mine") {
+        button.classList.toggle("is-locked", !isMineUnlocked());
+        button.addEventListener("click", () => enterMine(button));
+      }
+      else button.addEventListener("click", () => enterLibrary(castle.id, button));
+    });
+    data.bossBattle.obstacles.filter((obstacle) => obstacle.world === "castle" && !gameProgress.completedObstacles.includes(obstacle.id)).forEach((obstacle) => {
+      const button = makeSceneObject(obstacle, "scene-object castle-object battle-obstacle", castleHotspots);
+      button.addEventListener("click", () => openObstacleChallenge(obstacle, button));
     });
     stage.append(castleHotspots);
   }
@@ -507,24 +1148,24 @@ if (stage && player) {
     mineHotspots.className = "castle-hotspots mine-hotspots";
     const nameplate = document.createElement("div");
     nameplate.className = "mine-nameplate";
-    nameplate.innerHTML = `<strong>${data.skillsScene.title}</strong><small>${data.skillsScene.subtitle}</small>`;
+    nameplate.innerHTML = `<strong>${data.skillsScene.title}</strong><small>${data.skillsScene.subtitle}</small><small class="mine-scene-hint"></small>`;
+    nameplate.querySelector(".mine-scene-hint").textContent = data.skillsScene.sceneHint;
     mineHotspots.append(nameplate);
     data.skillsScene.items.forEach(addCastleDigSite);
     const exit = { id: "mine-exit", icon: "🚪", label: "Return to Castle World", x: 0.09, y: 0.48, walkX: 0.15, walkY: 0.84 };
     const exitButton = makeSceneObject(exit, "scene-object castle-object mine-exit", mineHotspots);
     exitButton.addEventListener("click", returnToCastle);
-    const bossPortal = { id: "boss-portal", icon: "❄", label: "Ice Queen's Gate", x: 0.51, y: 0.39, walkX: 0.51, walkY: 0.84 };
-    const bossPortalButton = makeSceneObject(bossPortal, "scene-object castle-object boss-portal", mineHotspots);
-    bossPortalButton.hidden = true;
-    bossPortalButton.setAttribute("aria-label", "Enter the Ice Queen's surprise battle");
-    bossPortalButton.addEventListener("click", enterBossBattle);
     stage.append(mineHotspots);
 
     magicBagPanel = document.createElement("aside");
     magicBagPanel.className = "magic-bag-panel castle-treasure-panel";
     magicBagPanel.setAttribute("aria-label", "Skills and hobbies uncovered in the Mine");
-    magicBagPanel.innerHTML = `<div class="magic-bag-heading"><span>${data.skillsScene.magicBag.title}</span><strong class="magic-bag-count"></strong></div><p class="mine-diamond-counter">💎 ${data.skillsScene.magicBag.diamondLabel}: <strong class="mine-diamond-count">0</strong></p><ul class="magic-bag-list"></ul>`;
+    magicBagPanel.innerHTML = `<div class="magic-bag-heading"><span>${data.skillsScene.magicBag.title}</span><strong class="magic-bag-count"></strong></div><p class="mine-diamond-counter">💎 ${data.skillsScene.magicBag.diamondLabel}: <strong class="mine-diamond-count">0</strong></p><ul class="magic-bag-list"></ul><button class="mine-battle-trigger" type="button" hidden></button>`;
     stage.append(magicBagPanel);
+    const battleGate = magicBagPanel.querySelector(".mine-battle-trigger");
+    battleGate.textContent = progressCopy.battleGate.label;
+    battleGate.setAttribute("aria-label", progressCopy.battleGate.ariaLabel);
+    battleGate.addEventListener("click", enterBossBattle);
     updateMagicBag();
 
     skillRevealOverlay?.remove();
@@ -541,11 +1182,12 @@ if (stage && player) {
   }
 
   function collectedDiamonds() {
-    return unlockedSkills.length * data.bossBattle.diamondsPerTreasure;
+    const mineTotal = mineDiamonds();
+    return mineTotal + gameProgress.obstacleDiamonds + gameProgress.runDiamonds;
   }
 
   function enterBossBattle() {
-    if (!mineWorld || transitioning || digging) return;
+    if (!mineWorld || transitioning || digging || unlockedSkills.length !== data.skillsScene.items.length) return;
     transitioning = true;
     walking = false;
     arrivalAction = null;
@@ -566,7 +1208,18 @@ if (stage && player) {
   function buildBattleLayer() {
     battleController?.destroy();
     battleController = window.BattleGame.start({
-      stage, data, diamonds: collectedDiamonds(), onReturn: returnToCastle,
+      stage,
+      data,
+      diamonds: collectedDiamonds(),
+      unlockedSkills,
+      unlockedCombos: gameProgress.unlockedCombos,
+      onReturn: returnToCastle,
+      onWin: () => {
+        gameProgress.queenDefeated = true;
+        saveGameProgress();
+        syncAchievements();
+        playSoundEffect("victory");
+      },
     });
     bossBattleLayer = battleController.element;
     battleState = battleController.state;
@@ -583,6 +1236,14 @@ if (stage && player) {
 
   function enterMine(entranceButton = null) {
     if (transitioning || digging || mineWorld || battleWorld) return;
+    if (!isMineUnlocked()) {
+      setSceneHint(data.knowledgeCrystals.mineLockedHint);
+      if (liveMessage) liveMessage.textContent = data.knowledgeCrystals.mineLockedHint;
+      entranceButton?.classList.add("is-blocked");
+      window.setTimeout(() => entranceButton?.classList.remove("is-blocked"), 900);
+      return;
+    }
+    setGoalSummaryVisible(false);
     if (!castleWorld) {
       castleWorld = true;
       gate.remove();
@@ -615,7 +1276,7 @@ if (stage && player) {
       walking = false;
       transitioning = false;
       player.classList.remove("is-moving");
-      stage.dataset.actionHint = "The Mine · Click a buried sparkle to dig for a skill or hobby";
+      setSceneHint();
       addMineHotspots();
       syncSceneNav();
       renderPlayer();
@@ -625,6 +1286,7 @@ if (stage && player) {
 
   function enterLibrary(id, doorButton) {
     if (transitioning || digging || currentLibrary || mineWorld || battleWorld) return;
+    setGoalSummaryVisible(false);
     const library = sceneDefinition(id);
     if (!library) return;
     transitioning = true;
@@ -655,7 +1317,7 @@ if (stage && player) {
       if (heading) heading.textContent = library.title;
       if (intro) intro.textContent = library.intro;
       x = stage.clientWidth * 0.5;
-      y = Math.min(stage.clientHeight * 0.91, walkBottom());
+      y = Math.min(stage.clientHeight * 0.65, floorBottom());
       targetX = x;
       targetY = y;
       walking = false;
@@ -664,7 +1326,7 @@ if (stage && player) {
       player.classList.remove("is-moving");
       addLibraryScene(library);
       syncSceneNav();
-      stage.dataset.actionHint = "Scroll or use ← → to walk · Click a glowing book or shelf";
+      setSceneHint();
       if (liveMessage) liveMessage.textContent = `${library.title} opened.`;
       renderPlayer();
       window.setTimeout(() => fade.classList.remove("is-active"), reduceMotion.matches ? 0 : 70);
@@ -675,12 +1337,20 @@ if (stage && player) {
     libraryLayer?.remove();
     libraryLayer = document.createElement("div");
     libraryLayer.className = "library-layer";
-    libraryLayer.innerHTML = `<div class="library-nameplate"><strong>${library.title}</strong><small>${library.subtitle}</small></div><div class="library-hotspots"></div><p class="library-hint" aria-live="polite">${library.intro}</p>`;
+    libraryLayer.innerHTML = `<div class="library-nameplate"><strong>${library.title}</strong><small>${library.subtitle}</small></div>${currentLibrary === "university" ? `<aside class="knowledge-crystal-counter" aria-live="polite"><strong class="knowledge-crystal-label"></strong><span class="knowledge-crystal-count"></span></aside>` : ""}<div class="library-hotspots"></div><p class="library-hint" aria-live="polite">${library.hint || library.intro}</p>`;
     stage.append(libraryLayer);
+    if (currentLibrary === "university") {
+      libraryLayer.querySelector(".knowledge-crystal-label").textContent = data.knowledgeCrystals.label;
+      updateKnowledgeCrystalCounter();
+    }
     const hotspotLayer = libraryLayer.querySelector(".library-hotspots");
     library.items.forEach((item) => {
       const button = makeSceneObject(item, `scene-object library-object library-object-${item.id}`, hotspotLayer);
       button.addEventListener("click", () => openLibraryCard(item));
+    });
+    data.bossBattle.obstacles.filter((obstacle) => obstacle.world === currentLibrary && !gameProgress.completedObstacles.includes(obstacle.id)).forEach((obstacle) => {
+      const button = makeSceneObject(obstacle, `scene-object library-object battle-obstacle battle-obstacle-${obstacle.id}`, hotspotLayer);
+      button.addEventListener("click", () => openObstacleChallenge(obstacle, button));
     });
     const exit = { id: "library-exit", icon: "🚪", label: "Return to Castle World", x: 0.09, y: 0.73, walkX: 0.15, walkY: 0.89 };
     const exitButton = makeSceneObject(exit, "scene-object scene-object-exit library-exit", hotspotLayer);
@@ -710,6 +1380,7 @@ if (stage && player) {
     const link = card.querySelector(".library-card-link");
     card.querySelector(".library-card-eyebrow").textContent = library.subtitle;
     card.querySelector("#library-card-title").textContent = item.title;
+    collectKnowledgeCrystal(item);
     image.hidden = !item.image;
     media.hidden = !item.image;
     image.src = item.image || "";
@@ -772,12 +1443,12 @@ if (stage && player) {
       }
     } else {
       lastNearbyId = "";
-      if (hint) hint.textContent = "Walk the library floor · Click a glowing book or shelf";
+      if (hint) hint.textContent = sceneDefinition().hint;
     }
   }
 
   function returnToCastle() {
-    if (transitioning || digging || (!currentLibrary && !mineWorld && !battleWorld)) return;
+    if (transitioning || digging || obstacleLayer || obstacleRunLayer || (!currentLibrary && !mineWorld && !battleWorld)) return;
     transitioning = true;
     fade.classList.add("is-active");
     window.setTimeout(() => {
@@ -803,7 +1474,7 @@ if (stage && player) {
       targetX = x;
       targetY = y;
       transitioning = false;
-      stage.dataset.actionHint = "Castle World · Enter the Mine to dig for skills";
+      setSceneHint();
       renderPlayer();
       addCastleHotspots();
       syncSceneNav();
@@ -826,7 +1497,7 @@ if (stage && player) {
   }
 
   function returnHome() {
-    if (transitioning || digging || (!castleWorld && !currentLibrary && !mineWorld && !battleWorld)) return;
+    if (transitioning || digging || obstacleLayer || obstacleRunLayer || (!castleWorld && !currentLibrary && !mineWorld && !battleWorld)) return;
     transitioning = true;
     fade.classList.add("is-active");
     window.setTimeout(() => {
@@ -834,6 +1505,7 @@ if (stage && player) {
       if (mineWorld || mineHotspots) clearMineScene();
       currentLibrary = null;
       castleWorld = false;
+      setGoalSummaryVisible(true);
       libraryLayer?.remove();
       cardOverlay?.remove();
       libraryLayer = null;
@@ -864,20 +1536,25 @@ if (stage && player) {
       entering = false;
       transitioning = false;
       player.classList.remove("is-moving");
-      stage.dataset.actionHint = "Scroll or use ← → to travel · Click the door to enter";
       markSceneVisited("home");
+      setSceneHint();
       renderPlayer();
       window.setTimeout(() => fade.classList.remove("is-active"), reduceMotion.matches ? 0 : 70);
     }, reduceMotion.matches ? 0 : 420);
   }
 
   function navigateToScene(id, button) {
-    if (digging || battleWorld || skillRevealOverlay?.hidden === false) return;
+    if (digging || battleWorld || questOpen || obstacleLayer || obstacleRunLayer || skillRevealOverlay?.hidden === false) return;
     if (id === "home") {
       returnHome();
       return;
     }
     if (id === "mine") {
+      if (!isMineUnlocked()) {
+        setSceneHint(data.knowledgeCrystals.mineLockedHint);
+        if (liveMessage) liveMessage.textContent = data.knowledgeCrystals.mineLockedHint;
+        return;
+      }
       if (mineWorld || transitioning) return;
       if (currentLibrary) {
         transitioning = true;
@@ -957,8 +1634,10 @@ if (stage && player) {
     if (!entering && (direction[0] || direction[1])) {
       walkingSpeed = 0;
       const length = Math.hypot(direction[0], direction[1]) || 1;
-      x = Math.max(width * 0.04, Math.min(width * 0.96, x + (direction[0] / length) * 235 * dt));
-      y = Math.max(height * (currentLibrary || mineWorld ? 0.73 : 0.56), Math.min(walkBottom(), y + (direction[1] / length) * 235 * dt));
+      const floor = currentFloor();
+      const half = player.offsetWidth / 2 + 8;
+      x = Math.max(width * floor.left + half, Math.min(width * floor.right - half, x + (direction[0] / length) * 235 * dt));
+      y = Math.max(height * floor.top, Math.min(floorBottom(), y + (direction[1] / length) * 235 * dt));
       targetX = x;
       targetY = y;
     } else if (walking) {
@@ -1008,9 +1687,28 @@ if (stage && player) {
   sceneNav.querySelectorAll(".scene-nav-item").forEach((button) => {
     button.addEventListener("click", () => navigateToScene(button.dataset.scene, button));
   });
+  questOverlay.querySelector("#pixie-quest-title").textContent = progressCopy.guide.panelTitle;
+  const questCloseButton = questOverlay.querySelector(".pixie-quest-close");
+  questCloseButton.textContent = progressCopy.guide.closeButton;
+  questCloseButton.setAttribute("aria-label", progressCopy.guide.closeLabel);
+  questOverlay.querySelector(".pixie-badges-title").textContent = progressCopy.guide.badgesTitle;
+  questCloseButton.addEventListener("click", () => setQuestJournal(false));
+  questOverlay.addEventListener("click", (event) => {
+    if (event.target === questOverlay) setQuestJournal(false);
+  });
+  pixie.addEventListener("click", () => setQuestJournal(!questOpen));
+  soundButton.addEventListener("click", toggleSound);
+  obstacleRunButton.addEventListener("click", openObstacleRun);
+  document.addEventListener("pointerdown", startAmbientAudio, { once: true, capture: true });
+  document.addEventListener("keydown", startAmbientAudio, { once: true, capture: true });
+  updateSoundControl();
+  updateCvControl();
+  renderGoalSummary();
+  updateQuestJournal();
+  syncAchievements();
   markSceneVisited("home");
   stage.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("a, button, .library-card-overlay, .skill-reveal-overlay, .magic-bag-panel, .boss-battle-layer")) return;
+    if (event.target.closest("a, button, .library-card-overlay, .skill-reveal-overlay, .magic-bag-panel, .boss-battle-layer, .pixie-quest-overlay, .obstacle-run-overlay, .battle-obstacle-overlay, .game-achievement-toast, .game-save-warning")) return;
     if (battleWorld) return;
     pointerId = event.pointerId;
     stage.setPointerCapture(pointerId);
@@ -1027,7 +1725,7 @@ if (stage && player) {
   stage.addEventListener("pointercancel", releasePointer);
   window.addEventListener("wheel", (event) => {
     event.preventDefault();
-    if (worldMapOpen || entering || transitioning || digging || battleWorld || cardOverlay?.hidden === false || skillRevealOverlay?.hidden === false || !event.deltaY) return;
+    if (worldMapOpen || entering || transitioning || digging || battleWorld || questOpen || obstacleLayer || obstacleRunLayer || cardOverlay?.hidden === false || skillRevealOverlay?.hidden === false || !event.deltaY) return;
     const distance = Math.min(190, Math.max(70, Math.abs(event.deltaY) * 0.45));
     requestWalk(x + (event.deltaY < 0 ? distance : -distance), y);
   }, { passive: false, capture: true });
@@ -1036,6 +1734,21 @@ if (stage && player) {
     if (event.key === "Escape" && skillRevealOverlay?.hidden === false) {
       event.preventDefault();
       closeSkillReveal();
+      return;
+    }
+    if (obstacleRunLayer) return;
+    if (event.key === "Escape" && obstacleLayer) {
+      event.preventDefault();
+      closeObstacleChallenge();
+      return;
+    }
+    if (event.key === "Escape" && questOpen) {
+      event.preventDefault();
+      setQuestJournal(false);
+      return;
+    }
+    if (questOpen || obstacleLayer || obstacleRunLayer) {
+      if (keyDirections.has(event.key)) event.preventDefault();
       return;
     }
     if (entering || transitioning) return;
@@ -1067,7 +1780,7 @@ if (stage && player) {
         return;
       }
       if (castleWorld && castleHotspots) {
-        const nearest = [...castleHotspots.querySelectorAll(".castle-object")].sort((a, b) => {
+        const nearest = [...castleHotspots.querySelectorAll(".castle-object:not([hidden])")].sort((a, b) => {
           const da = Math.hypot(x - Number(a.dataset.walkX) * stage.clientWidth, y - Number(a.dataset.walkY) * stage.clientHeight);
           const db = Math.hypot(x - Number(b.dataset.walkX) * stage.clientWidth, y - Number(b.dataset.walkY) * stage.clientHeight);
           return da - db;
@@ -1100,7 +1813,7 @@ if (stage && player) {
   document.querySelectorAll("[data-move]").forEach((button) => {
     const key = button.dataset.move === "left" ? "ArrowLeft" : "ArrowRight";
     button.addEventListener("pointerdown", (event) => {
-      if (battleWorld) return;
+      if (battleWorld || questOpen || obstacleRunLayer) return;
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
       controls.add(key);
@@ -1113,7 +1826,7 @@ if (stage && player) {
     button.addEventListener("lostpointercapture", release);
   });
   window.addEventListener("resize", renderPlayer);
-  stage.dataset.actionHint = "Scroll or use ← → to travel · Click to walk";
+  setSceneHint();
   if (liveMessage) liveMessage.textContent = "Scroll up or down, use the arrow keys, or click to walk. Open the Map book to travel between worlds.";
   updateWorldMap();
   renderPlayer();

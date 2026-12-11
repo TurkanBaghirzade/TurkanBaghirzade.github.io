@@ -1,3 +1,4 @@
-picture/cv/
+picture/cv/*
+!picture/cv/Turkan_cv.pdf
 picture/projects_pictures/*.png
 picture/projects_pictures/*.PNG
