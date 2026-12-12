@@ -267,7 +267,7 @@ window.PORTFOLIO_DATA = {
       powerReady: "STARDUST FULL",
       combo: "HIT STREAK ×{count}",
       practiceTitle: "Before the first bell",
-      practiceHint: "Move with A/D, jump with W, block with S, dodge with Shift, and attack with Z/X. C and ↓ + → + Z use diamonds. V costs 4 diamonds.",
+      practiceHint: "Move with A/D, jump with W, block with S, dodge with Shift, and attack with Z/X. C and ↓ + → + Z use diamonds. V costs 3 diamonds.",
       startFight: "Start the duel",
       skipFight: "Skip fight, show CV",
       introRound: "ROUND {round} — FIGHT!",
@@ -281,7 +281,7 @@ window.PORTFOLIO_DATA = {
       queenGuard: "The Ice Queen guards!",
       queenDash: "The Ice Queen slips away!",
       noDiamonds: "Not enough diamonds for {move}. Collect more in the Mine.",
-      noPower: "Aurora Break costs 4 diamonds.",
+      noPower: "Aurora Break costs 3 diamonds.",
       superReady: "Your Stardust meter is full.",
       outOfRange: "Move closer to land that strike.",
       projectileLaunched: "{move} is flying toward the Ice Queen!",
@@ -337,7 +337,7 @@ window.PORTFOLIO_DATA = {
       comebackWrong: "Not quite. The duel continues.",
       comebackClose: "Continue the duel",
       comebackDiamondReward: 1,
-      comebackHpRestore: 18,
+      comebackHpRestore: 50, // Old -> new: 18 -> 50 HP on a correct comeback answer.
       comebackStardustRestore: 20,
       skillHeal: "Python restores {amount} HP!"
     },
@@ -387,7 +387,7 @@ window.PORTFOLIO_DATA = {
         damageNumberMilliseconds: 720
       },
       moves: {
-        // Special-power damage was reduced relative to its unchanged diamond cost: Dawnflare 30 -> 27, Aurora 58 -> 48.
+        // Previously reduced special damage is preserved: Dawnflare 30 -> 27, Aurora 58 -> 48.
         punch: {
           name: "Radiant Jab", damage: 9, diamondCost: 0, range: 158,
           windupMilliseconds: 95, activeMilliseconds: 90, recoveryMilliseconds: 260,
@@ -399,7 +399,7 @@ window.PORTFOLIO_DATA = {
           knockback: 34, energyGain: 14, comboWindowMilliseconds: 820
         },
         light: {
-          name: "Prism Bolt", damage: 22, diamondCost: 3, type: "projectile", projectileSpeed: 820, projectileRadius: 20,
+          name: "Prism Bolt", damage: 22, diamondCost: 2, type: "projectile", projectileSpeed: 820, projectileRadius: 20,
           windupMilliseconds: 260, activeMilliseconds: 110, recoveryMilliseconds: 440,
           knockback: 48, energyGain: 18, comboWindowMilliseconds: 900
         },
@@ -409,7 +409,7 @@ window.PORTFOLIO_DATA = {
           knockback: 65, energyGain: 22, comboWindowMilliseconds: 950
         },
         super: {
-          name: "Aurora Break", damage: 48, diamondCost: 4, type: "projectile", projectileSpeed: 900, projectileRadius: 30,
+          name: "Aurora Break", damage: 48, diamondCost: 3, type: "projectile", projectileSpeed: 900, projectileRadius: 30,
           windupMilliseconds: 520, activeMilliseconds: 180, recoveryMilliseconds: 780,
           knockback: 100, energyGain: 0, comboWindowMilliseconds: 1200
         }
@@ -450,16 +450,15 @@ window.PORTFOLIO_DATA = {
           diamondCostMultiplier: 0.65
         },
         normal: {
-          // Old -> new: Queen HP 126 -> 150, player damage x1.12 -> x1.05,
-          // Queen damage x0.78 -> x0.86, attack cooldown x1.20 -> x1.08,
-          // decision interval x1.15 -> x1.08, power-cost multiplier x0.78 -> x1
-          // (3-diamond moves cost 2 -> 3; Aurora Break costs 3 -> 4).
-          // Queen wind-up x1.12 -> x1 keeps her major attacks visibly telegraphed.
-          playerHp: 125, queenHp: 150, playerDamageMultiplier: 1.05,
-          queenDamageMultiplier: 0.86, queenWindupMultiplier: 1,
-          queenCooldownMultiplier: 1.08, queenDecisionMultiplier: 1.08,
+          // Old -> new Normal tuning: Queen HP 150 -> 145; player damage x1.05 -> x1.10;
+          // Queen damage x0.86 -> x0.80; cooldown and decision multipliers x1.08 -> x1.12 (slower);
+          // phase speed x0.94 -> x0.90. Major attack wind-up remains x1.00.
+          // Diamond costs: Prism Bolt 3 -> 2; Aurora Break 4 -> 3. Easy/Hard remain distinct.
+          playerHp: 125, queenHp: 145, playerDamageMultiplier: 1.1,
+          queenDamageMultiplier: 0.8, queenWindupMultiplier: 1,
+          queenCooldownMultiplier: 1.12, queenDecisionMultiplier: 1.12,
           queenReactWindowMultiplier: 0.8, queenReactionCooldownMultiplier: 1.3,
-          queenPhaseSpeedMultiplier: 0.94, blockDamageMultiplier: 0.38,
+          queenPhaseSpeedMultiplier: 0.9, blockDamageMultiplier: 0.38,
           dashMilliseconds: 225, dashCooldownMilliseconds: 350,
           diamondCostMultiplier: 1
         },
@@ -523,22 +522,27 @@ window.PORTFOLIO_DATA = {
     ],
     lowHpQuiz: {
       triggerHp: 25,
+      // Correct answers restore up to 50 HP once per battle; the pool is simple skill and project recall.
       questions: [
-        { prompt: "Which project used AND, OR, and NOT gates on a breadboard?", options: ["Logic Gates", "Hour of AI", "GoKarabakh", "Ecore · GameHaton"], answer: "Logic Gates" },
-        { prompt: "Which algorithm did I explain at Hour of AI?", options: ["Square", "Random", "Back and Forth", "Complex Path"], answer: "Square" },
-        { prompt: "What did our team build for GameHaton?", options: ["Ecore, a web application", "A LEGO robot", "A QR queue for bus stops", "A tourism and service platform"], answer: "Ecore, a web application" },
-        { prompt: "What was my role on the GoKarabakh final project?", options: ["Frontend Developer", "I explained Square at Hour of AI", "I programmed the LEGO robot", "I taught Random and Back and Forth"], answer: "Frontend Developer" },
-        { prompt: "Which item is in my listed languages and tools?", options: ["Python", "React", "TypeScript", "SQL"], answer: "Python" },
-        { prompt: "What did our Robotics project use?", options: ["A LEGO-built robot", "Bug Arena", "A breadboard with AND, OR, and NOT", "A QR code queue"], answer: "A LEGO-built robot" }
+        { prompt: "Which of these did I learn at Holberton?", options: ["Python", "Java", "Docker", "Swift"], answer: "Python" },
+        { prompt: "Which of these did I learn at Holberton?", options: ["C", "Java", "Docker", "Swift"], answer: "C" },
+        { prompt: "Which of these did I learn at Holberton?", options: ["JavaScript", "Java", "Docker", "Swift"], answer: "JavaScript" },
+        { prompt: "Which web skill is on my skills list?", options: ["HTML", "Java", "Docker", "Swift"], answer: "HTML" },
+        { prompt: "Which tool is on my skills list?", options: ["Linux", "Docker", "Swift", "Java"], answer: "Linux" },
+        { prompt: "Which topic did I study at Ingress Academy?", options: ["Virtualization", "Docker", "Swift", "Java"], answer: "Virtualization" },
+        { prompt: "Which topic did I study at Ingress Academy?", options: ["Computer hardware", "Docker", "Swift", "Java"], answer: "Computer hardware" },
+        { prompt: "Which project did I build with a LEGO robot?", options: ["Robotics", "Logic Gates", "Hour of AI", "GoKarabakh"], answer: "Robotics" },
+        { prompt: "Which project did I explain the Square algorithm in?", options: ["Hour of AI", "Robotics", "Logic Gates", "GoKarabakh"], answer: "Hour of AI" },
+        { prompt: "What was my role in the Logic Gates project?", options: ["Team leader; I built the OR gate", "I explained the Square algorithm", "I coded a LEGO robot in MakeCode", "I built GoKarabakh"], answer: "Team leader; I built the OR gate" }
       ]
     },
     questions: [
-      { prompt: "In Python, what does list(range(2, 5)) produce?", options: ["[2, 3, 4]", "[2, 3, 4, 5]", "[0, 1, 2, 3, 4]", "[3, 4, 5]"], answer: "[2, 3, 4]" },
-      { prompt: "In C, which symbol ends a typical statement?", options: [";", ":", ".", ","], answer: ";" },
-      { prompt: "In JavaScript, which method adds an item to the end of an array?", options: ["push()", "shift()", "slice()", "map()"], answer: "push()" },
-      { prompt: "Which HTML element is used for the main page heading?", options: ["<h1>", "<head>", "<title>", "<meta>"], answer: "<h1>" },
-      { prompt: "Which CSS property changes the text color?", options: ["color", "font-style", "background", "display"], answer: "color" },
-      { prompt: "Which Linux command lists files in the current directory?", options: ["ls", "cd", "pwd", "mkdir"], answer: "ls" }
+      { prompt: "Which of these did I learn at Holberton?", options: ["Python", "Java", "Docker", "Swift"], answer: "Python" },
+      { prompt: "Which of these did I learn at Holberton?", options: ["JavaScript", "Java", "Docker", "Swift"], answer: "JavaScript" },
+      { prompt: "Which of these did I learn at Holberton?", options: ["C", "Java", "Docker", "Swift"], answer: "C" },
+      { prompt: "Which topic did I study at Ingress Academy?", options: ["Networking", "Docker", "Swift", "Java"], answer: "Networking" },
+      { prompt: "Which project did I build with a LEGO robot?", options: ["Robotics", "Logic Gates", "Hour of AI", "GoKarabakh"], answer: "Robotics" },
+      { prompt: "Which project did I explain the Square algorithm in?", options: ["Hour of AI", "Robotics", "Logic Gates", "GoKarabakh"], answer: "Hour of AI" }
     ]
   },
   gameProgress: {

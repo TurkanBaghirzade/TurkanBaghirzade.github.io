@@ -857,7 +857,6 @@ if (stage && player) {
         button.classList.remove("is-digging");
         button.classList.remove("is-buried");
         button.classList.add("is-revealed");
-        button.style.top = `${(item.y - 0.06) * 100}%`;
         button.querySelector(".object-icon").textContent = item.icon;
         button.querySelector(".object-label").textContent = item.label;
         button.setAttribute("aria-label", `Explore ${item.label}`);
