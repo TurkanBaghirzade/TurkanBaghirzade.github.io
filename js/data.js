@@ -203,7 +203,9 @@ window.PORTFOLIO_DATA = {
     magicBag: {
       title: "Treasures",
       diamondLabel: "Battle diamonds",
-      empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure."
+      empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure.",
+      resetLabel: "Reset Mine progress",
+      resetConfirm: "Reset all Mine skills and the diamonds earned from them? You can dig for them again. Other game progress will stay saved."
     },
     items: [
       { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "A low-level language for programs close to the hardware.", x: 0.28, y: 0.38, mobile: { x: 0.50, y: 0.40 }, compact: { x: 0.50, y: 0.48 }, walkX: 0.13, walkY: 0.84 },

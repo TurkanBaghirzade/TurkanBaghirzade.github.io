@@ -713,6 +713,8 @@ if (stage && player) {
     magicBagPanel.querySelector(".mine-diamond-count").textContent = String(diamonds);
     const battleGate = magicBagPanel.querySelector(".mine-battle-trigger");
     battleGate.hidden = false;
+    const resetButton = magicBagPanel.querySelector(".mine-reset-trigger");
+    resetButton.hidden = unlocked.length === 0;
     const list = magicBagPanel.querySelector(".magic-bag-list");
     list.replaceChildren();
     if (!unlocked.length) {
@@ -728,6 +730,24 @@ if (stage && player) {
         list.append(badge);
       });
     }
+  }
+
+  function resetMineProgress() {
+    if (!mineWorld || unlockedSkills.length === 0) return;
+    if (!window.confirm(data.skillsScene.magicBag.resetConfirm)) return;
+    unlockedSkills = [];
+    saveMagicBag();
+    mineHotspots?.querySelectorAll(".castle-dig-site").forEach((button) => {
+      const item = data.skillsScene.items.find((skill) => skill.id === button.dataset.object);
+      if (!item) return;
+      button.classList.remove("is-revealed");
+      button.classList.add("is-buried");
+      button.querySelector(".object-icon").textContent = "✧";
+      button.querySelector(".object-label").textContent = "Buried sparkle";
+      button.setAttribute("aria-label", "Buried sparkle");
+    });
+    updateMagicBag();
+    syncAchievements();
   }
 
   function unlockSkill(item) {
@@ -800,7 +820,7 @@ if (stage && player) {
     };
     const button = makeSceneObject(marker, `scene-object castle-object castle-dig-site ${revealed ? "is-revealed" : "is-buried"}`, mineHotspots);
     button.addEventListener("click", () => {
-      if (revealed || unlockedSkills.includes(item.id)) {
+      if (unlockedSkills.includes(item.id)) {
         requestWalk(item.walkX * stage.clientWidth, item.walkY * stage.clientHeight, () => openSkillReveal(item, button));
       } else {
         walkToDigSite(item, button);
@@ -1115,12 +1135,15 @@ if (stage && player) {
     magicBagPanel = document.createElement("aside");
     magicBagPanel.className = "magic-bag-panel castle-treasure-panel";
     magicBagPanel.setAttribute("aria-label", "Skills and hobbies uncovered in the Mine");
-    magicBagPanel.innerHTML = `<div class="magic-bag-heading"><span>${data.skillsScene.magicBag.title}</span><strong class="magic-bag-count"></strong></div><p class="mine-diamond-counter">💎 ${data.skillsScene.magicBag.diamondLabel}: <strong class="mine-diamond-count">0</strong></p><ul class="magic-bag-list"></ul><button class="mine-battle-trigger" type="button" hidden></button>`;
+    magicBagPanel.innerHTML = `<div class="magic-bag-heading"><span>${data.skillsScene.magicBag.title}</span><strong class="magic-bag-count"></strong></div><p class="mine-diamond-counter">💎 ${data.skillsScene.magicBag.diamondLabel}: <strong class="mine-diamond-count">0</strong></p><ul class="magic-bag-list"></ul><button class="mine-battle-trigger" type="button" hidden></button><button class="mine-battle-trigger mine-reset-trigger" type="button" hidden></button>`;
     stage.append(magicBagPanel);
     const battleGate = magicBagPanel.querySelector(".mine-battle-trigger");
     battleGate.textContent = progressCopy.battleGate.label;
     battleGate.setAttribute("aria-label", progressCopy.battleGate.ariaLabel);
     battleGate.addEventListener("click", enterBossBattle);
+    const resetButton = magicBagPanel.querySelector(".mine-reset-trigger");
+    resetButton.textContent = data.skillsScene.magicBag.resetLabel;
+    resetButton.addEventListener("click", resetMineProgress);
     updateMagicBag();
 
     skillRevealOverlay?.remove();
