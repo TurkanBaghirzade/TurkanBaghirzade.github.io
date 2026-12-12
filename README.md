@@ -1,45 +1,69 @@
 ﻿# My portfolio
 
-I made this site to share my studies and projects in two ways: a classic portfolio and a small fairy-academy adventure.
+**Live site:** https://TurkanBaghirzade.github.io
 
-**Live site:** [TurkanBaghirzade.github.io](https://TurkanBaghirzade.github.io)
+I study IT at ADA University and completed Computer Science at Holberton School. This is my portfolio for SITE 1101, built in two versions: a normal website you can scroll through, and a small fairy-academy game where you explore my projects, skills and experience.
 
-## Two ways to explore
+## Why I built it this way
 
-- **Classic site:** Home, My journey, and Projects, with a Contact section on My journey.
-- **Game version:** travel through connected worlds, visit the Skills Mine and Magic Bag, try the obstacle run, and face the Ice Queen. The map book helps move between scenes. You can skip the game and use Classic view at any time.
-- **Projects:** Logic Gates, Hour of AI, Robotics, Encore at GameHaton, GoKarabakh, and Növbədə sən.
+A plain list of projects felt too flat for me. So the site opens with a choice: read it like a normal portfolio, or play through it. Everything in the game (projects, skills, hackathons) is the same content as the classic pages, so nothing is hidden behind the game. You can skip it any time with **Skip game** or **Classic view**.
 
-The game also has a CV unlock path after completing its quests.
+## What is on the site
 
-## Run locally
+**Classic version**
+- **Home** (`index.html`): introduction and a first-visit choice between the site and the game.
+- **My journey** (`about.html`): education, skills, hobbies and experience.
+- **Projects** (`projects.html`): my university projects (Logic Gates, Hour of Code / Bug Arena, Robotics), plus CareerAI, Encore (a 24-hour gameathon), GoGarabakh and the "Növbədə sən" urban planning ideathon, with photos and links.
+- Navigation bar and footer with a link to my GitHub.
 
-Open `index.html` in a browser, or serve this folder with any local static web server. There is no build step or package installation.
+**Game version** (`game.html`)
+- Walk the fairy with arrow keys, WASD, or by clicking the ground.
+- Enter the starlight gate and explore the library and the castle world.
+- Dig through the **Skills Mine** to uncover my skills (C, Python, JavaScript, HTML, CSS, Linux, computer hardware, operating systems).
+- Run the **obstacle run** (a Flappy-style game with purple crystal pillars). Passing it earns diamonds and unlocks project cards.
+- Solve small puzzles based on Logic Gates, Robotics and Bug Arena.
+- Spend diamonds in the **Ice Queen fight**, then unlock my CV.
+- A magic map book, quests and badges keep track of progress.
+- Progress and the sound setting are saved in the browser with `localStorage`. The site has no server and does not collect any data.
 
-## Folder structure
+## Project structure
 
 ```text
 .
-|-- index.html, about.html, projects.html, game.html
-|-- css/
-|   |-- styles.css
-|-- js/
-|   |-- classic.js, data.js, about-book.js
-|   |-- game/
-|       |-- game.js, home-scene.js, battle.js, obstacle-run.js
-|-- images/
-|   |-- fairy-avatar.svg
-|   |-- backgrounds/, game/, profile/, projects/
-|-- docs/
-|   |-- turkan-baghirzade-resume.pdf
-|   |-- archive/turkan_cv.pdf
-|-- README.md
+├── index.html
+├── game.html
+├── about.html
+├── projects.html
+├── styles.css
+├── script.js
+├── game.js
+├── js/
+│   ├── battle.js
+│   ├── data.js
+│   └── obstacle-run.js
+├── picture/
+│   ├── Turkan-portrait.jpg
+│   ├── background.jpeg
+│   ├── contact.jpeg
+│   ├── home.jpeg
+│   ├── library.jpeg
+│   ├── personality.jpeg
+│   ├── projects.jpeg
+│   ├── skills.jpeg
+│   └── projects_pictures/
+├── assets/
+│   ├── fairy-avatar.svg
+│   └── turkan-fairy.png
+├── .gitignore
+└── README.md
 ```
 
-## Technologies
+Content (project descriptions, skills, quests) is kept in `js/data.js`, so I can edit text without touching the game code.
 
-HTML, CSS, JavaScript, and GitHub Pages.
+## Run it locally
 
-## Credits
+No build step and no packages are needed. Open the folder in VS Code and run it with the Live Server extension, or open `index.html` in a browser.
 
-The character and background images were generated with AI tools. I wrote the code with AI assistance from Codex and Copilot, as required by my course. The fairy-academy theme takes inspiration from fairy fantasy worlds; the artwork in this portfolio is original. The idea of an interactive resume came from an example in my course.
+## Built with
+
+HTML, CSS and vanilla JavaScript, hosted on GitHub Pages.
