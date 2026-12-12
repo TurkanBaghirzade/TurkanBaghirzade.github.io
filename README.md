@@ -6,8 +6,9 @@ I made this site to share my studies and projects in two ways: a classic portfol
 
 ## Two ways to explore
 
-- **Classic site:** Home, My journey, Projects, and Contact pages.
+- **Classic site:** Home, My journey, and Projects, with a Contact section on My journey.
 - **Game version:** travel through connected worlds, visit the Skills Mine and Magic Bag, try the obstacle run, and face the Ice Queen. The map book helps move between scenes. You can skip the game and use Classic view at any time.
+- **Projects:** Logic Gates, Hour of AI, Robotics, Encore at GameHaton, GoKarabakh, and Növbədə sən.
 
 The game also has a CV unlock path after completing its quests.
 
@@ -25,12 +26,13 @@ Open `index.html` in a browser, or serve this folder with any local static web s
 |-- js/
 |   |-- classic.js, data.js, about-book.js
 |   |-- game/
-|       |-- home-scene.js, battle.js, obstacle-run.js
+|       |-- game.js, home-scene.js, battle.js, obstacle-run.js
 |-- images/
+|   |-- fairy-avatar.svg
 |   |-- backgrounds/, game/, profile/, projects/
 |-- docs/
 |   |-- turkan-baghirzade-resume.pdf
-|   |-- archive/
+|   |-- archive/turkan_cv.pdf
 |-- README.md
 ```
 

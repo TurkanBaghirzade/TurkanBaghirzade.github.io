@@ -38,7 +38,6 @@ if (stage && player) {
       unlockedRunProjects: [],
       runDiamonds: 0,
       queenDefeated: false,
-      muted: false,
     };
     try {
       const saved = JSON.parse(localStorage.getItem(gameProgressKey) || "null");
@@ -61,7 +60,6 @@ if (stage && player) {
         unlockedRunProjects: Array.isArray(saved.unlockedRunProjects) ? [...new Set(saved.unlockedRunProjects.filter((index) => validRunProjects.has(index)))] : [],
         runDiamonds: Number.isSafeInteger(saved.runDiamonds) && saved.runDiamonds > 0 ? saved.runDiamonds : 0,
         queenDefeated: saved.queenDefeated === true,
-        muted: saved.muted === true,
       };
     } catch (error) {
       reportStorageError(error);
@@ -69,7 +67,7 @@ if (stage && player) {
     }
   }
 
-  let gameProgress = readGameProgress();
+  const gameProgress = readGameProgress();
   const fade = document.createElement("div");
   fade.className = "stage-transition";
   fade.setAttribute("aria-hidden", "true");
@@ -244,11 +242,6 @@ if (stage && player) {
   let obstacleRun = null;
   let obstacleRunLayer = null;
   let achievementTimer = 0;
-  let audioContext = null;
-  let audioMasterGain = null;
-  let musicTimer = 0;
-  let musicNoteIndex = 0;
-  let audioUnavailableReported = false;
   let cvControl = cvButton;
   if (hudTitle && copy.homeTitle) hudTitle.textContent = copy.homeTitle;
   if (intro && copy.homeIntro) intro.textContent = copy.homeIntro;
@@ -295,6 +288,7 @@ if (stage && player) {
   const magicBagKey = "turkan-castle-treasures-v1";
   let unlockedSkills = readMagicBag();
   let lastDustAt = 0;
+  let lastFootstepAt = 0;
 
   function currentPlaceId() {
     return currentLibrary || (mineWorld ? "mine" : (castleWorld ? "castle" : "home"));
@@ -338,6 +332,7 @@ if (stage && player) {
     if (currentLibrary !== "university" || !data.libraries.university.crystalIds.includes(item.id)
       || gameProgress.knowledgeCrystals.includes(item.id)) return;
     gameProgress.knowledgeCrystals.push(item.id);
+    playSoundEffect("diamond");
     saveGameProgress();
     updateKnowledgeCrystalCounter();
     const collected = collectedKnowledgeCrystals();
@@ -371,14 +366,17 @@ if (stage && player) {
       fairySrc: player.querySelector("img").src,
       alreadyComplete: gameProgress.completedRuns.includes(worldId),
       unlockedProjects: gameProgress.unlockedRunProjects,
+      onSound: (name) => playSoundEffect(name),
       onMilestone: (result) => {
         if (gameProgress.unlockedRunProjects.includes(result.projectIndex)) return;
+        playSoundEffect("diamond");
         gameProgress.unlockedRunProjects.push(result.projectIndex);
         gameProgress.runDiamonds += result.diamonds;
         saveGameProgress();
         updateMagicBag();
       },
       onComplete: (result) => {
+        if (result.diamonds > 0) playSoundEffect("diamond");
         if (!gameProgress.completedRuns.includes(result.worldId)) {
           gameProgress.completedRuns.push(result.worldId);
         }
@@ -421,6 +419,7 @@ if (stage && player) {
     if (cardOverlay?.hidden === false) closeLibraryCard();
     if (skillRevealOverlay?.hidden === false) closeSkillReveal();
     worldMapOpen = true;
+    playSoundEffect("book-open");
     walking = false;
     arrivalAction = null;
     controls.clear();
@@ -434,12 +433,14 @@ if (stage && player) {
   function closeWorldMap(restoreFocus = true) {
     if (!worldMapOpen) return;
     worldMapOpen = false;
+    playSoundEffect("book-open");
     worldMap.hidden = true;
     mapTrigger.setAttribute("aria-expanded", "false");
     if (restoreFocus) mapTrigger.focus();
   }
 
   function celebrateArrival() {
+    playSoundEffect("star");
     const burst = document.createElement("span");
     burst.className = "arrival-burst";
     burst.setAttribute("aria-hidden", "true");
@@ -590,104 +591,20 @@ if (stage && player) {
     if (!unlocked) cvControl.disabled = true;
   }
 
-  function updateSoundControl() {
-    const muted = gameProgress.muted;
-    soundButton.textContent = muted ? progressCopy.audio.soundOffLabel : progressCopy.audio.soundOnLabel;
+  function updateSoundControl(muted = window.GameSound?.isMuted() ?? true) {
+    soundButton.replaceChildren();
+    const icon = document.createElement("span");
+    icon.className = "game-sound-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = muted ? "🔇" : "🔊";
+    const label = document.createElement("span");
+    label.textContent = muted ? progressCopy.audio.soundOffLabel : progressCopy.audio.soundOnLabel;
+    soundButton.append(icon, label);
     soundButton.setAttribute("aria-label", muted ? progressCopy.audio.soundOffAria : progressCopy.audio.soundOnAria);
-    soundButton.setAttribute("aria-pressed", String(muted));
+    soundButton.setAttribute("aria-pressed", String(!muted));
   }
 
-  function reportAudioUnavailable(error = null) {
-    if (audioUnavailableReported) return;
-    audioUnavailableReported = true;
-    if (error) console.error("Could not start the portfolio audio.", error);
-    if (liveMessage) liveMessage.textContent = progressCopy.audio.unsupportedMessage;
-  }
-
-  function startAmbientAudio() {
-    if (gameProgress.muted) return;
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) {
-      reportAudioUnavailable();
-      return;
-    }
-    try {
-      if (!audioContext) {
-        audioContext = new AudioContextConstructor();
-        audioMasterGain = audioContext.createGain();
-        audioMasterGain.gain.value = 0.12;
-        audioMasterGain.connect(audioContext.destination);
-        [174.61, 220, 261.63].forEach((frequency, index) => {
-          const oscillator = audioContext.createOscillator();
-          const voiceGain = audioContext.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.value = frequency;
-          voiceGain.gain.value = [0.07, 0.045, 0.025][index];
-          oscillator.connect(voiceGain);
-          voiceGain.connect(audioMasterGain);
-          oscillator.start();
-        });
-      } else {
-        audioMasterGain.gain.setTargetAtTime(0.12, audioContext.currentTime, 0.18);
-      }
-      if (audioContext.state === "suspended") {
-        audioContext.resume().catch(reportAudioUnavailable);
-      }
-      if (!musicTimer) musicTimer = window.setInterval(playAmbientNote, 1500);
-    } catch (error) {
-      reportAudioUnavailable(error);
-    }
-  }
-
-  function playAmbientNote() {
-    if (gameProgress.muted || !audioContext || audioContext.state !== "running" || !audioMasterGain) return;
-    const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 587.33];
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const now = audioContext.currentTime;
-    oscillator.type = "sine";
-    oscillator.frequency.value = notes[musicNoteIndex % notes.length];
-    musicNoteIndex += 1;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
-    oscillator.connect(gain);
-    gain.connect(audioMasterGain);
-    oscillator.start(now);
-    oscillator.stop(now + 0.68);
-  }
-
-  function playSoundEffect(kind) {
-    if (gameProgress.muted || !audioContext || !audioMasterGain) return;
-    const frequencies = { badge: 880, dig: 620, return: 740, victory: 1046, sparkle: 980 };
-    const frequency = frequencies[kind];
-    if (!frequency) return;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const now = audioContext.currentTime;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(frequency, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-    oscillator.connect(gain);
-    gain.connect(audioMasterGain);
-    oscillator.start(now);
-    oscillator.stop(now + 0.3);
-  }
-
-  function toggleSound() {
-    gameProgress.muted = !gameProgress.muted;
-    saveGameProgress();
-    updateSoundControl();
-    if (gameProgress.muted) {
-      if (audioContext && audioMasterGain) audioMasterGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
-      window.clearInterval(musicTimer);
-      musicTimer = 0;
-    } else {
-      startAmbientAudio();
-    }
-  }
+  function playSoundEffect(kind) { window.GameSound?.playSound(kind); }
 
   function updateQuestJournal() {
     const list = questOverlay.querySelector(".pixie-quest-list");
@@ -817,11 +734,12 @@ if (stage && player) {
     saveGameProgress();
     updateMagicBag();
     syncAchievements();
-    playSoundEffect("dig");
+    playSoundEffect("skill-unlock");
   }
 
   function openSkillReveal(item, button) {
     if (!skillRevealOverlay) return;
+    playSoundEffect("card-open");
     skillRevealReturnFocus = button;
     skillRevealOverlay.querySelector(".skill-reveal-title").textContent = item.title;
     skillRevealOverlay.querySelector(".skill-reveal-description").textContent = item.description;
@@ -928,6 +846,7 @@ if (stage && player) {
 
   function enterCastle() {
     if (entering || transitioning || castleWorld) return;
+    playSoundEffect("gate");
     entering = true;
     controls.clear();
     gate.classList.add("is-opening");
@@ -982,12 +901,32 @@ if (stage && player) {
     button.dataset.object = object.id;
     button.dataset.walkX = String(object.walkX ?? object.x);
     button.dataset.walkY = String(object.walkY ?? object.y);
-    button.style.left = `${object.x * 100}%`;
-    button.style.top = `${object.y * 100}%`;
+    positionSceneObject(button, object);
     button.setAttribute("aria-label", object.label);
     button.innerHTML = `<span class="object-glow" aria-hidden="true"></span><span class="object-icon" aria-hidden="true">${object.icon}</span><span class="object-label">${object.label}</span>`;
+    button.addEventListener("pointerenter", () => playSoundEffect("marker-hover"), { passive: true });
+    button.addEventListener("focus", () => playSoundEffect("marker-hover"));
+    button.addEventListener("click", () => playSoundEffect("marker-click"));
     parent.append(button);
     return button;
+  }
+
+  function positionSceneObject(button, object) {
+    const compactWidth = stage.clientWidth <= 1100;
+    const position = compactWidth && object.mobile
+      ? (stage.clientHeight < 700 && object.compact ? object.compact : object.mobile)
+      : object;
+    button.style.left = `${position.x * 100}%`;
+    button.style.top = `${position.y * 100}%`;
+  }
+
+  function repositionMineSkillMarkers() {
+    if (!mineHotspots) return;
+    const skillById = new Map(data.skillsScene.items.map((item) => [item.id, item]));
+    mineHotspots.querySelectorAll(".castle-dig-site").forEach((button) => {
+      const item = skillById.get(button.dataset.object);
+      if (item) positionSceneObject(button, item);
+    });
   }
 
   function clearObstacleTimers() {
@@ -1229,6 +1168,7 @@ if (stage && player) {
       unlockedSkills,
       unlockedCombos: gameProgress.unlockedCombos,
       onReturn: returnToCastle,
+      onSound: playSoundEffect,
       onWin: () => {
         gameProgress.queenDefeated = true;
         saveGameProgress();
@@ -1266,6 +1206,7 @@ if (stage && player) {
       stage.classList.add("is-castle-world");
     }
     transitioning = true;
+    playSoundEffect("door");
     entranceButton?.classList.add("is-opening");
     if (liveMessage) liveMessage.textContent = "The mine entrance opens. Time to uncover some treasures.";
     fade.classList.add("is-active");
@@ -1306,6 +1247,7 @@ if (stage && player) {
     const library = sceneDefinition(id);
     if (!library) return;
     transitioning = true;
+    playSoundEffect("door");
     walking = false;
     walkingSpeed = 0;
     arrivalAction = null;
@@ -1388,6 +1330,7 @@ if (stage && player) {
 
   function openLibraryCard(item) {
     if (transitioning || !currentLibrary || !cardOverlay || cardOverlay.hidden === false) return;
+    playSoundEffect("card-open");
     const library = sceneDefinition();
     const card = cardOverlay.querySelector(".library-info-card");
     const image = card.querySelector(".library-card-media img");
@@ -1474,6 +1417,7 @@ if (stage && player) {
 
   function returnToCastle() {
     if (transitioning || digging || obstacleLayer || obstacleRunLayer || (!currentLibrary && !mineWorld && !battleWorld)) return;
+    playSoundEffect("return");
     transitioning = true;
     fade.classList.add("is-active");
     window.setTimeout(() => {
@@ -1695,6 +1639,10 @@ if (stage && player) {
 
     renderPlayer();
     if (walking || controls.size) leaveFairyDust(timestamp);
+    if ((walking || controls.size) && timestamp - lastFootstepAt > 390) {
+      lastFootstepAt = timestamp;
+      playSoundEffect("footstep");
+    }
     updateLibraryProximity();
     if (walking || controls.size) requestFrame();
     else previousFrame = 0;
@@ -1707,9 +1655,13 @@ if (stage && player) {
     if (event.target === worldMap) closeWorldMap();
   });
   worldMapPlaces.querySelectorAll(".world-map-place").forEach((button) => {
+    button.addEventListener("pointerenter", () => playSoundEffect("marker-hover"), { passive: true });
+    button.addEventListener("focus", () => playSoundEffect("marker-hover"));
+    button.addEventListener("click", () => playSoundEffect("marker-click"));
     button.addEventListener("click", () => navigateToMapPlace(button.dataset.mapPlace, button));
   });
   sceneNav.querySelectorAll(".scene-nav-item").forEach((button) => {
+    button.addEventListener("click", () => playSoundEffect("marker-click"));
     button.addEventListener("click", () => navigateToScene(button.dataset.scene, button));
   });
   questOverlay.querySelector("#pixie-quest-title").textContent = progressCopy.guide.panelTitle;
@@ -1722,10 +1674,9 @@ if (stage && player) {
     if (event.target === questOverlay) setQuestJournal(false);
   });
   pixie.addEventListener("click", () => setQuestJournal(!questOpen));
-  soundButton.addEventListener("click", toggleSound);
+  soundButton.addEventListener("click", () => window.GameSound?.toggle());
+  window.GameSound?.subscribe(updateSoundControl);
   obstacleRunButton.addEventListener("click", openObstacleRun);
-  document.addEventListener("pointerdown", startAmbientAudio, { once: true, capture: true });
-  document.addEventListener("keydown", startAmbientAudio, { once: true, capture: true });
   updateSoundControl();
   updateCvControl();
   renderGoalSummary();
@@ -1850,7 +1801,10 @@ if (stage && player) {
     button.addEventListener("pointercancel", release);
     button.addEventListener("lostpointercapture", release);
   });
-  window.addEventListener("resize", renderPlayer);
+  window.addEventListener("resize", () => {
+    renderPlayer();
+    repositionMineSkillMarkers();
+  });
   setSceneHint();
   if (liveMessage) liveMessage.textContent = "Scroll up or down, use the arrow keys, or click to walk. Open the Map book to travel between worlds.";
   updateWorldMap();

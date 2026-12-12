@@ -2,7 +2,7 @@
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin }) {
+  function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin, onSound = () => {} }) {
     const baseRules = data.bossBattle.realTime;
     let rules = baseRules;
     const text = data.bossBattle.realTimeUi;
@@ -13,6 +13,10 @@
 
     if (!rules || !text || typeof onReturn !== "function" || typeof onWin !== "function") {
       throw new Error("The real-time Ice Queen battle configuration is incomplete.");
+    }
+
+    function playBattleSound(kind) {
+      try { onSound(kind); } catch (error) { console.warn("Battle sound effect could not play.", error); }
     }
 
     const startingDiamonds = Math.max(0, Number(diamonds) || 0);
@@ -522,6 +526,7 @@
 
     function finishRound(winner, knockout = true) {
       if (state.phase !== "fight") return;
+      if (knockout) playBattleSound("knock-out");
       state.phase = "ko";
       state.phaseClockMilliseconds = knockout
         ? rules.knockoutHoldMilliseconds
@@ -560,6 +565,7 @@
 
     function showMatchResult(winner) {
       state.phase = "result";
+      playBattleSound(winner === "player" ? "fight-win" : "fight-lose");
       root.classList.remove("rtb-ko", "rtb-final-hit");
       root.classList.remove("rtb-final-queen-falls", "rtb-final-player-falls");
       query(".rtb-practice").hidden = true;
@@ -632,6 +638,7 @@
       state.pythonHealUsed = false;
       state.pressed.clear();
       state.phase = "intro";
+      playBattleSound("fight-start");
       query(".rtb-practice").hidden = true;
       query(".rtb-result").hidden = true;
       root.classList.remove("rtb-ko", "rtb-final-hit", "rtb-phase-three", "rtb-final-queen-falls", "rtb-final-player-falls");
@@ -646,6 +653,7 @@
 
     function startDash(direction) {
       if (state.phase !== "fight" || state.player.dashCooldownMilliseconds > 0) return;
+      playBattleSound("dodge");
       state.player.dashDirection = direction;
       state.player.dashMilliseconds = rules.player.dashMilliseconds;
       const dashCooldownMultiplier = skill("skill-javascript")?.dashCooldownMultiplier || 1;
@@ -710,6 +718,7 @@
           rules.queenAI.blockDurationMilliseconds
         );
         setStatus(text.blockedQueen);
+        playBattleSound("block");
       }
       state.player.attack = {
         id: moveId,
@@ -718,6 +727,7 @@
         hit: false,
         readByQueen,
       };
+      playBattleSound(moveId === "super" ? "super" : (moveId === "kick" ? "kick" : (move.type === "projectile" ? "power" : "punch")));
       if (!readByQueen) setStatus(move.name);
       renderUi();
     }
@@ -780,7 +790,12 @@
       const blocking = state.queen.blockingMilliseconds > 0
         || readByQueen
         || Boolean(state.player.attack?.readByQueen);
-      if (blocking) damage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(damage * rules.queenAI.blockDamageMultiplier));
+      if (blocking) {
+        damage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(damage * rules.queenAI.blockDamageMultiplier));
+        playBattleSound("block");
+      } else {
+        playBattleSound("queen-hit");
+      }
       setStatus(formatted(text.hitQueen, { attack: move.name, damage }));
       state.queenHp = Math.max(0, state.queenHp - damage);
       addDamageNumber(state.queen, damage, "rtb-player-damage");
@@ -816,6 +831,9 @@
         );
         finalDamage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(finalDamage * rules.player.blockDamageMultiplier * mineBlockMultiplier));
         message = formatted(text.guardSuccess, { damage: damage - finalDamage });
+        playBattleSound("block");
+      } else {
+        playBattleSound("getting-hit");
       }
       state.playerHp = Math.max(0, state.playerHp - finalDamage);
       if (finalDamage > 0) {
@@ -844,6 +862,7 @@
       const attack = attackState.move;
       const distance = Math.abs(state.player.x - state.queen.x);
       if (attack.type === "projectile") {
+        playBattleSound("ice-attack");
         const projectile = document.createElement("i");
         projectile.className = "rtb-ice-projectile";
         query(".rtb-projectiles").append(projectile);
@@ -914,6 +933,7 @@
     }
 
     function startQueenAttack(attack) {
+      playBattleSound("ice-windup");
       state.queen.attack = {
         move: attack,
         elapsed: 0,

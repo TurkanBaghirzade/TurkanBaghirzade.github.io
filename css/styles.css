@@ -1342,6 +1342,8 @@ body[data-stage]:not(.classic-view) .library-card-overlay { transform:translateY
 .pixie-companion.is-right::after { right:22px; left:auto; border-radius:10px 10px 2px 10px; }
 .game-system-controls { position:absolute; z-index:19; top:76px; left:5%; display:flex; align-items:center; gap:7px; }
 .game-sound-toggle,.game-cv-control,.game-obstacle-run { display:inline-flex; min-height:36px; align-items:center; justify-content:center; padding:0 11px; border:1px solid #ffe6a9a8; border-radius:22px; background:#261a3bdc; box-shadow:0 5px 14px #110b1b66; color:#fff5da; cursor:pointer; font:inherit; font-size:9px; font-weight:800; text-decoration:none; white-space:nowrap; backdrop-filter:blur(8px); }
+.game-sound-toggle { gap:6px; }
+.game-sound-icon { display:inline-grid; min-width:14px; place-items:center; font-size:13px; line-height:1; }
 .game-sound-toggle:hover,.game-cv-control:not(:disabled):hover,.game-obstacle-run:hover { background:#4d3260ed; box-shadow:0 0 18px #f7d89366; }
 .game-sound-toggle:focus-visible,.game-cv-control:focus-visible,.game-obstacle-run:focus-visible { outline:2px solid #fff0ae; outline-offset:3px; }
 .game-cv-control:disabled { border-color:#fff1cf4d; color:#fff0d0; cursor:not-allowed; opacity:.82; }
@@ -2127,6 +2129,13 @@ body[data-stage]:not(.classic-view) .pixie-companion.is-right::after { right:aut
  body[data-stage]:not(.classic-view) .game-sound-toggle,body[data-stage]:not(.classic-view) .game-cv-control,body[data-stage]:not(.classic-view) .game-obstacle-run { min-height:30px; padding-inline:6px; font-size:7px; }
  body[data-stage]:not(.classic-view) .world-map-trigger { min-width:66px; height:42px; padding:4px; }
  .journey-contact-section { padding-bottom:54px; }
+}
+
+/* Compact mine markers keep their labels inside the staggered narrow-screen layout. */
+@media(max-width:1100px) {
+  .castle-dig-site { min-width:56px; padding:2px 0; }
+  .castle-dig-site .object-icon { width:34px; height:34px; font-size:18px; }
+  .castle-dig-site .object-label { max-width:54px; padding:2px 3px; font-size:7px; line-height:1.05; }
 }
 /* Keep the world-progress HUD below the top-row controls in scenes where it is shown. */
 body[data-stage]:not(.classic-view) .game-hud { top:54px; }

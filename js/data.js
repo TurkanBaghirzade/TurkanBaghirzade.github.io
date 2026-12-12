@@ -4,12 +4,13 @@ window.PORTFOLIO_DATA = {
   home: {
     kicker: "A curious mind in her making",
     title: "Hi, I’m Turkan.<br><span>First-year IT student at ADA University.</span>",
-    intro: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program with a 94% final grade on a 100% scholarship.",
+    intro: "I study Information Technology at ADA University. I completed Holberton School’s Computer Science program with a 94% final grade on a 100% scholarship.",
+    classicIntro: "Hi, I'm Türkan. I'm a first-year IT student at ADA University, expecting to graduate in 2030. I'm only at the start of my road, but it looks bright from here.",
     note: "C | Python | JavaScript | React | HTML5 | CSS3 | Linux | Git | GitHub | VS Code | Cursor",
     caption: "First-year IT student · ADA University",
     glance: ["C · Python", "JavaScript · React", "HTML5 · CSS3 · Linux", "GitHub"],
     welcomeKicker: "About me",
-    welcome: "I study Information Technology at ADA University and completed Holberton School’s Software Engineering / IT Program with a 94% final grade.",
+    welcome: "I study Information Technology at ADA University and completed Holberton School’s Computer Science program with a 94% final grade.",
     gameTitle: "The first sparkle",
     gameLink: "Begin the adventure",
     sceneHint: "Hint: Walk to the glowing Castle gate to start your journey."
@@ -17,12 +18,12 @@ window.PORTFOLIO_DATA = {
   about: {
     kicker: "My journey · information technology",
     title: "My journey in IT.",
-    intro: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program on a 100% scholarship, with a 94% final grade.",
+    intro: "I study Information Technology at ADA University. I completed Holberton School’s Computer Science program on a 100% scholarship, with a 94% final grade.",
     educationTitle: "Where I’ve studied",
     education: [
-      { label: "CURRENT STUDIES", title: "ADA University", detail: "Bachelor of Science in Information Technology · First year", result: "Admission score · 675 / 700" },
-      { label: "COMPLETED PROGRAM", title: "Holberton School", detail: "Software Engineering / IT Program", result: "100% scholarship · Final grade 94%" },
-      { label: "TRAINING PROGRAM", title: "Ingress Academy", detail: "IT Specialist Training Program", result: "Computer hardware · Operating systems · Virtualization · Networking" }
+      { label: "CURRENT STUDIES", title: "ADA University", detail: "Information Technology (2025-2030)", result: "I entered ADA University in 2025 after studying in the EAP program, and I'm now in my first year as an IT student." },
+      { label: "COMPLETED PROGRAM", title: "Holberton School", detail: "Computer Science", result: "Completed on a 100% scholarship, graduated with 94%." },
+      { label: "COMPLETED PROGRAM", title: "Ingress Academy", detail: "IT Specialist", result: "I completed the IT Specialist program to build a strong base for my career." }
     ],
     skillGroups: {
       programming: ["C", "Python", "JavaScript"],
@@ -44,9 +45,9 @@ window.PORTFOLIO_DATA = {
     experienceTitle: "Projects & experience",
     experienceIntro: "Projects and team events from my studies.",
     experience: [
-      { category: "HOLBERTON · 24-HOUR GAMEHATON", title: "Ecore", text: "My team built Ecore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Frontend · presentation and team coordination" },
+      { category: "HOLBERTON · 24-HOUR GAMEHATON", title: "Encore", text: "My team built Encore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Frontend · presentation and team coordination" },
       { category: "HOLBERTON · FINAL PROJECT", title: "GoKarabakh", text: "GoKarabakh is a tourism and service platform from my Holberton School final project. I built responsive interfaces and interactive web views. I worked with the team using Git and GitHub to integrate the frontend and deliver the release.", role: "Frontend Developer" },
-      { category: "YOUTH FOUNDATION · IDEATHON", title: "“Növbə Sənindir”", text: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Team member · concept and product ideation" }
+      { category: "YOUTH FOUNDATION · IDEATHON", title: "“Növbədə sən”", text: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Team member · concept and product ideation" }
     ],
     volunteer: {
       category: "VOLUNTEER",
@@ -58,15 +59,15 @@ window.PORTFOLIO_DATA = {
       imageCaption: "Alheraz Group · Karting Event"
     },
     hobbies: "Outside class, I make time for badminton and drawing.",
-    heroTags: ["Software Engineering / IT", "IT Specialist Training"]
+    heroTags: ["Computer Science", "IT Specialist Training"]
   },
   projects: [
     { title: "Logic Gates", group: "university", boxIcon: "⊳", tags: ["AND", "OR", "NOT"], description: "In this project we built AND, OR and NOT logic gates on a breadboard, using LEDs, transistors and resistors. We worked as a team and finished the project together. I was the team leader and built the OR gate. I also edited about half of the project video.", role: "Ada University · Project 1", image: "images/projects/project_1.jpg", imageAlt: "Team photo from the Logic Gates project.", imageCaption: "Logic Gates", video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p" },
     { title: "Hour of AI", group: "university", boxIcon: "✧", tags: ["Bug Arena", "Algorithms"], description: "We visited Children's Home No. 1, which we chose because we felt the children there needed this kind of activity more. We introduced them to Bug Arena and explained what an algorithm is. I explained the Square algorithm to the children, and I also helped with editing the project video.", role: "Ada University · Project 2", image: "images/projects/project_2.jpg", imageAlt: "Image from the Hour of AI project.", imageCaption: "Hour of AI", video: "https://youtu.be/IEVpVx6bn1g", imageFit: "contain" },
     { title: "Robotics", group: "university", boxIcon: "⚙", tags: ["LEGO", "Complex Path", "Square Path"], description: "The goal was to give a ready-made LEGO robot code so it could complete a Complex Path and a Square Path. We wrote the code in MakeCode, downloaded it, and tested it on the robot. I also helped edit the project video.", role: "Ada University · Project 3", image: "images/projects/project_3.jpg", imageAlt: "A LEGO robot following a taped path on the floor.", imageCaption: "Robotics", video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e" },
-    { title: "Ecore · GameHaton", group: "team", boxIcon: "🎮", tags: ["24-hour hackathon", "Web application", "Presentation"], description: "Our team built Ecore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Holberton School · Frontend and presentation", image: "images/projects/gamehaton.png", imageAlt: "GameHaton controller and puzzle-piece artwork", imageCaption: "Ecore · GameHaton", imageFit: "contain", link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub" },
-    { title: "GoKarabakh", group: "team", boxIcon: "🧭", tags: ["Tourism", "Services", "Frontend"], description: "GoKarabakh is a tourism and service platform from my Holberton School final project. I built responsive interfaces and interactive web views. I worked with the team using Git and GitHub to integrate the frontend and deliver the release.", role: "Holberton School · Frontend Developer", image: "images/projects/gokarabakh.png", imageAlt: "Go Qarabağ homepage screenshot", imageCaption: "Go Qarabağ", imageFit: "contain", link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project" },
-    { title: "“Növbə Sənindir”", group: "team", boxIcon: "⌗", tags: ["QR code", "Queue access", "Product ideation"], description: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Youth Foundation · Human-Centered Cities Ideathon", image: "images/projects/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo", imageCaption: "Youth Foundation Ideathon" }
+    { title: "Encore · GameHaton", group: "team", boxIcon: "🎮", tags: ["24-hour hackathon", "Web application", "Presentation"], description: "Our team built Encore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Holberton School · Frontend and presentation", image: "images/projects/gamehaton.png", imageAlt: "GameHaton controller and puzzle-piece artwork", imageCaption: "Encore · GameHaton", imageFit: "contain", link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub" },
+    { title: "GoKarabakh", group: "team", boxIcon: "🧭", tags: ["Tourism", "Services", "Frontend"], description: "GoKarabakh is a tourism and service platform from my Holberton School final project. I built responsive interfaces and interactive web views. I worked with the team using Git and GitHub to integrate the frontend and deliver the release.", role: "Holberton School · Frontend Developer", image: "images/projects/gokarabakh.png", imageAlt: "GoKarabakh homepage screenshot", imageCaption: "GoKarabakh", imageFit: "contain", link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project" },
+    { title: "“Növbədə sən”", group: "team", boxIcon: "⌗", tags: ["QR code", "Queue access", "Product ideation"], description: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Youth Foundation · Human-Centered Cities Ideathon", image: "images/projects/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo", imageCaption: "Youth Foundation Ideathon" }
   ],
   projectsPage: {
     kicker: "Coursework",
@@ -88,7 +89,7 @@ window.PORTFOLIO_DATA = {
   gameObjects: [
     {
       id: "education", icon: "📚", label: "Open the books", title: "A lesson in learning",
-      body: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program on a 100% scholarship, with a 94% final grade. I also completed Ingress Academy’s IT Specialist Training Program in computer hardware, operating systems, virtualization, and networking.",
+      body: "I study Information Technology at ADA University. I completed Holberton School’s Computer Science program on a 100% scholarship, with a 94% final grade. I also completed Ingress Academy’s IT Specialist Training Program in computer hardware, operating systems, virtualization, and networking.",
       image: "images/profile/turkan-portrait.jpg", alt: "Turkan outdoors in a yellow top", x: 0.37, y: 0.59, walkX: 0.25, walkY: 0.89
     },
     {
@@ -98,7 +99,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "projects", icon: "🏆", label: "Inspect the trophy shelf", title: "Projects and hackathons",
-      body: "Logic Gates, Hour of AI, Robotics, Ecore at GameHaton, GoKarabakh, and the “Növbə Sənindir” Ideathon.",
+      body: "Logic Gates, Hour of AI, Robotics, Encore at GameHaton, GoKarabakh, and the “Növbədə sən” Ideathon.",
       image: "images/projects/project_1.jpg", alt: "Turkan and her teammates working together on a university project", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
     },
     {
@@ -120,7 +121,7 @@ window.PORTFOLIO_DATA = {
   libraries: {
     school: {
       title: "School Library",
-      subtitle: "HOLBERTON SCHOOL · SOFTWARE ENGINEERING / IT PROGRAM",
+      subtitle: "HOLBERTON SCHOOL · COMPUTER SCIENCE",
       background: "images/backgrounds/library.jpeg",
       intro: "My Holberton School projects.",
       hint: "Hint: Walk around the library floor and open a project shelf to read its card.",
@@ -129,22 +130,22 @@ window.PORTFOLIO_DATA = {
           id: "gamehaton", icon: "🎮", label: "GameHaton", title: "GameHaton · Game Hackathon",
           x: 0.82, y: 0.55, walkX: 0.8, walkY: 0.88,
           image: "images/projects/gamehaton.png", imageAlt: "GameHaton controller and puzzle-piece artwork", imageFit: "contain",
-      fields: [ { label: "Project", value: "Our team built Ecore, a web application, from scratch during a 24-hour hackathon." }, { label: "My role", value: "I worked on the front end, helped develop the concept, and coordinated the pitch presentation." } ],
+          fields: [ { label: "Project", value: "Our team built Encore, a web application, from scratch during a 24-hour hackathon." }, { label: "My role", value: "I worked on the front end, helped develop the concept, and coordinated the pitch presentation." } ],
           link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub ↗"
         },
         {
           id: "gogarabakh", icon: "🧭", label: "GoKarabakh", title: "GoKarabakh",
           x: 0.53, y: 0.69, walkX: 0.51, walkY: 0.89,
-          image: "images/projects/gokarabakh.png", imageAlt: "Go Qarabağ homepage screenshot", imageFit: "contain",
+          image: "images/projects/gokarabakh.png", imageAlt: "GoKarabakh homepage screenshot", imageFit: "contain",
           fields: [ { label: "What we built", value: "A platform that brings together services in Karabakh." }, { label: "My role", value: "Frontend Developer." } ],
           link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project ↗"
         },
         {
-          id: "ideathon", icon: "⌗", label: "IdeaHaton", title: "IdeaHaton · “Növbə Sənindir”",
+          id: "ideathon", icon: "⌗", label: "IdeaHaton", title: "IdeaHaton · “Növbədə sən”",
           x: 0.28, y: 0.58, walkX: 0.28, walkY: 0.89,
           image: "images/projects/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo",
           fields: [
-            { label: "Project", value: "“Növbə Sənindir” at the Youth Foundation’s “Human-Centered Cities” Ideathon. Our team had 5 members." },
+            { label: "Project", value: "“Növbədə sən” at the Youth Foundation’s “Human-Centered Cities” Ideathon. Our team had 5 members." },
             { label: "Idea", value: "Papers with QR codes are posted at stops. People scan a code to take a place in the queue." },
             { label: "My role", value: "Team member focused on concept and product ideation." }
           ]
@@ -205,14 +206,14 @@ window.PORTFOLIO_DATA = {
       empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure."
     },
     items: [
-      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "A low-level language for programs close to the hardware.", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
-      { id: "skill-python", icon: "Py", label: "Python", title: "Python", category: "Skill", description: "A general-purpose language for scripts, data, and back-end work.", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
-      { id: "skill-javascript", icon: "JS", label: "JavaScript", title: "JavaScript", category: "Skill", description: "A programming language that makes websites interactive on the front end.", x: 0.46, y: 0.62, walkX: 0.46, walkY: 0.84 },
-      { id: "skill-html", icon: "5", label: "HTML", title: "HTML", category: "Skill", description: "The structure of web pages.", x: 0.64, y: 0.62, walkX: 0.64, walkY: 0.84 },
-      { id: "skill-css", icon: "3", label: "CSS", title: "CSS", category: "Skill", description: "Styles and lays out web pages.", x: 0.82, y: 0.62, walkX: 0.82, walkY: 0.84 },
-      { id: "skill-linux", icon: "L", label: "Linux", title: "Linux", category: "Skill", description: "An operating system used for servers and development.", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 },
-      { id: "skill-hardware", icon: "HW", label: "Computer Hardware", title: "Computer Hardware", category: "Ingress Academy course", description: "The physical parts of a computer and how they work together.", x: 0.34, y: 0.73, walkX: 0.34, walkY: 0.88 },
-      { id: "skill-operating-systems", icon: "OS", label: "Operating Systems", title: "Operating Systems", category: "Ingress Academy course", description: "Software that manages computer hardware and applications.", x: 0.84, y: 0.75, walkX: 0.84, walkY: 0.88 }
+      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "A low-level language for programs close to the hardware.", x: 0.28, y: 0.38, mobile: { x: 0.50, y: 0.40 }, compact: { x: 0.50, y: 0.48 }, walkX: 0.13, walkY: 0.84 },
+      { id: "skill-python", icon: "Py", label: "Python", title: "Python", category: "Skill", description: "A general-purpose language for scripts, data, and back-end work.", x: 0.50, y: 0.46, mobile: { x: 0.90, y: 0.48 }, compact: { x: 0.90, y: 0.54 }, walkX: 0.37, walkY: 0.84 },
+      { id: "skill-javascript", icon: "JS", label: "JavaScript", title: "JavaScript", category: "Skill", description: "A programming language that makes websites interactive on the front end.", x: 0.72, y: 0.38, mobile: { x: 0.50, y: 0.56 }, compact: { x: 0.50, y: 0.60 }, walkX: 0.63, walkY: 0.84 },
+      { id: "skill-html", icon: "5", label: "HTML", title: "HTML", category: "Skill", description: "The structure of web pages.", x: 0.91, y: 0.38, mobile: { x: 0.90, y: 0.56 }, compact: { x: 0.90, y: 0.60 }, walkX: 0.87, walkY: 0.84 },
+      { id: "skill-css", icon: "3", label: "CSS", title: "CSS", category: "Skill", description: "Styles and lays out web pages.", x: 0.12, y: 0.68, mobile: { x: 0.23, y: 0.72 }, compact: { x: 0.23, y: 0.72 }, walkX: 0.17, walkY: 0.84 },
+      { id: "skill-linux", icon: "L", label: "Linux", title: "Linux", category: "Skill", description: "An operating system used for servers and development.", x: 0.33, y: 0.68, mobile: { x: 0.90, y: 0.72 }, compact: { x: 0.90, y: 0.72 }, walkX: 0.41, walkY: 0.88 },
+      { id: "skill-hardware", icon: "HW", label: "Computer Hardware", title: "Computer Hardware", category: "Ingress Academy course", description: "The physical parts of a computer and how they work together.", x: 0.69, y: 0.68, mobile: { x: 0.23, y: 0.87 }, compact: { x: 0.23, y: 0.84 }, walkX: 0.65, walkY: 0.88 },
+      { id: "skill-operating-systems", icon: "OS", label: "Operating Systems", title: "Operating Systems", category: "Ingress Academy course", description: "Software that manages computer hardware and applications.", x: 0.90, y: 0.68, mobile: { x: 0.90, y: 0.87 }, compact: { x: 0.90, y: 0.84 }, walkX: 0.89, walkY: 0.88 }
     ]
   },
   sceneFloors: {

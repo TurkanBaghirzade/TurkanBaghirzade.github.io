@@ -9,6 +9,7 @@
     fairySrc,
     alreadyComplete,
     unlockedProjects,
+    onSound = (name) => window.GameSound?.playSound(name),
     onMilestone,
     onComplete,
     onClose,
@@ -246,6 +247,7 @@
     }
 
     function openMilestoneGift(milestone) {
+      onSound("card-open");
       state.playing = false;
       state.checkpoint = milestone.pillar;
       const newlyUnlocked = !unlockedProjectIndexes.has(milestone.projectIndex);
@@ -288,6 +290,7 @@
 
     function showFailure() {
       if (state.closed) return;
+      onSound("run-lose");
       find(".obstacle-run-play").hidden = true;
       find(".obstacle-run-result h3").textContent = text.retryTitle;
       find(".obstacle-run-result-copy").textContent = text.retryCopy.replace(
@@ -302,6 +305,7 @@
 
     function failRun() {
       if (!state.playing || state.closed) return;
+      onSound("obstacle-hit");
       state.playing = false;
       state.failedTries += 1;
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
@@ -315,6 +319,7 @@
 
     function completeRun() {
       state.playing = false;
+      onSound("run-win");
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       track.classList.remove("is-flying");
@@ -418,6 +423,7 @@
         if (!pillar.passed && pillar.x + config.pillarWidth < playerLeft) {
           pillar.passed = true;
           state.passed += 1;
+          onSound("obstacle-pass");
           updateHud();
           const milestone = milestones.get(state.passed);
           if (milestone) {
@@ -505,6 +511,9 @@
       flap();
     });
     find('[data-run-control="flap"]').addEventListener("click", flap);
+    layer.addEventListener("click", (event) => {
+      if (event.target.closest("button, a")) onSound("marker-click");
+    });
     find(".obstacle-run-close").addEventListener("click", close);
     find(".obstacle-run-start").addEventListener("click", beginRun);
     find(".obstacle-run-retry").addEventListener("click", beginRun);
