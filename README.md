@@ -13,7 +13,7 @@ A plain list of projects felt too flat for me. So the site opens with a choice: 
 **Classic version**
 - **Home** (`index.html`): introduction and a first-visit choice between the site and the game.
 - **My journey** (`about.html`): education, skills, hobbies and experience.
-- **Projects** (`projects.html`): my university projects (Logic Gates, Hour of Code / Bug Arena, Robotics), plus CareerAI, Encore (a 24-hour gameathon), GoGarabakh and the "Növbədə sən" urban planning ideathon, with photos and links.
+- **Projects** (`projects.html`): my university projects (Logic Gates, Hour of Code / Bug Arena, Robotics), plus Encore (a 24-hour gameathon), GoGarabakh and the "Növbedesen" urban planning ideathon, with photos and links.
 - Navigation bar and footer with a link to my GitHub.
 
 **Game version** (`game.html`)
