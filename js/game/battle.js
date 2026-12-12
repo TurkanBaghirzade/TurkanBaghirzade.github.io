@@ -2,7 +2,7 @@
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin, onSound = () => {} }) {
+  function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin, onCvOpen = () => {}, onSound = () => {} }) {
     const baseRules = data.bossBattle.realTime;
     let rules = baseRules;
     const text = data.bossBattle.realTimeUi;
@@ -271,6 +271,7 @@
     query(".rtb-return").textContent = text.return;
     query(".rtb-cv-result").textContent = data.gameProgress.cv.openLabel;
     query(".rtb-cv-result").href = new URL(data.gameProgress.cv.href, document.baseURI).href;
+    query(".rtb-cv-result").addEventListener("click", () => onCvOpen());
     query(".rtb-exit").textContent = text.exitGame;
     queryAll(".rtb-panel-exit").forEach((link) => { link.textContent = text.exitGame; });
     query(".rtb-diamond-question .rtb-kicker").textContent = text.diamondQuestionKicker;

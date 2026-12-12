@@ -38,6 +38,7 @@ if (stage && player) {
       unlockedRunProjects: [],
       runDiamonds: 0,
       queenDefeated: false,
+      cvUnlocked: false,
     };
     try {
       const saved = JSON.parse(localStorage.getItem(gameProgressKey) || "null");
@@ -60,6 +61,7 @@ if (stage && player) {
         unlockedRunProjects: Array.isArray(saved.unlockedRunProjects) ? [...new Set(saved.unlockedRunProjects.filter((index) => validRunProjects.has(index)))] : [],
         runDiamonds: Number.isSafeInteger(saved.runDiamonds) && saved.runDiamonds > 0 ? saved.runDiamonds : 0,
         queenDefeated: saved.queenDefeated === true,
+        cvUnlocked: saved.cvUnlocked === true,
       };
     } catch (error) {
       reportStorageError(error);
@@ -528,7 +530,8 @@ if (stage && player) {
   }
 
   function isCvUnlocked() {
-    return unlockedSkills.length === data.skillsScene.items.length && gameProgress.queenDefeated;
+    return gameProgress.cvUnlocked
+      || (unlockedSkills.length === data.skillsScene.items.length && gameProgress.queenDefeated);
   }
 
   function mineDiamonds() {
@@ -1169,6 +1172,11 @@ if (stage && player) {
       unlockedCombos: gameProgress.unlockedCombos,
       onReturn: returnToCastle,
       onSound: playSoundEffect,
+      onCvOpen: () => {
+        gameProgress.cvUnlocked = true;
+        saveGameProgress();
+        syncAchievements();
+      },
       onWin: () => {
         gameProgress.queenDefeated = true;
         saveGameProgress();
