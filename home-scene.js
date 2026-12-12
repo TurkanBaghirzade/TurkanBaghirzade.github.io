@@ -1378,7 +1378,7 @@ if (stage && player) {
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "library-card-title");
-    card.innerHTML = '<button class="library-card-close" type="button" aria-label="Close card">×</button><div class="library-card-media"><img alt=""><p class="library-image-note" hidden></p></div><div class="library-card-content"><p class="library-card-eyebrow"></p><h2 id="library-card-title"></h2><dl class="library-card-fields"></dl><a class="library-card-link" hidden></a></div>';
+    card.innerHTML = '<button class="library-card-close" type="button" aria-label="Close card">×</button><div class="library-card-media"><img alt=""><p class="library-image-note" hidden></p></div><div class="library-card-content"><p class="library-card-eyebrow"></p><h2 id="library-card-title"></h2><dl class="library-card-fields"></dl><a class="library-card-link library-project-link" hidden></a><a class="library-card-link library-video-link" hidden></a></div>';
     cardOverlay.append(card);
     stage.append(cardOverlay);
     cardOverlay.addEventListener("click", (event) => { if (event.target === cardOverlay) closeLibraryCard(); });
@@ -1393,6 +1393,7 @@ if (stage && player) {
     const media = image.closest(".library-card-media");
     const note = card.querySelector(".library-image-note");
     const link = card.querySelector(".library-card-link");
+    const videoLink = card.querySelector(".library-video-link");
     card.querySelector(".library-card-eyebrow").textContent = library.subtitle;
     card.querySelector("#library-card-title").textContent = item.title;
     collectKnowledgeCrystal(item);
@@ -1418,7 +1419,14 @@ if (stage && player) {
       link.href = item.link;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Open project ↗";
+      link.textContent = item.linkLabel || "Open project ↗";
+    }
+    videoLink.hidden = !item.video;
+    if (item.video) {
+      videoLink.href = item.video;
+      videoLink.target = "_blank";
+      videoLink.rel = "noopener noreferrer";
+      videoLink.textContent = data.projectsPage.videoLabel;
     }
     cardOverlay.hidden = false;
     walking = false;

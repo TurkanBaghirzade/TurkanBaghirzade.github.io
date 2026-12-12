@@ -1775,6 +1775,9 @@ body[data-stage]:not(.classic-view) main > .game-stage { width:100%; height:100%
 .rtb-energy-count { color:#c8f3ff; white-space:nowrap; }
 .rtb-queen-phase { justify-content:flex-end; color:#c5efff; font-weight:800; }
 .rtb-match-hud { display:grid; min-width:88px; justify-items:center; gap:2px; padding:4px; text-align:center; }
+.rtb-exit { display:inline-flex; min-height:32px; align-items:center; justify-content:center; padding:5px 10px; border:1px solid #f3d28d88; border-radius:999px; background:#211932c9; color:#fff0c2; font-size:clamp(8px,.9vw,10px); font-weight:900; text-decoration:none; white-space:nowrap; }
+.rtb-exit:hover,.rtb-exit:focus-visible { outline:2px solid #fff0bd; outline-offset:2px; box-shadow:0 0 15px #ffe5a277; }
+body.is-boss-battle .site-header { z-index:40; }
 .rtb-round { color:#fff0bf; font-size:clamp(9px,1.1vw,13px); letter-spacing:.08em; }
 .rtb-timer-label { color:#cfc4de; font-size:7px; letter-spacing:.16em; }
 .rtb-timer { color:#fff; font-size:clamp(18px,2.4vw,30px); font-variant-numeric:tabular-nums; text-shadow:0 0 12px #fff4c2; }
@@ -1824,6 +1827,8 @@ body[data-stage]:not(.classic-view) main > .game-stage { width:100%; height:100%
 .rtb-warning-spikes .rtb-arena { outline:2px solid #ff688b; outline-offset:-4px; }
 .rtb-projectiles { position:absolute; z-index:5; inset:0; pointer-events:none; }
 .rtb-ice-projectile { position:absolute; width:clamp(22px,3vw,36px); aspect-ratio:1; border:1px solid #e9fcff; border-radius:45% 55% 40% 60%; background:radial-gradient(circle at 34% 28%,#fff,#9ff4ff 30%,#5f6de0 72%); box-shadow:0 0 20px #a7f4ff,0 0 38px #8792ff; transform:rotate(45deg); }
+.rtb-sun-projectile { position:absolute; z-index:7; aspect-ratio:1; border:2px solid #fff6bd; border-radius:50%; background:radial-gradient(circle at 34% 30%,#fff 0 8%,#fff4b2 19%,#ffc75e 40%,#ff8d53 64%,#f85eb6 80%,#c25aff 100%); box-shadow:0 0 12px #fff2a8,0 0 25px #ffc45e,0 0 44px #ff84db; transform:translate(-50%,50%); animation:rtb-sun-core .14s ease-in-out infinite alternate; }
+.rtb-sun-projectile::before { position:absolute; z-index:-1; inset:-65% -125%; border:1px solid #fff3b899; border-radius:50%; background:linear-gradient(90deg,transparent,#ffe99d88 38%,#fff 50%,#ff9df088 62%,transparent); content:""; filter:blur(2px); transform:rotate(-18deg); }
 .rtb-damage-number { position:absolute; z-index:9; font-size:clamp(18px,2.6vw,30px); font-weight:1000; text-shadow:0 2px 4px #09071c,0 0 12px currentColor; pointer-events:none; animation:rtb-damage-float var(--rtb-damage-life,720ms) ease-out both; }
 .rtb-player-damage { color:#fff1a7; }
 .rtb-queen-damage { color:#b8f1ff; }
@@ -1864,10 +1869,10 @@ body[data-stage]:not(.classic-view) main > .game-stage { width:100%; height:100%
 .rtb-kicker { margin:0; color:#c7f1ff; font-size:9px; font-weight:900; letter-spacing:.2em; text-transform:uppercase; }
 .rtb-panel-card h2 { margin:0; color:#fff0be; font-family:var(--display); font-size:clamp(30px,7vw,54px); line-height:1.05; text-shadow:0 0 20px #ffd78466; }
 .rtb-practice-copy,.rtb-result-copy { max-width:510px; margin:0; color:#eee5f2; font-size:clamp(11px,1.35vw,14px); line-height:1.65; }
-.rtb-start,.rtb-retry,.rtb-return { position:relative; z-index:2; min-height:44px; padding:10px 18px; border:1px solid #fff0bd; border-radius:999px; background:linear-gradient(110deg,#a65eab,#6559b9); color:#fff; cursor:pointer; font:inherit; font-size:12px; font-weight:1000; box-shadow:0 0 20px #dda5ff44; pointer-events:auto; touch-action:manipulation; }
+.rtb-start,.rtb-retry,.rtb-return,.rtb-panel-exit { position:relative; z-index:2; display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:10px 18px; border:1px solid #fff0bd; border-radius:999px; background:linear-gradient(110deg,#a65eab,#6559b9); color:#fff; cursor:pointer; font:inherit; font-size:12px; font-weight:1000; text-decoration:none; box-shadow:0 0 20px #dda5ff44; pointer-events:auto; touch-action:manipulation; }
 .rtb-skip { position:relative; z-index:2; min-height:38px; padding:8px 14px; border:1px solid #cbbde788; border-radius:999px; background:#21193299; color:#eee5fa; cursor:pointer; font:inherit; font-size:11px; font-weight:800; pointer-events:auto; touch-action:manipulation; }
 .rtb-skip:hover,.rtb-skip:focus-visible { outline:2px solid #c9f1ff; outline-offset:2px; background:#403052; }
-.rtb-start:hover,.rtb-start:focus-visible,.rtb-retry:hover,.rtb-retry:focus-visible,.rtb-return:hover,.rtb-return:focus-visible { outline:2px solid #fff5cd; outline-offset:3px; }
+.rtb-start:hover,.rtb-start:focus-visible,.rtb-retry:hover,.rtb-retry:focus-visible,.rtb-return:hover,.rtb-return:focus-visible,.rtb-panel-exit:hover,.rtb-panel-exit:focus-visible { outline:2px solid #fff5cd; outline-offset:3px; }
 .rtb-panel-cv { color:#ffedc2; font-size:11px; font-weight:900; text-decoration:underline; text-underline-offset:3px; }
 .rtb-panel-cv:hover,.rtb-panel-cv:focus-visible { color:#fff; }
 .rtb-result-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
@@ -1890,7 +1895,6 @@ body[data-stage]:not(.classic-view) main > .game-stage { width:100%; height:100%
 .rtb-queen.is-hit .rtb-queen-art { background-position:100% 50%; }
 .rtb-queen.faces-right .rtb-queen-art { transform:scaleX(-1); }
 @media(max-width:620px) { .rtb-diamond-question-options { gap:6px; } .rtb-question-choice { min-height:42px; padding:7px; font-size:11px; } }
-body.is-boss-battle .site-header,
 body.is-boss-battle .site-footer,
 body.is-boss-battle .skip-link { display:none!important; }
 body.is-boss-battle .stage-transition { pointer-events:none!important; }
@@ -1920,12 +1924,13 @@ body.is-boss-battle .game-stage { width:100%; height:100vh; height:100dvh; min-h
 @keyframes rtb-damage-float { 0% { opacity:0; transform:translate(-50%,0) scale(.7); } 20% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-58px) scale(1.2); } }
 @keyframes rtb-particle-pop { 0% { opacity:1; transform:rotate(var(--particle-angle)) translateY(0) scale(1); } 100% { opacity:0; transform:rotate(var(--particle-angle)) translateY(-55px) scale(.15); } }
 @keyframes rtb-screen-shake { 25% { transform:translateX(-4px); } 50% { transform:translateX(4px); } 75% { transform:translateX(-2px); } }
+@keyframes rtb-sun-core { to { filter:brightness(1.45); transform:translate(-50%,50%) scale(1.15); } }
 @keyframes rtb-combo-flare { 45% { filter:brightness(1.55) saturate(1.4); } }
 @keyframes rtb-final-fall { 28% { transform:translateY(-8px) rotate(-4deg); filter:brightness(1.4); } 100% { transform:translateY(14px) rotate(8deg); filter:brightness(.68); } }
 @keyframes rtb-final-glow { 30% { opacity:1; filter:brightness(2); } 100% { opacity:.3; } }
 @media(max-width:760px),(pointer:coarse) {
   .boss-battle-layer.real-time-battle { grid-template-rows:auto minmax(175px,1fr) auto auto; gap:5px; padding:7px; }
-  .rtb-hud { grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr); gap:4px; }
+  .rtb-hud { grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) auto; gap:3px; }
   .rtb-fighter-hud { gap:4px; padding:5px; border-radius:10px; }
   .rtb-portrait { width:clamp(25px,7vw,36px); border-radius:9px; font-size:17px; }
   .rtb-health-name { font-size:7px; }
@@ -1933,6 +1938,7 @@ body.is-boss-battle .game-stage { width:100%; height:100vh; height:100dvh; min-h
   .rtb-health-track { height:12px; }
   .rtb-resource-row { min-height:11px; margin-top:3px; font-size:6px; }
   .rtb-match-hud { min-width:0; }
+  .rtb-exit { min-height:28px; padding:4px 6px; font-size:7px; }
   .rtb-round { font-size:7px; }
   .rtb-timer { font-size:18px; }
   .rtb-score { font-size:6px; }
@@ -1952,6 +1958,7 @@ body.is-boss-battle .game-stage { width:100%; height:100vh; height:100dvh; min-h
   .rtb-actions { display:none; }
   .rtb-touch-controls { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
   .rtb-touch-key,.rtb-touch-move-button { min-height:37px; padding:4px 2px; border:1px solid #c7c0ef99; border-radius:9px; background:#312749; color:#fff; font:inherit; font-size:8px; font-weight:900; touch-action:none; }
+  .rtb-touch-dodge { border-color:#ffdda1; background:linear-gradient(145deg,#79504f,#49324f); }
   .rtb-touch-move-button { display:grid; align-content:center; gap:1px; border-color:#ebd79f88; background:linear-gradient(145deg,#624875,#382b5b); }
   .rtb-touch-move-button .rtb-action-name { font-size:7px; }
   .rtb-touch-move-button .rtb-action-hint,.rtb-touch-move-button .rtb-action-cost { font-size:6px; }

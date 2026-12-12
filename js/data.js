@@ -23,13 +23,11 @@ window.PORTFOLIO_DATA = {
       { label: "COMPLETED PROGRAM", title: "Holberton School", detail: "Nine-month Computer Science program", result: "Full scholarship · Graduated with 94%" }
     ],
     experienceTitle: "Projects & experience",
-    experienceIntro: "A few projects, team events, and volunteer work from my time learning and building with others.",
+    experienceIntro: "Projects and team events from my studies.",
     experience: [
-      { category: "HACKATHON · CAREERAI", title: "CareerAI", text: "A CV-planning and mock-interview platform. I worked on the frontend and backend, including the React and CSS interface.", role: "Frontend + backend · React, CSS" },
-      { category: "24-HOUR GAMEATHON", title: "Encore", text: "A web service for rediscovering games you own, tracking free games and discounts, and choosing what to play next. I contributed to the web app and presented the idea.", role: "Web app contribution · presentation" },
-      { category: "HACKATHON", title: "GoGarabakh", text: "A Karabakh travel platform for reservations, tours, AI trip planning, and the KarabakhCoin concept. I worked on the frontend.", role: "Frontend developer" },
-      { category: "URBAN PLANNING IDEATHON", title: "“Növbədə sən”", text: "Our five-person team proposed QR tickets for bus-stop queues: scan the posted code to take a place in line.", role: "Five-person team" },
-      { category: "HACKATHON", title: "AI4 Business Management", text: "A project focused on helping businesses choose suitable hackathon ideas more easily.", role: "Team project" }
+      { category: "HOLBERTON · GAME HACKATHON", title: "GameHaton", text: "I gave the presentation and worked on the front end. [TODO: date, team size, what we built]", role: "Frontend · presentation" },
+      { category: "HOLBERTON · FINAL PROJECT", title: "GoGarabakh", text: "A platform that brings together services in Karabakh. I worked on the front end.", role: "Frontend Developer" },
+      { category: "URBAN PLANNING IDEATHON", title: "“Növbədə sən”", text: "Our team of 5 took part. The idea: a paper with a QR code is posted at stops, and people scan it to take a place in the queue. [TODO: organizer, date, English name, my role]", role: "Team of 5" }
     ],
     volunteer: {
       category: "VOLUNTEER",
@@ -40,14 +38,12 @@ window.PORTFOLIO_DATA = {
     hobbies: "Outside class, I make time for badminton and drawing."
   },
   projects: [
-    { title: "Logic Gates", group: "university", boxIcon: "⊳", tags: ["Digital logic", "OR gate", "Team project"], description: "For Project 1, I built the OR gate and helped edit the project.", role: "ADA University · Project 1", image: "picture/projects_pictures/project_1.jpg", imageAlt: "Turkan and her teammates working together at a lab table for their Logic Gates project.", imageCaption: "Logic Gates · team project" },
-    { title: "Hour of Code · Bug Arena", boxTitle: "Hour of AI", group: "university", boxIcon: "✧", tags: ["Bug Arena", "Algorithms", "Teaching"], description: "For Project 2, we visited Children’s Home No. 1 and used Bug Arena to teach algorithms. I explained the Square algorithm; our lessons also included Random and Back and Forth.", role: "ADA University · Project 2", image: "picture/projects_pictures/project_2.jpg", imageAlt: "Turkan and her teammates presenting their Hour of Code lesson in front of an ADA University projection.", boxImageAlt: "Turkan and her teammates presenting their Hour of AI lesson in front of an ADA University projection.", imageCaption: "Hour of Code · teaching algorithms", boxImageCaption: "Hour of AI · teaching algorithms", imageFit: "contain" },
-    { title: "Robotics", group: "university", boxIcon: "⚙", tags: ["LEGO robotics", "Path programming", "Team project"], description: "For Project 3, we programmed a LEGO robot to follow a Complex Path and a Square Path.", role: "ADA University · Project 3", image: "picture/projects_pictures/project_3.jpg", imageAlt: "A LEGO robotics project following a taped path across the floor.", imageCaption: "Robotics · LEGO path challenge" },
-    { title: "CareerAI · CV Planning and Mock Interviews", group: "team", boxIcon: "✧", tags: ["React", "CSS", "Frontend + backend"], description: "A platform focused on CV planning and mock-interview practice. I worked on the backend and frontend, building the interface with React and CSS.", role: "Frontend and backend developer · React, CSS", link: "https://github.com/EugeneKhalizade/CareerAI" },
-    { title: "Encore · Gameathon", group: "team", boxIcon: "🎮", tags: ["Game discovery", "Web app", "24-hour gameathon"], description: "A game-discovery web app from a 24-hour gameathon. It helps players rediscover games they own, track free games and discounts, and decide what to play next. I contributed to the web app and presented the idea.", role: "Presentation and coordination · 24-hour team project", link: "https://github.com/BL4Y3-exe/GameHaton" },
-    { title: "GoGarabakh", group: "team", boxIcon: "🧭", tags: ["Frontend", "Reservations", "AI tour planner"], description: "A Karabakh travel platform bringing together reservations, tours, an AI tour planner, and a KarabakhCoin concept. I worked on the frontend.", role: "Frontend developer · hackathon project" },
-    { title: "“Növbədə sən” · Urban Planning Ideathon", group: "team", boxIcon: "⌗", tags: ["QR tickets", "Urban planning", "Team project"], description: "Our five-person team proposed QR-code queue tickets at bus stops. People could scan a posted code to take a place in line.", role: "Five-person ideathon team" },
-    { title: "AI4 Business Management", group: "team", boxIcon: "✺", tags: ["Business management", "Idea selection", "Hackathon"], description: "A hackathon project focused on helping businesses choose suitable hackathon ideas more easily.", role: "Hackathon project" }
+    { title: "Logic Gates", group: "university", boxIcon: "⊳", tags: ["AND", "OR", "NOT"], description: "We built AND, OR and NOT gates on a breadboard.", role: "Ada University · Project 1", image: "picture/projects_pictures/project_1.jpg", imageAlt: "Project 1 image", imageCaption: "Logic Gates", video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p" },
+    { title: "Hour of AI", group: "university", boxIcon: "✧", tags: ["Bug Arena", "Algorithms"], description: "We visited Children’s Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm.", role: "Ada University · Project 2", image: "picture/projects_pictures/project_2.jpg", imageAlt: "Project 2 image", imageCaption: "Hour of AI", video: "https://youtu.be/IEVpVx6bn1g", imageFit: "contain" },
+    { title: "Robotics", group: "university", boxIcon: "⚙", tags: ["LEGO", "Complex Path", "Square Path"], description: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path.", role: "Ada University · Project 3", image: "picture/projects_pictures/project_3.jpg", imageAlt: "Project 3 image", imageCaption: "Robotics", video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e" },
+    { title: "GameHaton", group: "team", boxIcon: "🎮", tags: ["Game Hackathon", "Frontend"], description: "I gave the presentation and worked on the front end. [TODO: date, team size, what we built]", role: "Holberton School · Front end and presentation", link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub" },
+    { title: "GoGarabakh", group: "team", boxIcon: "🧭", tags: ["Final project", "Frontend"], description: "A platform that brings together services in Karabakh. I worked on the front end.", role: "Holberton School · Frontend Developer", link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project" },
+    { title: "“Növbədə sən” · Urban Planning Ideathon", group: "team", boxIcon: "⌗", tags: ["QR code", "Queue"], description: "Our team of 5 took part. A paper with a QR code is posted at stops, and people scan it to take a place in the queue. [TODO: organizer, date, English name, my role]", role: "Urban Planning Ideathon", image: "picture/projects_pictures/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo", imageCaption: "Urban Planning Ideathon" }
   ],
   projectsPage: {
     kicker: "Coursework",
@@ -64,6 +60,7 @@ window.PORTFOLIO_DATA = {
     closeBox: "Close the magic box",
     technologyTags: "Technology and project tags",
     repositoryLabel: "GitHub repository ↗",
+    videoLabel: "Watch project video ↗",
   },
   gameObjects: [
     {
@@ -78,7 +75,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "projects", icon: "🏆", label: "Inspect the trophy shelf", title: "Projects and hackathons",
-      body: "Logic Gates, Hour of Code, Robotics, CareerAI, Encore, GoGarabakh, AI4 Business Management, and the “Növbədə sən” Urban Planning Ideathon.",
+      body: "Logic Gates, Hour of AI, Robotics, GameHaton, GoGarabakh, and the “Növbədə sən” Urban Planning Ideathon.",
       image: "picture/projects_pictures/project_1.jpg", alt: "Turkan and her teammates working together on a university project", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
     },
     {
@@ -106,24 +103,18 @@ window.PORTFOLIO_DATA = {
       hint: "Hint: Walk around the library floor and open a project shelf to read its card.",
       items: [
         {
-          id: "career-ai", icon: "📘", label: "CareerAI", title: "CareerAI · Mock Interview Platform",
-          x: 0.38, y: 0.56, walkX: 0.23, walkY: 0.89,
-          image: "picture/projects.jpeg", imageAlt: "Portfolio artwork for Turkan’s project work",
-          fields: [ { label: "What we built", value: "A platform focused on CV planning and mock-interview practice." }, { label: "My role", value: "I worked on the frontend and backend, and built the interface with React and CSS." }, { label: "Tools", value: "React, CSS, Git, and GitHub." } ],
-          link: "https://github.com/EugeneKhalizade/CareerAI"
-        },
-        {
-          id: "encore", icon: "🏆", label: "Encore · 24-hour Gameathon", title: "Encore · 24-hour Gameathon",
+          id: "gamehaton", icon: "🎮", label: "GameHaton", title: "GameHaton · Game Hackathon",
           x: 0.82, y: 0.55, walkX: 0.8, walkY: 0.88,
-          image: "picture/projects.jpeg", imageAlt: "Portfolio artwork for Turkan’s gameathon project",
-          fields: [ { label: "What we built", value: "A game-discovery web app for finding games you already own, free games, discounts, and what to play next." }, { label: "My role", value: "I contributed to the web app and handled presentation and coordination during the 24-hour gameathon." } ],
-          link: "https://github.com/BL4Y3-exe/GameHaton"
+          image: "picture/projects.jpeg", imageAlt: "GameHaton project image placeholder",
+          fields: [ { label: "My role", value: "I gave the presentation and worked on the front end." }, { label: "Details", value: "[TODO: date, team size, what we built]" } ],
+          link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub ↗"
         },
         {
-          id: "gogarabakh", icon: "🧭", label: "GoGarabakh", title: "GoGarabakh · Travel Platform",
+          id: "gogarabakh", icon: "🧭", label: "GoGarabakh", title: "GoGarabakh",
           x: 0.53, y: 0.69, walkX: 0.51, walkY: 0.89,
-          image: "picture/projects.jpeg", imageAlt: "Portfolio artwork for Turkan’s frontend project",
-          fields: [ { label: "What we built", value: "A Karabakh travel platform with reservations, tours, an AI tour planner, and a KarabakhCoin concept." }, { label: "My role", value: "Frontend developer." } ]
+          image: "picture/projects.jpeg", imageAlt: "GoGarabakh project image placeholder",
+          fields: [ { label: "What we built", value: "A platform that brings together services in Karabakh." }, { label: "My role", value: "Frontend Developer." } ],
+          link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project ↗"
         }
       ]
     },
@@ -141,17 +132,19 @@ window.PORTFOLIO_DATA = {
           image: "picture/projects_pictures/project_1.jpg", imageAlt: "Turkan and teammates working at a lab table for their Logic Gates project.",
           screenshotNote: "Team photo from the Logic Gates project.",
           fields: [
-            { label: "Description", value: "I built the OR gate and helped edit the project." }
-          ]
+            { label: "Description", value: "We built AND, OR and NOT gates on a breadboard." }
+          ],
+          video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p"
         },
         {
-          id: "hour-of-code", icon: "📙", label: "Project 2 · Hour of Code", title: "Project 2: Hour of Code",
+          id: "hour-of-code", icon: "📙", label: "Project 2 · Hour of AI", title: "Project 2: Hour of AI",
           x: 0.78, y: 0.43, walkX: 0.82, walkY: 0.88,
-          image: "picture/projects_pictures/project_2.jpg", imageAlt: "Turkan and teammates presenting their Hour of Code lesson at ADA University.", imageFit: "contain",
-          screenshotNote: "Team presentation for the Hour of Code project.",
+          image: "picture/projects_pictures/project_2.jpg", imageAlt: "Hour of AI project image", imageFit: "contain",
+          screenshotNote: "Hour of AI",
           fields: [
-            { label: "Description", value: "For Project 2, we visited Children’s Home No. 1 and used Bug Arena to teach algorithms. I explained the Square algorithm; our lessons also included Random and Back and Forth." }
-          ]
+            { label: "Description", value: "We visited Children’s Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm." }
+          ],
+          video: "https://youtu.be/IEVpVx6bn1g"
         },
         {
           id: "robotics", icon: "🤖", label: "Project 3 · Robotics", title: "Project 3: Robotics",
@@ -159,8 +152,9 @@ window.PORTFOLIO_DATA = {
           image: "picture/projects_pictures/project_3.jpg", imageAlt: "A LEGO robot following a taped path on the floor.",
           screenshotNote: "LEGO robot completing the robotics path challenge.",
           fields: [
-            { label: "Description", value: "For Project 3, we programmed a LEGO robot to follow a Complex Path and a Square Path." }
-          ]
+            { label: "Description", value: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path." }
+          ],
+          video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e"
         }
       ]
     }
@@ -221,6 +215,9 @@ window.PORTFOLIO_DATA = {
       playerPortrait: "☼",
       queenPortrait: "❄",
       diamondIcon: "💎",
+      exitGame: "Back to Portfolio",
+      touchDodge: "DODGE",
+      touchDodgeLabel: "Dodge away from the Ice Queen",
       freeMove: "",
       superCostFormat: "{cost}% POWER + {diamonds} 💎",
       moveKeys: { punch: "Z", kick: "X", light: "C", special: "↓ + → + Z", super: "V" },
@@ -234,7 +231,7 @@ window.PORTFOLIO_DATA = {
       powerReady: "SUPER READY",
       combo: "HIT STREAK ×{count}",
       practiceTitle: "Before the first bell",
-      practiceHint: "Click the arena or use A/D to move. Jump with W, block with S, and use Z/X/C for attacks. C spends diamonds; V needs a full Stardust bar. Arrow Down + D + Z unleashes your special. Double-tap A or D to dash.",
+      practiceHint: "Move with A/D, jump with W, block with S, dodge with Shift, and attack with Z/X. C, ↓ + → + Z, and V use diamonds or Stardust.",
       startFight: "Start the duel",
       skipFight: "Skip fight, show CV",
       introRound: "ROUND {round} — FIGHT!",
@@ -252,6 +249,7 @@ window.PORTFOLIO_DATA = {
       noPower: "Fill the Stardust bar to use your super.",
       superReady: "Stardust is full. Press V for your super!",
       outOfRange: "Move closer to land that strike.",
+      projectileLaunched: "{move} is flying toward the Ice Queen!",
       roundWon: "ROUND {round} · YOUR POINT",
       roundLost: "ROUND {round} · QUEEN'S POINT",
       timeUp: "Time!",
@@ -311,8 +309,8 @@ window.PORTFOLIO_DATA = {
     realTime: {
       playerHp: 100,
       queenHp: 135,
-      totalRounds: 3,
-      winsToMatch: 2,
+      totalRounds: 1,
+      winsToMatch: 1,
       roundDurationSeconds: 55,
       roundIntroMilliseconds: 1350,
       betweenRoundMilliseconds: 1250,
@@ -353,27 +351,27 @@ window.PORTFOLIO_DATA = {
       },
       moves: {
         punch: {
-          name: "Radiant Jab", damage: 9, diamondCost: 1, range: 158,
+          name: "Radiant Jab", damage: 9, diamondCost: 0, range: 158,
           windupMilliseconds: 95, activeMilliseconds: 90, recoveryMilliseconds: 260,
           knockback: 20, energyGain: 10, comboWindowMilliseconds: 820
         },
         kick: {
-          name: "Comet Kick", damage: 14, diamondCost: 2, range: 180,
+          name: "Comet Kick", damage: 14, diamondCost: 0, range: 180,
           windupMilliseconds: 190, activeMilliseconds: 120, recoveryMilliseconds: 370,
           knockback: 34, energyGain: 14, comboWindowMilliseconds: 820
         },
         light: {
-          name: "Prism Bolt", damage: 22, diamondCost: 3, range: 420,
+          name: "Prism Bolt", damage: 22, diamondCost: 3, type: "projectile", projectileSpeed: 820, projectileRadius: 20,
           windupMilliseconds: 260, activeMilliseconds: 110, recoveryMilliseconds: 440,
           knockback: 48, energyGain: 18, comboWindowMilliseconds: 900
         },
         special: {
-          name: "Dawnflare Arc", damage: 30, diamondCost: 3, range: 235,
+          name: "Dawnflare Arc", damage: 30, diamondCost: 3, type: "projectile", projectileSpeed: 790, projectileRadius: 24,
           windupMilliseconds: 340, activeMilliseconds: 140, recoveryMilliseconds: 560,
           knockback: 65, energyGain: 22, comboWindowMilliseconds: 950
         },
         super: {
-          name: "Aurora Break", damage: 58, diamondCost: 5, range: 470,
+          name: "Aurora Break", damage: 58, diamondCost: 5, type: "projectile", projectileSpeed: 900, projectileRadius: 30,
           windupMilliseconds: 520, activeMilliseconds: 180, recoveryMilliseconds: 780,
           knockback: 100, energyGain: 0, comboWindowMilliseconds: 1200
         }
@@ -388,7 +386,6 @@ window.PORTFOLIO_DATA = {
         blockRepeatedMoveAt: 2,
         blockDurationMilliseconds: 680,
         blockDamageMultiplier: 0.18,
-        reactionBlockChance: 0.16,
         reactionBlockCooldownMilliseconds: 950,
         dashSpeed: 530,
         dashDistance: 150,
@@ -661,10 +658,10 @@ if (projectsGrid) {
     { id: "team", label: projectsPage.teamGroup }
   ];
 
-  if (projects.length !== 8 || projects.some((project) => !project.title || !project.description || !project.group || !project.boxIcon || !Array.isArray(project.tags)) ||
+  if (projects.length !== 6 || projects.some((project) => !project.title || !project.description || !project.group || !project.boxIcon || !Array.isArray(project.tags)) ||
       projects.filter((project) => project.group === "university").length !== 3 ||
-      projects.filter((project) => project.group === "team").length !== 5) {
-    throw new Error("Project box data must include all eight projects, groups, and tags.");
+      projects.filter((project) => project.group === "team").length !== 3) {
+    throw new Error("Project cards must include six projects, their groups, and tags.");
   }
 
   projectsGrid.setAttribute("aria-label", projectsPage.projectGroupLabel);
@@ -678,7 +675,10 @@ if (projectsGrid) {
         : `<div class="magic-box-art magic-box-icon-art" aria-hidden="true"><span>${escapeHtml(project.boxIcon)}</span></div>`;
       const tags = project.tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join("");
       const repository = project.link
-        ? `<a class="magic-box-repository" href="${escapeHtml(project.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(projectsPage.repositoryLabel)}</a>`
+        ? `<a class="magic-box-repository" href="${escapeHtml(project.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.linkLabel || projectsPage.repositoryLabel)}</a>`
+        : "";
+      const video = project.video
+        ? `<a class="magic-box-repository magic-box-video" href="${escapeHtml(project.video)}" target="_blank" rel="noopener noreferrer">${escapeHtml(projectsPage.videoLabel)}</a>`
         : "";
 
       return `<article class="magic-project-box">
@@ -695,6 +695,7 @@ if (projectsGrid) {
             <ul class="magic-box-tags" aria-label="${escapeHtml(projectsPage.technologyTags)}">${tags}</ul>
             <p class="magic-box-role">${escapeHtml(project.role)}</p>
             ${repository}
+            ${video}
           </div>
         </div>
       </article>`;

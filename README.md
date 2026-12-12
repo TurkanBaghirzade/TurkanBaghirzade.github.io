@@ -7,7 +7,7 @@ A personal portfolio for sharing my studies, interests, and project work. The si
 - **Home (`index.html`):** a normal, scrollable portfolio homepage with a first visit choice between the site and game, using the portfolio’s dark violet theme.
 - **Game (`game.html`):** the full-screen fairy game entry. The Classic view link returns to the normal homepage.
 - **My journey (`about.html`):** my portrait and fairy avatar, education, skills, hobbies, selected projects, and volunteer experience, arranged in a dark violet theme.
-- **Projects (`projects.html`):** coursework and team projects, including Logic Gates, Hour of Code, Robotics, CareerAI, Encore, GoGarabakh, and AI4 Business Management. Uploaded project photos and available repository links are included in the same dark violet theme.
+- **Projects (`projects.html`):** university projects, GameHaton, GoGarabakh, and the Urban Planning Ideathon. Project photos, video links, and available project links are included in the same dark violet theme.
 - **Exploration:** click or drag on the ground to walk, or use arrow keys/WASD. Open the glowing gate by clicking, pressing E nearby, or scrolling; explore the library, interact with its books, blackboard, trophy shelf, and sketchbook, then use its exit to return outside.
 - **Game progression:** follow the pixie’s Mine, obstacle-run, and Ice Queen quests; collect stars and diamonds in five themed obstacle runs, solve Logic Gates, Robotics, and Bug Arena puzzles, earn badges, and unlock the CV after collecting every Mine skill and winning the battle. Soft synthesized ambience and effects can be muted.
 - **Responsive layout:** navigation and content adapt to smaller screens, with reduced-motion support.

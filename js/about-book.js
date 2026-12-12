@@ -10,7 +10,6 @@
   }
 
   const projects = data.projects;
-  const experiences = data.about.experience;
   const volunteer = data.about.volunteer;
   const tabHost = book.querySelector("[data-book-tabs]");
   const bookPage = book.querySelector("[data-book-page]");
@@ -20,91 +19,28 @@
   const previousButton = book.querySelector("[data-book-previous]");
   const nextButton = book.querySelector("[data-book-next]");
 
-  if (projects.length < 7 || experiences.length < 3 || !tabHost || !bookPage || !entryHost || !categoryLabel || !pageCount || !previousButton || !nextButton) {
+  if (projects.length !== 6 || !tabHost || !bookPage || !entryHost || !categoryLabel || !pageCount || !previousButton || !nextButton) {
     throw new Error("My Journey project book data or page elements are incomplete.");
   }
 
-  const entries = [
-    {
-      id: "logic-gates",
-      group: "University Projects",
-      tabLabel: "Logic Gates",
-      title: projects[0].title,
-      description: projects[0].description,
-      role: projects[0].role,
-      image: projects[0].image,
-      imageAlt: projects[0].imageAlt,
-      imageCaption: projects[0].imageCaption,
-      tags: ["Digital logic", "OR gate", "Team project"]
-    },
-    {
-      id: "hour-of-code",
-      group: "University Projects",
-      tabLabel: "Hour of Code",
-      title: projects[1].title,
-      description: projects[1].description,
-      role: projects[1].role,
-      image: projects[1].image,
-      imageAlt: projects[1].imageAlt,
-      imageCaption: projects[1].imageCaption,
-      imageFit: projects[1].imageFit,
-      tags: ["Bug Arena", "Algorithms", "Teaching"]
-    },
-    {
-      id: "robotics",
-      group: "University Projects",
-      tabLabel: "Robotics",
-      title: projects[2].title,
-      description: projects[2].description,
-      role: projects[2].role,
-      image: projects[2].image,
-      imageAlt: projects[2].imageAlt,
-      imageCaption: projects[2].imageCaption,
-      tags: ["LEGO robotics", "Path following", "Programming"]
-    },
-    {
-      id: "encore",
-      group: "Holberton",
-      tabLabel: "Game Hackathon · Encore",
-      title: experiences[1].title,
-      description: experiences[1].text,
-      role: experiences[1].role,
-      link: projects[4].link,
-      symbol: "🎮",
-      tags: ["Game discovery", "Web service", "24-hour gameathon"]
-    },
-    {
-      id: "career-ai",
-      group: "Holberton",
-      tabLabel: "CareerAI",
-      title: experiences[0].title,
-      description: experiences[0].text,
-      role: experiences[0].role,
-      link: projects[3].link,
-      symbol: "✧",
-      tags: ["React", "CSS", "Frontend + backend"]
-    },
-    {
-      id: "gogarabakh",
-      group: "Holberton",
-      tabLabel: "GoGarabakh",
-      title: experiences[2].title,
-      description: experiences[2].text,
-      role: experiences[2].role,
-      symbol: "⌖",
-      tags: ["Frontend", "Travel platform", "AI tour planner"]
-    },
-    {
-      id: "urban-ideathon",
-      group: "Events",
-      tabLabel: "Urban Planning Ideathon",
-      title: projects[6].title,
-      description: projects[6].description,
-      role: projects[6].role,
-      symbol: "⌗",
-      tags: ["Urban planning", "QR tickets", "Five-person team"]
-    },
-    {
+  const entries = projects.map((project, index) => ({
+    id: `project-${index + 1}`,
+    group: project.group === "university" ? "University Projects" : "Holberton and Events",
+    tabLabel: project.title,
+    title: project.title,
+    description: project.description,
+    role: project.role,
+    image: project.image,
+    imageAlt: project.imageAlt,
+    imageCaption: project.imageCaption,
+    imageFit: project.imageFit,
+    link: project.link,
+    linkLabel: project.linkLabel,
+    video: project.video,
+    tags: project.tags,
+    symbol: project.boxIcon
+  }));
+  entries.push({
       id: "karting-volunteer",
       group: "Events",
       tabLabel: "Volunteer · Karting Event",
@@ -113,8 +49,7 @@
       role: volunteer.role,
       symbol: "✦",
       tags: ["Event support", "Volunteering", "Alheraz Group"]
-    }
-  ];
+    });
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const tabButtons = [];
@@ -208,14 +143,20 @@
     content.append(tags);
 
     if (entry.link) {
-      const link = makeElement("a", "journey-book-link", "Open repository");
+      const link = makeElement("a", "journey-book-link", entry.linkLabel || "Open project");
       link.href = entry.link;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.append(makeElement("span", "", "↗"));
       content.append(link);
-    } else {
-      content.append(makeElement("p", "journey-book-no-link", "No public project link is listed."));
+    }
+    if (entry.video) {
+      const video = makeElement("a", "journey-book-link", data.projectsPage.videoLabel);
+      video.href = entry.video;
+      video.target = "_blank";
+      video.rel = "noopener noreferrer";
+      video.append(makeElement("span", "", "↗"));
+      content.append(video);
     }
 
     return [buildArtwork(entry), content];

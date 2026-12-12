@@ -57,6 +57,8 @@
         decisionMilliseconds: 0, blockingMilliseconds: 0,
         reactionBlockCooldownMilliseconds: 0, dashMilliseconds: 0,
         dashDirection: -1,
+        nextAttackIndex: 0,
+        lastAttackId: null,
       },
       projectiles: [],
       currentQuestion: null,
@@ -64,8 +66,7 @@
 
     const root = document.createElement("section");
     root.className = "boss-battle-layer real-time-battle";
-    root.setAttribute("role", "dialog");
-    root.setAttribute("aria-modal", "true");
+    root.setAttribute("role", "region");
     root.setAttribute("aria-label", text.label);
     root.tabIndex = 0;
     root.style.setProperty("--rtb-round-intro-duration", `${rules.roundIntroMilliseconds}ms`);
@@ -96,6 +97,7 @@
           </div>
           <span class="rtb-portrait" aria-hidden="true"></span>
         </section>
+        <a class="rtb-exit" href="about.html"></a>
       </header>
       <div class="rtb-arena" role="group" aria-label="${text.label}">
         <div class="rtb-moon"></div>
@@ -136,6 +138,7 @@
           <button type="button" class="rtb-touch-key" data-hold="d"></button>
           <button type="button" class="rtb-touch-key" data-hold="w"></button>
           <button type="button" class="rtb-touch-key" data-hold="s"></button>
+          <button type="button" class="rtb-touch-key rtb-touch-dodge" data-hold="shift"></button>
           <button type="button" class="rtb-touch-move" data-move="punch"></button>
           <button type="button" class="rtb-touch-move" data-move="kick"></button>
           <button type="button" class="rtb-touch-move" data-move="light"></button>
@@ -147,16 +150,17 @@
           <ul class="rtb-skill-list"></ul>
         </section>
       </section>
-      <section class="rtb-practice" role="dialog" aria-modal="true" aria-labelledby="rtb-practice-title">
+      <section class="rtb-practice" role="dialog" aria-modal="false" aria-labelledby="rtb-practice-title">
         <div class="rtb-panel-card">
           <p class="rtb-kicker"></p>
           <h2 id="rtb-practice-title"></h2>
           <p class="rtb-practice-copy"></p>
           <button type="button" class="rtb-start"></button>
           <button type="button" class="rtb-skip"></button>
+          <a class="rtb-panel-exit" href="about.html"></a>
         </div>
       </section>
-      <section class="rtb-result" role="dialog" aria-modal="true" aria-labelledby="rtb-result-title" hidden>
+      <section class="rtb-result" role="dialog" aria-modal="false" aria-labelledby="rtb-result-title" hidden>
         <div class="rtb-panel-card">
           <p class="rtb-kicker"></p>
           <h2 id="rtb-result-title"></h2>
@@ -164,10 +168,11 @@
           <div class="rtb-result-actions">
             <button type="button" class="rtb-retry"></button>
             <button type="button" class="rtb-return"></button>
+            <a class="rtb-panel-exit" href="about.html"></a>
           </div>
         </div>
       </section>`;
-    root.insertAdjacentHTML("beforeend", `<section class="rtb-diamond-question" role="dialog" aria-modal="true" aria-labelledby="rtb-diamond-question-title" hidden><div class="rtb-panel-card"><p class="rtb-kicker"></p><h2 id="rtb-diamond-question-title"></h2><p class="rtb-diamond-question-prompt"></p><div class="rtb-diamond-question-options"></div><p class="rtb-diamond-question-feedback" aria-live="polite"></p></div></section>`);
+    root.insertAdjacentHTML("beforeend", `<section class="rtb-diamond-question" role="dialog" aria-modal="false" aria-labelledby="rtb-diamond-question-title" hidden><div class="rtb-panel-card"><p class="rtb-kicker"></p><h2 id="rtb-diamond-question-title"></h2><p class="rtb-diamond-question-prompt"></p><div class="rtb-diamond-question-options"></div><p class="rtb-diamond-question-feedback" aria-live="polite"></p></div></section>`);
     stage.append(root);
 
     const query = (selector) => root.querySelector(selector);
@@ -255,6 +260,8 @@
     query(".rtb-result .rtb-kicker").textContent = text.label;
     query(".rtb-retry").textContent = text.retry;
     query(".rtb-return").textContent = text.return;
+    query(".rtb-exit").textContent = text.exitGame;
+    queryAll(".rtb-panel-exit").forEach((link) => { link.textContent = text.exitGame; });
     query(".rtb-diamond-question .rtb-kicker").textContent = text.diamondQuestionKicker;
     query("#rtb-diamond-question-title").textContent = text.diamondQuestionTitle;
 
@@ -271,6 +278,7 @@
       d: [text.touchRight, text.touchRightLabel],
       w: [text.touchJump, text.touchJumpLabel],
       s: [text.touchBlock, text.touchBlockLabel],
+      shift: [text.touchDodge, text.touchDodgeLabel],
     };
     queryAll(".rtb-touch-key").forEach((button) => {
       const [label, accessibleLabel] = touchKeys[button.dataset.hold];
@@ -516,8 +524,8 @@
       query(".rtb-result").hidden = false;
       query(".rtb-result h2").textContent = winner === "player" ? text.matchWin : text.matchLose;
       query(".rtb-result-copy").textContent = winner === "player" ? text.winCopy : text.loseCopy;
-      query(".rtb-retry").hidden = winner === "player";
-      query(".rtb-return").hidden = winner !== "player";
+      query(".rtb-retry").hidden = false;
+      query(".rtb-return").hidden = false;
       if (winner === "player" && !state.winNotified) {
         state.winNotified = true;
         onWin();
@@ -558,6 +566,8 @@
       state.queen.blockingMilliseconds = 0;
       state.queen.reactionBlockCooldownMilliseconds = 0;
       state.queen.dashMilliseconds = 0;
+      state.queen.nextAttackIndex = 0;
+      state.queen.lastAttackId = null;
       state.queenPhaseId = rules.phases[0].id;
       state.phaseNoticeMilliseconds = 0;
       state.shieldCharges = skill("skill-c")?.chargesPerRound || 0;
@@ -665,6 +675,7 @@
         setStatus(text.noPower);
         return;
       }
+      state.player.facing = Math.sign(state.queen.x - state.player.x) || state.player.facing;
       state.diamonds -= cost;
       if (moveId === "super") state.energy = Math.max(0, state.energy - rules.energy.superCost);
 
@@ -701,6 +712,30 @@
         && verticalDistance <= rules.arena.verticalHitTolerance;
     }
 
+    function launchPlayerProjectile(move, attackState) {
+      const direction = Math.sign(state.queen.x - state.player.x) || state.player.facing;
+      const radius = move.projectileRadius || rules.queenAI.projectileRadius;
+      const element = document.createElement("i");
+      element.className = "rtb-sun-projectile";
+      element.style.width = `${radius * 2}px`;
+      query(".rtb-projectiles").append(element);
+      state.projectiles.push({
+        owner: "player",
+        element,
+        x: state.player.x + direction * rules.arena.playerHalfWidth,
+        y: state.player.y + rules.queenAI.projectileStartHeight + 70,
+        direction,
+        damage: move.damage,
+        name: move.name,
+        move,
+        readByQueen: attackState.readByQueen,
+        speed: move.projectileSpeed || rules.queenAI.projectileSpeed,
+        radius,
+        age: 0,
+      });
+      setStatus(formatted(text.projectileLaunched, { move: move.name }));
+    }
+
     function addPlayerCombo(move) {
       const now = performance.now();
       if (now - state.lastComboHitAt <= move.comboWindowMilliseconds) state.comboHits += 1;
@@ -714,13 +749,15 @@
       }
     }
 
-    function damageQueen(move) {
-      if (!playerMoveHitsQueen(move)) {
+    function damageQueen(move, fromProjectile = false, readByQueen = false) {
+      if (!fromProjectile && !playerMoveHitsQueen(move)) {
         setStatus(text.outOfRange);
         return;
       }
       let damage = move.damage;
-      const blocking = state.queen.blockingMilliseconds > 0 || state.player.attack.readByQueen;
+      const blocking = state.queen.blockingMilliseconds > 0
+        || readByQueen
+        || Boolean(state.player.attack?.readByQueen);
       if (blocking) damage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(damage * rules.queenAI.blockDamageMultiplier));
       if (skill("skill-css") && state.cssBurstUses > 0) {
         damage += skill("skill-css").amount;
@@ -794,6 +831,7 @@
         projectile.className = "rtb-ice-projectile";
         query(".rtb-projectiles").append(projectile);
         state.projectiles.push({
+          owner: "queen",
           element: projectile,
           x: state.queen.x,
           y: rules.queenAI.projectileStartHeight,
@@ -801,6 +839,7 @@
           damage: attack.damage,
           name: attack.name,
           speed: rules.queenAI.projectileSpeed,
+          radius: rules.queenAI.projectileRadius,
           age: 0,
         });
       } else if (attack.type === "teleport") {
@@ -882,9 +921,10 @@
       queen.decisionMilliseconds -= deltaMilliseconds;
       queen.dashMilliseconds = Math.max(0, queen.dashMilliseconds - deltaMilliseconds);
 
-      if (state.player.attack && !state.player.attack.hit && queen.reactionBlockCooldownMilliseconds <= 0) {
+      if (state.player.attack && !state.player.attack.hit && queen.reactionBlockCooldownMilliseconds <= 0
+        && state.player.attack.elapsed <= rules.queenAI.reactWindowMilliseconds) {
         const repeatedMove = state.player.attack.readByQueen;
-        if (repeatedMove || Math.random() < rules.queenAI.reactionBlockChance) {
+        if (repeatedMove || state.player.attack.move.damage >= 14) {
           queen.blockingMilliseconds = rules.queenAI.blockDurationMilliseconds;
           queen.reactionBlockCooldownMilliseconds = rules.queenAI.reactionBlockCooldownMilliseconds;
           if (!repeatedMove) setStatus(text.queenGuard);
@@ -899,7 +939,8 @@
         queen.x += directionToPlayer * rules.queenAI.moveSpeed * phase.speedMultiplier * deltaMilliseconds / 1000;
       } else if (distance < rules.queenAI.retreatDistance
         && state.player.attack
-        && Math.random() < rules.queenAI.reactionBlockChance) {
+        && state.player.attack.move.damage >= 22
+        && queen.dashMilliseconds <= 0) {
         queen.x = clamp(
           queen.x - directionToPlayer * rules.queenAI.dashDistance,
           rules.arena.edgePadding,
@@ -914,7 +955,16 @@
         queen.decisionMilliseconds = rules.queenAI.decisionMilliseconds;
         return;
       }
-      const attack = phase.attacks[Math.floor(Math.random() * phase.attacks.length)];
+      const preferredTypes = distance > rules.queenAI.approachDistance
+        ? ["projectile", "spikes", "wave"]
+        : ["melee", "combo", "teleport", "wave"];
+      const preferredAttacks = phase.attacks.filter((candidate) => preferredTypes.includes(candidate.type));
+      const availableAttacks = (preferredAttacks.length ? preferredAttacks : phase.attacks)
+        .filter((candidate) => candidate.id !== queen.lastAttackId);
+      const attackSequence = availableAttacks.length ? availableAttacks : phase.attacks;
+      const attack = attackSequence[queen.nextAttackIndex % attackSequence.length];
+      queen.nextAttackIndex += 1;
+      queen.lastAttackId = attack.id;
       queen.decisionMilliseconds = rules.queenAI.decisionMilliseconds / phase.speedMultiplier;
       startQueenAttack(attack);
     }
@@ -960,7 +1010,8 @@
       attackState.elapsed += deltaMilliseconds;
       if (!attackState.hit && attackState.elapsed >= move.windupMilliseconds) {
         attackState.hit = true;
-        damageQueen(move);
+        if (move.type === "projectile") launchPlayerProjectile(move, attackState);
+        else damageQueen(move);
       }
       if (attackState.elapsed >= move.windupMilliseconds + move.activeMilliseconds + move.recoveryMilliseconds) {
         state.player.attack = null;
@@ -993,10 +1044,15 @@
         projectile.age += deltaMilliseconds;
         projectile.element.style.left = `${projectile.x}px`;
         projectile.element.style.bottom = `${projectile.y}px`;
-        const withinReach = Math.abs(projectile.x - state.player.x)
-          <= rules.arena.playerHalfWidth + rules.queenAI.projectileRadius;
+        const playerProjectile = projectile.owner === "player";
+        const target = playerProjectile ? state.queen : state.player;
+        const targetHalfWidth = playerProjectile ? rules.arena.queenHalfWidth : rules.arena.playerHalfWidth;
+        const withinReach = Math.abs(projectile.x - target.x)
+          <= targetHalfWidth + projectile.radius;
         if (withinReach) {
-          if (state.player.dashMilliseconds <= 0 && state.player.y < rules.queenAI.projectileRadius * 2) {
+          if (playerProjectile) {
+            damageQueen(projectile.move, true, projectile.readByQueen);
+          } else if (state.player.dashMilliseconds <= 0 && state.player.y < rules.queenAI.projectileRadius * 2) {
             hurtPlayer(projectile.damage, { name: projectile.name });
           } else {
             setStatus(text.queenDash);
@@ -1063,9 +1119,7 @@
 
     function maybeAskForDiamonds() {
       if (state.phase !== "fight" || state.player.attack || state.queen.attack || state.projectiles.length) return;
-      const regularAttackCosts = ["punch", "kick", "light", "special"].map((id) => moveCost(id));
-      if (state.energy >= rules.energy.superCost) regularAttackCosts.push(moveCost("super"));
-      if (regularAttackCosts.some((cost) => state.diamonds >= cost)) return;
+      if (state.diamonds > 0) return;
       openDiamondQuestion();
     }
 
@@ -1132,6 +1186,7 @@
 
     function handleActionKey(key) {
       if (key === "w") jump();
+      else if (key === "shift") startDash(Math.sign(state.player.x - state.queen.x) || -1);
       else if (key === "z") {
         const specialInput = (state.pressed.has("d") || state.pressed.has("ArrowRight"))
           && (state.pressed.has("ArrowDown") || state.pressed.has("s"));
@@ -1153,19 +1208,24 @@
         beginMatch();
         return;
       }
-      const supported = ["a", "d", "w", "s", "z", "x", "c", "v", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
+      const supported = ["a", "d", "w", "s", "shift", "z", "x", "c", "v", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"];
       if (!supported.includes(key)) return;
       event.preventDefault();
       root.focus({ preventScroll: true });
       if (event.repeat) return;
       state.pressed.add(key);
       if (key === "a" || key === "d") directionPressed(key);
-      if (["w", "z", "x", "c", "v"].includes(key)) handleActionKey(key);
+      if (["w", "shift", "z", "x", "c", "v"].includes(key)) handleActionKey(key);
       renderUi();
     }
 
     function handleKeyUp(event) {
       state.pressed.delete(normalizeKey(event.key));
+      renderUi();
+    }
+
+    function clearHeldKeys() {
+      state.pressed.clear();
       renderUi();
     }
 
@@ -1176,6 +1236,10 @@
       button.setPointerCapture?.(event.pointerId);
       if (key === "w") {
         jump();
+        return;
+      }
+      if (key === "shift") {
+        startDash(Math.sign(state.player.x - state.queen.x) || -1);
         return;
       }
       state.pressed.add(key);
@@ -1198,7 +1262,8 @@
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.clear();
       root.removeEventListener("keydown", handleKeyDown);
-      root.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", clearHeldKeys);
       root.remove();
     }
 
@@ -1223,7 +1288,8 @@
     });
     arena.addEventListener("pointerdown", moveToArenaPoint);
     root.addEventListener("keydown", handleKeyDown);
-    root.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", clearHeldKeys);
     root.addEventListener("pointerdown", (event) => {
       if (event.target === root) root.focus({ preventScroll: true });
     });
