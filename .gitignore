@@ -1,4 +1,1 @@
-picture/cv/*
-!picture/cv/Turkan_cv.pdf
-picture/projects_pictures/*.png
-picture/projects_pictures/*.PNG
+﻿# Keep the CV and project artwork in the repository for GitHub Pages.

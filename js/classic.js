@@ -1,3 +1,4 @@
+// Classic portfolio page interactions.
 const questItems = document.querySelectorAll(".quest-item");
 const xpCount = document.querySelector("#xp-count");
 const xpFill = document.querySelector("#xp-fill");

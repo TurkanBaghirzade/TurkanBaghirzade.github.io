@@ -1,3 +1,4 @@
+// Classic portfolio page interactions.
 (() => {
   const book = document.querySelector("[data-journey-book]");
   const data = window.PORTFOLIO_DATA;
@@ -47,6 +48,9 @@
       title: volunteer.title,
       description: volunteer.text,
       role: volunteer.role,
+      image: volunteer.image,
+      imageAlt: volunteer.imageAlt,
+      imageCaption: volunteer.imageCaption,
       symbol: "✦",
       tags: ["Event support", "Volunteering", "Alheraz Group"]
     });

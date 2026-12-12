@@ -1,9 +1,12 @@
-﻿const stage = document.querySelector(".game-stage");
+// Scene navigation, fairy movement, mine, libraries, and game UI.
+const stage = document.querySelector(".game-stage");
 const player = document.querySelector("[data-player]");
 
 if (stage && player) {
   const data = window.PORTFOLIO_DATA || {};
   const copy = data.worlds || {};
+  // Stage URLs are consumed by css/styles.css, so they must be relative to that stylesheet.
+  const stageImageValue = (imagePath) => `url("../${String(imagePath).replace(/^\.\//, "")}")`;
   const progressCopy = data.gameProgress;
   const liveMessage = document.querySelector(".stage-live");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -251,7 +254,7 @@ if (stage && player) {
   if (intro && copy.homeIntro) intro.textContent = copy.homeIntro;
   if (stageLink) stageLink.hidden = true;
   if (edgeLink) edgeLink.hidden = true;
-  stage.style.setProperty("--stage-image", 'url("picture/home.jpeg")');
+  stage.style.setProperty("--stage-image", stageImageValue("images/backgrounds/home.jpeg"));
 
   const controls = new Set();
   const keyDirections = new Map([
@@ -820,8 +823,6 @@ if (stage && player) {
   function openSkillReveal(item, button) {
     if (!skillRevealOverlay) return;
     skillRevealReturnFocus = button;
-    skillRevealOverlay.querySelector(".skill-reveal-category").textContent = item.category;
-    skillRevealOverlay.querySelector(".skill-reveal-icon").textContent = item.icon;
     skillRevealOverlay.querySelector(".skill-reveal-title").textContent = item.title;
     skillRevealOverlay.querySelector(".skill-reveal-description").textContent = item.description;
     skillRevealOverlay.hidden = false;
@@ -945,7 +946,7 @@ if (stage && player) {
     transitioning = true;
     fade.classList.add("is-active");
     window.setTimeout(() => {
-      stage.style.setProperty("--stage-image", 'url("picture/background.jpeg")');
+      stage.style.setProperty("--stage-image", stageImageValue("images/backgrounds/background.jpeg"));
       stage.classList.add("is-castle-world");
       castleWorld = true;
       setGoalSummaryVisible(false);
@@ -1185,9 +1186,10 @@ if (stage && player) {
     skillRevealOverlay = document.createElement("div");
     skillRevealOverlay.className = "skill-reveal-overlay";
     skillRevealOverlay.hidden = true;
-    skillRevealOverlay.innerHTML = '<section class="skill-reveal-card" role="dialog" aria-modal="true" aria-labelledby="skill-reveal-title"><button class="skill-reveal-close" type="button" aria-label="Close treasure card">×</button><span class="skill-reveal-icon" aria-hidden="true"></span><p class="skill-reveal-category"></p><h2 class="skill-reveal-title" id="skill-reveal-title"></h2><p class="skill-reveal-description"></p></section>';
+    skillRevealOverlay.innerHTML = '<section class="skill-reveal-card" role="dialog" aria-modal="true" aria-labelledby="skill-reveal-title"><button class="skill-reveal-close" type="button">×</button><h2 class="skill-reveal-title" id="skill-reveal-title"></h2><p class="skill-reveal-description"></p></section>';
     stage.append(skillRevealOverlay);
     skillRevealClose = skillRevealOverlay.querySelector(".skill-reveal-close");
+    skillRevealClose.setAttribute("aria-label", data.skillsScene.revealClose);
     skillRevealClose.addEventListener("click", closeSkillReveal);
     skillRevealOverlay.addEventListener("click", (event) => {
       if (event.target === skillRevealOverlay) closeSkillReveal();
@@ -1277,7 +1279,7 @@ if (stage && player) {
       stage.classList.remove("is-library");
       stage.classList.add("is-mine");
       player.classList.add("has-pickaxe");
-      stage.style.setProperty("--stage-image", `url("${data.skillsScene.background}")`);
+      stage.style.setProperty("--stage-image", stageImageValue(data.skillsScene.background));
       if (hudTitle) hudTitle.textContent = data.skillsScene.title;
       if (worldBadge) worldBadge.textContent = "THE MINE ✦";
       if (hudProgress) hudProgress.textContent = "THE MINE · 05 / 05";
@@ -1324,7 +1326,7 @@ if (stage && player) {
       markSceneVisited(id);
       stage.classList.add("is-library");
       player.classList.remove("has-pickaxe");
-      stage.style.setProperty("--stage-image", `url("${library.background}")`);
+      stage.style.setProperty("--stage-image", stageImageValue(library.background));
       if (hudTitle) hudTitle.textContent = library.title;
       if (worldBadge) worldBadge.textContent = id === "school" ? "HOLBERTON ✦" : "ADA UNIVERSITY ✦";
       if (hudProgress) hudProgress.textContent = id === "school" ? "SCHOOL LIBRARY · 03 / 05" : "UNIVERSITY LIBRARY · 04 / 05";
@@ -1399,6 +1401,7 @@ if (stage && player) {
     collectKnowledgeCrystal(item);
     image.hidden = !item.image;
     media.hidden = !item.image;
+    media.classList.toggle("is-contained", item.imageFit === "contain");
     image.src = item.image || "";
     image.alt = item.imageAlt || "";
     note.hidden = !item.screenshotNote;
@@ -1485,7 +1488,7 @@ if (stage && player) {
       cardOverlay = null;
       stage.classList.remove("is-library", "is-mine");
       player.classList.add("has-pickaxe");
-      stage.style.setProperty("--stage-image", 'url("picture/background.jpeg")');
+      stage.style.setProperty("--stage-image", stageImageValue("images/backgrounds/background.jpeg"));
       if (hudTitle) hudTitle.textContent = copy.castleTitle || "Castle World";
       if (worldBadge) worldBadge.textContent = "WORLD 02 ✦";
       if (hudProgress) hudProgress.textContent = "CASTLE WORLD · 02 / 05";
@@ -1542,7 +1545,7 @@ if (stage && player) {
       castleHotspots?.remove();
       castleHotspots = null;
       stage.classList.remove("is-library", "is-castle-world", "is-mine", "is-boss-battle");
-      stage.style.setProperty("--stage-image", 'url("picture/home.jpeg")');
+      stage.style.setProperty("--stage-image", stageImageValue("images/backgrounds/home.jpeg"));
       if (gate.parentElement !== stage) stage.append(gate);
       gate.classList.remove("is-opening");
       if (hudTitle) hudTitle.textContent = copy.homeTitle || "The little door to adventure";
@@ -1854,7 +1857,3 @@ if (stage && player) {
   updateWorldMap();
   renderPlayer();
 }
-
-
-
-

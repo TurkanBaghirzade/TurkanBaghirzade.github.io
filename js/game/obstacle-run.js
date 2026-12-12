@@ -1,3 +1,4 @@
+// Obstacle-run mode, rewards, and challenge UI.
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 

@@ -1,27 +1,24 @@
+// Ice Queen battle controller and effects.
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   function start({ stage, data, diamonds, unlockedSkills = [], onReturn, onWin }) {
-    const rules = data.bossBattle.realTime;
+    const baseRules = data.bossBattle.realTime;
+    let rules = baseRules;
     const text = data.bossBattle.realTimeUi;
+    const comebackQuiz = data.bossBattle.lowHpQuiz;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const activeSkills = new Set(unlockedSkills);
+    let selectedDifficulty = baseRules.difficultyDefault || "normal";
 
     if (!rules || !text || typeof onReturn !== "function" || typeof onWin !== "function") {
       throw new Error("The real-time Ice Queen battle configuration is incomplete.");
     }
 
     const startingDiamonds = Math.max(0, Number(diamonds) || 0);
-    const activeSkills = new Set(unlockedSkills);
-    const skillBonusCopy = {
-      "skill-python": text.bonusPython,
-      "skill-c": text.bonusC,
-      "skill-javascript": text.bonusJavaScript,
-      "skill-html": text.bonusHtml,
-      "skill-css": text.bonusCss,
-      "skill-linux": text.bonusLinux,
-    };
     const state = {
       phase: "practice",
+      difficulty: selectedDifficulty,
       round: 1,
       playerWins: 0,
       queenWins: 0,
@@ -37,14 +34,13 @@
       comboHits: 0,
       lastComboHitAt: 0,
       queenPhaseId: rules.phases[0].id,
-      status: text.skillsUsed,
+      status: text.fight,
       pressed: new Set(),
       lastDirectionTap: { a: 0, d: 0 },
       lastMoveId: null,
       repeatedMoveCount: 0,
+      comebackQuizUsed: false,
       pythonHealUsed: false,
-      cssBurstUses: 0,
-      shieldCharges: 0,
       winNotified: false,
       ended: false,
       player: {
@@ -145,10 +141,6 @@
           <button type="button" class="rtb-touch-move" data-move="special"></button>
           <button type="button" class="rtb-touch-move" data-move="super"></button>
         </div>
-        <section class="rtb-skills">
-          <h2></h2>
-          <ul class="rtb-skill-list"></ul>
-        </section>
       </section>
       <section class="rtb-practice" role="dialog" aria-modal="false" aria-labelledby="rtb-practice-title">
         <div class="rtb-panel-card">
@@ -168,12 +160,30 @@
           <div class="rtb-result-actions">
             <button type="button" class="rtb-retry"></button>
             <button type="button" class="rtb-return"></button>
+            <a class="rtb-return rtb-cv-result" target="_blank" rel="noopener noreferrer" hidden></a>
             <a class="rtb-panel-exit" href="about.html"></a>
           </div>
         </div>
       </section>`;
     root.insertAdjacentHTML("beforeend", `<section class="rtb-diamond-question" role="dialog" aria-modal="false" aria-labelledby="rtb-diamond-question-title" hidden><div class="rtb-panel-card"><p class="rtb-kicker"></p><h2 id="rtb-diamond-question-title"></h2><p class="rtb-diamond-question-prompt"></p><div class="rtb-diamond-question-options"></div><p class="rtb-diamond-question-feedback" aria-live="polite"></p></div></section>`);
-    stage.append(root);
+    root.insertAdjacentHTML("beforeend", `<section class="rtb-comeback-quiz" role="dialog" aria-modal="true" aria-labelledby="rtb-comeback-title" hidden><div class="rtb-panel-card"><p class="rtb-kicker"></p><h2 id="rtb-comeback-title"></h2><p class="rtb-comeback-prompt"></p><div class="rtb-comeback-options"></div><p class="rtb-comeback-feedback" aria-live="polite"></p><button type="button" class="rtb-comeback-close"></button></div></section>`);
+    document.documentElement.append(root);
+    const syncViewportBounds = () => {
+      const header = document.querySelector(".site-header");
+      const headerHeight = header ? Math.max(0, Math.round(header.getBoundingClientRect().height)) : 0;
+      root.style.setProperty("position", "fixed", "important");
+      root.style.setProperty("top", `${headerHeight}px`, "important");
+      root.style.setProperty("right", "0", "important");
+      root.style.setProperty("bottom", "0", "important");
+      root.style.setProperty("left", "0", "important");
+      root.style.setProperty("width", "auto", "important");
+      root.style.setProperty("height", "auto", "important");
+      root.style.setProperty("max-width", "none", "important");
+      root.style.setProperty("margin", "0", "important");
+      root.style.setProperty("transform", "none", "important");
+    };
+    syncViewportBounds();
+    window.addEventListener("resize", syncViewportBounds);
 
     const query = (selector) => root.querySelector(selector);
     const queryAll = (selector) => [...root.querySelectorAll(selector)];
@@ -203,18 +213,14 @@
       return rules.phases.find((phase) => ratio >= phase.minimumHpRatio) || rules.phases[rules.phases.length - 1];
     }
 
-    function skill(id) {
-      return activeSkills.has(id) ? rules.skills[id] : null;
-    }
-
     function lightCost() {
-      const discount = skill("skill-html");
-      const base = rules.moves.light.diamondCost;
-      return discount ? Math.max(discount.minimumCost, base - discount.amount) : base;
+      return rules.moves.light.diamondCost;
     }
 
     function moveCost(id) {
-      return id === "light" ? lightCost() : rules.moves[id].diamondCost;
+      const configuredCost = id === "light" ? lightCost() : rules.moves[id].diamondCost;
+      const discount = skill("skill-html")?.diamondDiscount || 0;
+      return Math.max(0, configuredCost - (id === "light" || id === "special" ? discount : 0));
     }
 
     function formatted(template, values) {
@@ -247,11 +253,10 @@
     query(".rtb-queen-hud .rtb-health-name strong").textContent = text.queenName;
     query(".rtb-player-hud .rtb-portrait").textContent = text.playerPortrait;
     query(".rtb-queen-hud .rtb-portrait").textContent = text.queenPortrait;
-    query(".rtb-player .rtb-fighter-art img").src = "assets/golden-sun-fairy-transparent.png";
+    query(".rtb-player .rtb-fighter-art img").src = "images/game/golden-sun-fairy-transparent.png";
     query(".rtb-player .rtb-fighter-art img").alt = text.playerName;
     query(".rtb-queen-art").setAttribute("aria-label", text.queenName);
     query(".rtb-energy-label span").textContent = text.power;
-    query(".rtb-skills h2").textContent = text.skillsTitle;
     query(".rtb-practice .rtb-kicker").textContent = text.label;
     query(".rtb-practice h2").textContent = text.practiceTitle;
     query(".rtb-practice-copy").textContent = text.practiceHint;
@@ -260,10 +265,15 @@
     query(".rtb-result .rtb-kicker").textContent = text.label;
     query(".rtb-retry").textContent = text.retry;
     query(".rtb-return").textContent = text.return;
+    query(".rtb-cv-result").textContent = data.gameProgress.cv.openLabel;
+    query(".rtb-cv-result").href = new URL(data.gameProgress.cv.href, document.baseURI).href;
     query(".rtb-exit").textContent = text.exitGame;
     queryAll(".rtb-panel-exit").forEach((link) => { link.textContent = text.exitGame; });
     query(".rtb-diamond-question .rtb-kicker").textContent = text.diamondQuestionKicker;
     query("#rtb-diamond-question-title").textContent = text.diamondQuestionTitle;
+    query(".rtb-comeback-quiz .rtb-kicker").textContent = text.comebackKicker;
+    query("#rtb-comeback-title").textContent = text.comebackTitle;
+    query(".rtb-comeback-close").textContent = text.comebackClose;
 
     const actions = query(".rtb-actions");
     ["punch", "kick", "light", "special", "super"].forEach((moveId) => {
@@ -285,29 +295,53 @@
       button.textContent = label;
       button.setAttribute("aria-label", accessibleLabel);
     });
-    const skillList = query(".rtb-skill-list");
-    const skillLabels = [];
-    for (const [id, label] of Object.entries(skillBonusCopy)) {
-      if (!activeSkills.has(id)) continue;
-      const item = document.createElement(id === "skill-python" ? "button" : "li");
-      if (id === "skill-python") {
-        item.type = "button";
-        item.className = "rtb-skill-action";
-        item.setAttribute("aria-label", text.bonusPython);
-        item.addEventListener("click", usePythonHeal);
-      }
-      item.textContent = label;
-      item.dataset.skill = id;
-      skillLabels.push(item);
-    }
-    if (skillLabels.length) skillList.replaceChildren(...skillLabels);
-    else {
-      const item = document.createElement("li");
-      item.className = "rtb-no-skills";
-      item.textContent = text.noSkills;
-      skillList.append(item);
+
+    function skill(id) {
+      return activeSkills.has(id) ? rules.skills?.[id] : null;
     }
 
+    function applyDifficulty(difficulty) {
+      const preset = baseRules.difficultyModes[difficulty] || baseRules.difficultyModes.normal;
+      selectedDifficulty = difficulty in baseRules.difficultyModes ? difficulty : "normal";
+      state.difficulty = selectedDifficulty;
+      rules = {
+        ...baseRules,
+        playerHp: preset.playerHp,
+        queenHp: preset.queenHp,
+        player: {
+          ...baseRules.player,
+          dashMilliseconds: preset.dashMilliseconds,
+          dashCooldownMilliseconds: preset.dashCooldownMilliseconds,
+          blockDamageMultiplier: preset.blockDamageMultiplier,
+        },
+        queenAI: {
+          ...baseRules.queenAI,
+          decisionMilliseconds: Math.round(baseRules.queenAI.decisionMilliseconds * preset.queenDecisionMultiplier),
+          attackCooldownMilliseconds: Math.round(baseRules.queenAI.attackCooldownMilliseconds * preset.queenCooldownMultiplier),
+          reactWindowMilliseconds: Math.round(baseRules.queenAI.reactWindowMilliseconds * preset.queenReactWindowMultiplier),
+          reactionBlockCooldownMilliseconds: Math.round(baseRules.queenAI.reactionBlockCooldownMilliseconds * preset.queenReactionCooldownMultiplier),
+        },
+        moves: Object.fromEntries(Object.entries(baseRules.moves).map(([id, move]) => [id, {
+          ...move,
+          damage: Math.max(1, Math.round(move.damage * preset.playerDamageMultiplier)),
+          diamondCost: move.diamondCost
+            ? Math.max(1, Math.round(move.diamondCost * preset.diamondCostMultiplier))
+            : 0,
+        }])),
+        phases: baseRules.phases.map((phase) => ({
+          ...phase,
+          speedMultiplier: phase.speedMultiplier * preset.queenPhaseSpeedMultiplier,
+          attacks: phase.attacks.map((attack) => ({
+            ...attack,
+            damage: Math.max(1, Math.round(attack.damage * preset.queenDamageMultiplier)),
+            windupMilliseconds: Math.round(attack.windupMilliseconds * preset.queenWindupMultiplier),
+            recoveryMilliseconds: Math.round(attack.recoveryMilliseconds * preset.queenWindupMultiplier),
+            cooldownMilliseconds: Math.round(attack.cooldownMilliseconds * preset.queenCooldownMultiplier),
+          })),
+        })),
+      };
+      renderUi();
+    }
     function measureArena() {
       return arena.getBoundingClientRect();
     }
@@ -321,8 +355,8 @@
           setFighterPositions();
         } else if (Math.abs(width - lastArenaWidth) >= 1) {
           const scale = width / lastArenaWidth;
-          const minX = rules.arena.edgePadding;
-          const maxX = Math.max(minX, width - rules.arena.edgePadding);
+          const minX = arenaEdgePadding(width);
+          const maxX = Math.max(minX, width - minX);
           state.player.x = clamp(state.player.x * scale, minX, maxX);
           state.queen.x = clamp(state.queen.x * scale, minX, maxX);
         }
@@ -333,8 +367,8 @@
 
     function setFighterPositions() {
       const bounds = measureArena();
-      const minX = rules.arena.edgePadding;
-      const maxPlayerX = bounds.width - rules.arena.edgePadding;
+      const minX = arenaEdgePadding(bounds.width);
+      const maxPlayerX = Math.max(minX, bounds.width - minX);
       state.player.x = clamp(bounds.width * rules.arena.playerStartRatio, minX, maxPlayerX);
       state.queen.x = clamp(bounds.width * rules.arena.queenStartRatio, minX, maxPlayerX);
       state.player.y = 0;
@@ -347,6 +381,18 @@
       state.queen.dashMilliseconds = 0;
       state.projectiles.forEach((projectile) => projectile.element.remove());
       state.projectiles = [];
+    }
+
+    function arenaEdgePadding(width = measureArena().width) {
+      const playerRadius = playerElement.getBoundingClientRect().width / 2 || rules.arena.playerHalfWidth;
+      const queenRadius = queenElement.getBoundingClientRect().width / 2 || rules.arena.queenHalfWidth;
+      return Math.min(Math.max(playerRadius, queenRadius), width / 2);
+    }
+
+    function horizontalBounds() {
+      const width = measureArena().width;
+      const padding = arenaEdgePadding(width);
+      return { width, min: padding, max: Math.max(padding, width - padding) };
     }
 
     function moveCss() {
@@ -414,14 +460,11 @@
         const disabledForPhase = state.phase !== "fight" || Boolean(state.player.attack);
         const cost = moveCost(moveId);
         const noDiamonds = cost > state.diamonds;
-        const noSuper = moveId === "super" && state.energy < rules.energy.superCost;
-        button.disabled = disabledForPhase || noDiamonds || noSuper;
-        const costText = moveId === "super"
-          ? formatted(text.superCostFormat, { cost: rules.energy.superCost, diamonds: cost })
-          : text.freeMove;
+        button.disabled = disabledForPhase || noDiamonds;
+        const costText = text.freeMove;
         const displayedCost = cost > 0 ? `${cost} ${text.diamondIcon}` : costText;
         button.querySelector(".rtb-action-cost").textContent = displayedCost;
-        button.classList.toggle("is-unavailable", noDiamonds || noSuper);
+        button.classList.toggle("is-unavailable", noDiamonds);
       });
     }
 
@@ -521,11 +564,13 @@
       root.classList.remove("rtb-final-queen-falls", "rtb-final-player-falls");
       query(".rtb-practice").hidden = true;
       query(".rtb-diamond-question").hidden = true;
+      query(".rtb-comeback-quiz").hidden = true;
       query(".rtb-result").hidden = false;
       query(".rtb-result h2").textContent = winner === "player" ? text.matchWin : text.matchLose;
       query(".rtb-result-copy").textContent = winner === "player" ? text.winCopy : text.loseCopy;
       query(".rtb-retry").hidden = false;
       query(".rtb-return").hidden = false;
+      query(".rtb-cv-result").hidden = winner !== "player";
       if (winner === "player" && !state.winNotified) {
         state.winNotified = true;
         onWin();
@@ -570,8 +615,6 @@
       state.queen.lastAttackId = null;
       state.queenPhaseId = rules.phases[0].id;
       state.phaseNoticeMilliseconds = 0;
-      state.shieldCharges = skill("skill-c")?.chargesPerRound || 0;
-      state.cssBurstUses = skill("skill-css")?.usesPerRound || 0;
       setFighterPositions();
       setBanner(formatted(text.introRound, { round: state.round }), true, rules.roundIntroMilliseconds);
       setStatus(text.fight);
@@ -580,10 +623,12 @@
 
     function beginMatch() {
       if (state.phase !== "practice" && state.phase !== "result") return;
+      applyDifficulty(selectedDifficulty);
       state.playerWins = 0;
       state.queenWins = 0;
       state.diamonds = startingDiamonds;
       state.energy = 0;
+      state.comebackQuizUsed = false;
       state.pythonHealUsed = false;
       state.pressed.clear();
       state.phase = "intro";
@@ -602,8 +647,9 @@
     function startDash(direction) {
       if (state.phase !== "fight" || state.player.dashCooldownMilliseconds > 0) return;
       state.player.dashDirection = direction;
-      state.player.dashMilliseconds = rules.player.dashMilliseconds * (skill("skill-javascript")?.durationMultiplier || 1);
-      state.player.dashCooldownMilliseconds = rules.player.dashCooldownMilliseconds;
+      state.player.dashMilliseconds = rules.player.dashMilliseconds;
+      const dashCooldownMultiplier = skill("skill-javascript")?.dashCooldownMultiplier || 1;
+      state.player.dashCooldownMilliseconds = rules.player.dashCooldownMilliseconds * dashCooldownMultiplier;
       state.player.invulnerableMilliseconds = state.player.dashMilliseconds;
     }
 
@@ -624,36 +670,14 @@
       }
     }
 
-    function currentLightCost() {
-      return lightCost();
-    }
-
-    function usePythonHeal() {
-      if (state.phase !== "fight") return;
-      const healSkill = skill("skill-python");
-      if (!healSkill) return;
-      if (state.pythonHealUsed) {
-        setStatus(text.skillHealUsed);
-        return;
-      }
-      if (state.playerHp >= rules.playerHp) {
-        setStatus(text.skillHealFull);
-        return;
-      }
-      state.playerHp = Math.min(rules.playerHp, state.playerHp + healSkill.amount);
-      state.pythonHealUsed = true;
-      setStatus(formatted(text.skillHeal, { amount: healSkill.amount }));
-      createBurst(state.player.x, state.player.y, "light");
-      renderUi();
-    }
-
     function moveToArenaPoint(event) {
       if (state.phase !== "fight" || event.button !== 0) return;
       const bounds = measureArena();
-      const minX = rules.arena.edgePadding;
-      const maxX = Math.max(minX, bounds.width - rules.arena.edgePadding);
+      const { min: minX, max: maxX } = horizontalBounds();
       const queenDirection = Math.sign(state.queen.x - state.player.x) || state.player.facing;
-      const gap = rules.arena.playerHalfWidth + rules.arena.queenHalfWidth + 18;
+      const playerHalfWidth = playerElement.getBoundingClientRect().width / 2 || rules.arena.playerHalfWidth;
+      const queenHalfWidth = queenElement.getBoundingClientRect().width / 2 || rules.arena.queenHalfWidth;
+      const gap = playerHalfWidth + queenHalfWidth + 18;
       const queenEdge = state.queen.x - queenDirection * gap;
       const targetMax = queenDirection > 0 ? Math.min(maxX, queenEdge) : maxX;
       const targetMin = queenDirection < 0 ? Math.max(minX, queenEdge) : minX;
@@ -666,18 +690,13 @@
       const move = rules.moves[moveId];
       if (!move) return;
 
-      const cost = moveId === "light" ? currentLightCost() : move.diamondCost;
+      const cost = moveCost(moveId);
       if (cost > state.diamonds) {
         setStatus(formatted(text.noDiamonds, { move: move.name }));
         return;
       }
-      if (moveId === "super" && state.energy < rules.energy.superCost) {
-        setStatus(text.noPower);
-        return;
-      }
       state.player.facing = Math.sign(state.queen.x - state.player.x) || state.player.facing;
       state.diamonds -= cost;
-      if (moveId === "super") state.energy = Math.max(0, state.energy - rules.energy.superCost);
 
       if (state.lastMoveId === moveId) state.repeatedMoveCount += 1;
       else {
@@ -707,8 +726,10 @@
       const horizontalDistance = Math.abs(state.queen.x - state.player.x);
       const verticalDistance = Math.abs(state.player.y);
       const facingQueen = Math.sign(state.queen.x - state.player.x) === state.player.facing;
+      const playerHalfWidth = playerElement.getBoundingClientRect().width / 2 || rules.arena.playerHalfWidth;
+      const queenHalfWidth = queenElement.getBoundingClientRect().width / 2 || rules.arena.queenHalfWidth;
       return facingQueen
-        && horizontalDistance <= move.range + rules.arena.playerHalfWidth + rules.arena.queenHalfWidth
+        && horizontalDistance <= move.range + playerHalfWidth + queenHalfWidth
         && verticalDistance <= rules.arena.verticalHitTolerance;
     }
 
@@ -722,7 +743,7 @@
       state.projectiles.push({
         owner: "player",
         element,
-        x: state.player.x + direction * rules.arena.playerHalfWidth,
+        x: state.player.x + direction * (playerElement.getBoundingClientRect().width / 2 || rules.arena.playerHalfWidth),
         y: state.player.y + rules.queenAI.projectileStartHeight + 70,
         direction,
         damage: move.damage,
@@ -754,19 +775,13 @@
         setStatus(text.outOfRange);
         return;
       }
-      let damage = move.damage;
+      const playerDamageMultiplier = skill("skill-css")?.playerDamageMultiplier || 1;
+      let damage = Math.max(1, Math.round(move.damage * playerDamageMultiplier));
       const blocking = state.queen.blockingMilliseconds > 0
         || readByQueen
         || Boolean(state.player.attack?.readByQueen);
       if (blocking) damage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(damage * rules.queenAI.blockDamageMultiplier));
-      if (skill("skill-css") && state.cssBurstUses > 0) {
-        damage += skill("skill-css").amount;
-        state.cssBurstUses -= 1;
-        setStatus(formatted(text.skillBurst, { amount: skill("skill-css").amount }));
-        createBurst(state.queen.x, 0, "light");
-      } else {
-        setStatus(formatted(text.hitQueen, { attack: move.name, damage }));
-      }
+      setStatus(formatted(text.hitQueen, { attack: move.name, damage }));
       state.queenHp = Math.max(0, state.queenHp - damage);
       addDamageNumber(state.queen, damage, "rtb-player-damage");
       flash(state.queen, "light");
@@ -775,8 +790,8 @@
       state.hitStopMilliseconds = move.id === "super" ? rules.finalHitStopMilliseconds : rules.hitStopMilliseconds;
       state.queen.x = clamp(
         state.queen.x + state.player.facing * move.knockback,
-        rules.arena.edgePadding,
-        measureArena().width - rules.arena.edgePadding
+        horizontalBounds().min,
+        horizontalBounds().max
       );
       addPlayerCombo(move);
       changeQueenPhase();
@@ -794,13 +809,12 @@
         setStatus(text.queenDash);
         return false;
       }
-      if (state.shieldCharges > 0) {
-        state.shieldCharges -= 1;
-        finalDamage = 0;
-        message = text.shieldSuccess;
-      } else if (state.pressed.has("s")) {
-        const blockMultiplier = skill("skill-linux")?.damageMultiplier || 1;
-        finalDamage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(finalDamage * blockMultiplier));
+      if (state.pressed.has("s")) {
+        const mineBlockMultiplier = Math.min(
+          skill("skill-c")?.blockDamageMultiplier || 1,
+          skill("skill-linux")?.blockDamageMultiplier || 1
+        );
+        finalDamage = Math.max(rules.queenAI.minimumBlockedDamage, Math.round(finalDamage * rules.player.blockDamageMultiplier * mineBlockMultiplier));
         message = formatted(text.guardSuccess, { damage: damage - finalDamage });
       }
       state.playerHp = Math.max(0, state.playerHp - finalDamage);
@@ -810,12 +824,15 @@
       }
       setEnergy(finalDamage * rules.energy.perDamage);
       setStatus(message);
-      if (!state.pythonHealUsed && skill("skill-python") && state.playerHp <= skill("skill-python").triggerHp) {
-        const healAmount = skill("skill-python").amount;
-        state.playerHp = Math.min(rules.playerHp, state.playerHp + healAmount);
+      const pythonHeal = skill("skill-python");
+      if (!state.pythonHealUsed && pythonHeal && state.playerHp > 0 && state.playerHp <= pythonHeal.healTriggerHp) {
+        state.playerHp = Math.min(rules.playerHp, state.playerHp + pythonHeal.healAmount);
         state.pythonHealUsed = true;
-        setStatus(formatted(text.skillHeal, { amount: healAmount }));
+        setStatus(formatted(text.skillHeal, { amount: pythonHeal.healAmount }));
         createBurst(state.player.x, state.player.y, "light");
+      }
+      if (!state.comebackQuizUsed && state.playerHp <= (comebackQuiz?.triggerHp ?? 25) && openComebackQuiz()) {
+        return finalDamage > 0;
       }
       if (state.playerHp <= 0) finishRound("queen");
       return finalDamage > 0;
@@ -846,13 +863,14 @@
         const direction = Math.sign(state.player.x - state.queen.x) || -1;
         state.queen.x = clamp(
           state.player.x - direction * attack.teleportDistance,
-          rules.arena.edgePadding,
-          measureArena().width - rules.arena.edgePadding
+          horizontalBounds().min,
+          horizontalBounds().max
         );
         state.queen.dashMilliseconds = rules.queenAI.dashDurationMilliseconds;
         root.classList.add("rtb-queen-dashing");
         const newDistance = Math.abs(state.player.x - state.queen.x);
-        if (newDistance <= attack.range + rules.arena.playerHalfWidth
+        const playerHalfWidth = playerElement.getBoundingClientRect().width / 2 || rules.arena.playerHalfWidth;
+        if (newDistance <= attack.range + playerHalfWidth
           && state.player.dashMilliseconds <= 0
           && state.player.grounded) {
           hurtPlayer(attack.damage, attack);
@@ -937,14 +955,16 @@
       const phase = phaseForQueen();
       if (distance > rules.queenAI.approachDistance) {
         queen.x += directionToPlayer * rules.queenAI.moveSpeed * phase.speedMultiplier * deltaMilliseconds / 1000;
+        const bounds = horizontalBounds();
+        queen.x = clamp(queen.x, bounds.min, bounds.max);
       } else if (distance < rules.queenAI.retreatDistance
         && state.player.attack
         && state.player.attack.move.damage >= 22
         && queen.dashMilliseconds <= 0) {
         queen.x = clamp(
           queen.x - directionToPlayer * rules.queenAI.dashDistance,
-          rules.arena.edgePadding,
-          measureArena().width - rules.arena.edgePadding
+          horizontalBounds().min,
+          horizontalBounds().max
         );
         queen.dashMilliseconds = rules.queenAI.dashDurationMilliseconds;
         queen.dashDirection = -directionToPlayer;
@@ -959,11 +979,16 @@
         ? ["projectile", "spikes", "wave"]
         : ["melee", "combo", "teleport", "wave"];
       const preferredAttacks = phase.attacks.filter((candidate) => preferredTypes.includes(candidate.type));
-      const availableAttacks = (preferredAttacks.length ? preferredAttacks : phase.attacks)
-        .filter((candidate) => candidate.id !== queen.lastAttackId);
-      const attackSequence = availableAttacks.length ? availableAttacks : phase.attacks;
-      const attack = attackSequence[queen.nextAttackIndex % attackSequence.length];
-      queen.nextAttackIndex += 1;
+      const preferredSequence = preferredAttacks.length ? preferredAttacks : phase.attacks;
+      const freshSequence = preferredSequence.filter((candidate) => candidate.id !== queen.lastAttackId);
+      const repeatLastAttack = queen.lastAttackId
+        && Math.random() < rules.queenAI.attackRepeatChance;
+      const attackSequence = repeatLastAttack || !freshSequence.length ? preferredSequence : freshSequence;
+      const baseIndex = queen.nextAttackIndex % attackSequence.length;
+      const choiceCount = Math.min(rules.queenAI.attackOrderChoices, attackSequence.length);
+      const variedOffset = Math.floor(Math.random() * choiceCount);
+      const attack = attackSequence[(baseIndex + variedOffset) % attackSequence.length];
+      queen.nextAttackIndex += variedOffset + 1;
       queen.lastAttackId = attack.id;
       queen.decisionMilliseconds = rules.queenAI.decisionMilliseconds / phase.speedMultiplier;
       startQueenAttack(attack);
@@ -979,8 +1004,7 @@
       let direction = manualDirection || (player.targetX === null ? 0 : Math.sign(player.targetX - player.x));
       if (direction) player.facing = direction;
       if (player.dashMilliseconds > 0) {
-        const dashBonus = skill("skill-javascript")?.speedMultiplier || 1;
-        player.x += player.dashDirection * rules.player.dashSpeed * dashBonus * deltaSeconds;
+        player.x += player.dashDirection * rules.player.dashSpeed * deltaSeconds;
       } else if (direction) {
         const airMultiplier = player.grounded ? 1 : rules.player.airControlMultiplier;
         player.x += direction * rules.player.moveSpeed * airMultiplier * deltaSeconds;
@@ -999,8 +1023,8 @@
       } else {
         player.grounded = false;
       }
-      const width = measureArena().width;
-      player.x = clamp(player.x, rules.arena.edgePadding, width - rules.arena.edgePadding);
+      const bounds = horizontalBounds();
+      player.x = clamp(player.x, bounds.min, bounds.max);
     }
 
     function updatePlayerAttack(deltaMilliseconds) {
@@ -1046,7 +1070,8 @@
         projectile.element.style.bottom = `${projectile.y}px`;
         const playerProjectile = projectile.owner === "player";
         const target = playerProjectile ? state.queen : state.player;
-        const targetHalfWidth = playerProjectile ? rules.arena.queenHalfWidth : rules.arena.playerHalfWidth;
+        const targetHalfWidth = (playerProjectile ? queenElement : playerElement).getBoundingClientRect().width / 2
+          || (playerProjectile ? rules.arena.queenHalfWidth : rules.arena.playerHalfWidth);
         const withinReach = Math.abs(projectile.x - target.x)
           <= targetHalfWidth + projectile.radius;
         if (withinReach) {
@@ -1116,6 +1141,84 @@
       renderUi();
       optionList.querySelector("button")?.focus();
     }
+
+    function resumeAfterComebackQuiz(correct) {
+      const modal = query(".rtb-comeback-quiz");
+      if (state.phase !== "comeback-quiz") return;
+      modal.hidden = true;
+      state.currentQuestion = null;
+      state.phase = "fight";
+      state.pressed.clear();
+      root.focus({ preventScroll: true });
+      state.queen.attack = null;
+      state.queen.attackCooldownMilliseconds = Math.max(
+        state.queen.attackCooldownMilliseconds,
+        rules.queenAI.attackCooldownMilliseconds
+      );
+      if (correct) {
+        state.diamonds += text.comebackDiamondReward;
+        state.playerHp = Math.min(rules.playerHp, state.playerHp + text.comebackHpRestore);
+        setEnergy(text.comebackStardustRestore);
+        setStatus(formatted(text.comebackCorrect, {
+          diamonds: text.comebackDiamondReward,
+          hp: text.comebackHpRestore,
+          stardust: text.comebackStardustRestore,
+        }));
+        createBurst(state.player.x, state.player.y, "light");
+      } else {
+        setStatus(text.comebackWrong);
+      }
+      renderUi();
+      if (state.playerHp <= 0) finishRound("queen");
+    }
+
+    function openComebackQuiz() {
+      const pool = comebackQuiz?.questions || [];
+      if (state.phase !== "fight" || state.comebackQuizUsed || !pool.length) return false;
+      state.comebackQuizUsed = true;
+      state.phase = "comeback-quiz";
+      state.currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+      state.pressed.clear();
+      const question = state.currentQuestion;
+      query(".rtb-comeback-close").disabled = false;
+      query(".rtb-comeback-prompt").textContent = question.prompt;
+      query(".rtb-comeback-feedback").textContent = "";
+      const optionList = query(".rtb-comeback-options");
+      const choices = [...question.options];
+      for (let index = choices.length - 1; index > 0; index -= 1) {
+        const swap = Math.floor(Math.random() * (index + 1));
+        [choices[index], choices[swap]] = [choices[swap], choices[index]];
+      }
+      optionList.replaceChildren();
+      choices.forEach((choice) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rtb-question-choice";
+        button.textContent = choice;
+        button.addEventListener("click", () => {
+          if (state.phase !== "comeback-quiz" || state.currentQuestion !== question) return;
+          optionList.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+          query(".rtb-comeback-close").disabled = true;
+          const correct = choice === question.answer;
+          query(".rtb-comeback-feedback").textContent = correct
+            ? formatted(text.comebackCorrect, {
+              diamonds: text.comebackDiamondReward,
+              hp: text.comebackHpRestore,
+              stardust: text.comebackStardustRestore,
+            })
+            : text.comebackWrong;
+          schedule(() => resumeAfterComebackQuiz(correct), correct ? 850 : 550);
+        });
+        optionList.append(button);
+      });
+      query(".rtb-comeback-quiz").hidden = false;
+      setStatus(text.comebackTitle);
+      renderUi();
+      optionList.querySelector("button")?.focus();
+      return true;
+    }
+
+    query(".rtb-comeback-close").addEventListener("click", () => resumeAfterComebackQuiz(false));
 
     function maybeAskForDiamonds() {
       if (state.phase !== "fight" || state.player.attack || state.queen.attack || state.projectiles.length) return;
@@ -1262,6 +1365,7 @@
       timers.forEach((timer) => window.clearTimeout(timer));
       timers.clear();
       root.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", syncViewportBounds);
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", clearHeldKeys);
       root.remove();

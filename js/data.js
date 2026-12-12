@@ -1,49 +1,72 @@
+// Copy and configuration shared by the classic portfolio and game scenes.
 /* Shared portfolio copy for the normal site and game worlds. */
 window.PORTFOLIO_DATA = {
   home: {
     kicker: "A curious mind in her making",
     title: "Hi, I’m Turkan.<br><span>First-year IT student at ADA University.</span>",
-    intro: "I’m studying Information Technology at ADA University and completed Holberton School’s nine-month Computer Science program on a full scholarship, graduating with 94%.",
-    note: "C · Python · JavaScript · React · HTML5/CSS3 · Linux · Shell · Git/GitHub",
+    intro: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program with a 94% final grade on a 100% scholarship.",
+    note: "C | Python | JavaScript | React | HTML5 | CSS3 | Linux | Git | GitHub | VS Code | Cursor",
     caption: "First-year IT student · ADA University",
-    glance: ["C · Python", "JavaScript · React", "HTML5 · CSS3 · Linux", "Shell · Git/GitHub"],
+    glance: ["C · Python", "JavaScript · React", "HTML5 · CSS3 · Linux", "GitHub"],
     welcomeKicker: "About me",
-    welcome: "I’m a first-year Information Technology student at ADA University. I enjoy practical software projects, learning new tools, and working with a team.",
+    welcome: "I study Information Technology at ADA University and completed Holberton School’s Software Engineering / IT Program with a 94% final grade.",
     gameTitle: "The first sparkle",
     gameLink: "Begin the adventure",
     sceneHint: "Hint: Walk to the glowing Castle gate to start your journey."
   },
   about: {
-    kicker: "My journey · IT and computer science",
+    kicker: "My journey · information technology",
     title: "My journey in IT.",
-    intro: "I’m a first-year Information Technology student at ADA University, and I completed Holberton School’s nine-month Computer Science program.",
+    intro: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program on a 100% scholarship, with a 94% final grade.",
     educationTitle: "Where I’ve studied",
     education: [
       { label: "CURRENT STUDIES", title: "ADA University", detail: "Bachelor of Science in Information Technology · First year", result: "Admission score · 675 / 700" },
-      { label: "COMPLETED PROGRAM", title: "Holberton School", detail: "Nine-month Computer Science program", result: "Full scholarship · Graduated with 94%" }
+      { label: "COMPLETED PROGRAM", title: "Holberton School", detail: "Software Engineering / IT Program", result: "100% scholarship · Final grade 94%" },
+      { label: "TRAINING PROGRAM", title: "Ingress Academy", detail: "IT Specialist Training Program", result: "Computer hardware · Operating systems · Virtualization · Networking" }
     ],
+    skillGroups: {
+      programming: ["C", "Python", "JavaScript"],
+      web: ["React", "HTML5", "CSS3"],
+      tools: ["Linux", "Git", "GitHub", "VS Code", "Cursor"],
+      itSpecialistTraining: ["Computer hardware", "Operating systems", "Virtualization", "Networking"],
+      soft: ["Problem-solving", "Teamwork", "Critical thinking", "Adaptability", "Presentation skills"],
+      languages: ["Azerbaijani · Native", "English · Intermediate (B1)", "Korean · Beginner"]
+    },
+    skillsLabel: "Skills",
+    skillsHeading: "Skills, tools, and languages",
+    programmingLabel: "Programming",
+    webLabel: "Web",
+    toolsLabel: "Technical tools",
+    itSpecialistTrainingLabel: "IT Specialist Training · Ingress Academy",
+    ingressSkillsLabel: "Course skills",
+    softSkillsLabel: "Soft skills",
+    languagesLabel: "Languages",
     experienceTitle: "Projects & experience",
     experienceIntro: "Projects and team events from my studies.",
     experience: [
-      { category: "HOLBERTON · GAME HACKATHON", title: "GameHaton", text: "I gave the presentation and worked on the front end. [TODO: date, team size, what we built]", role: "Frontend · presentation" },
-      { category: "HOLBERTON · FINAL PROJECT", title: "GoGarabakh", text: "A platform that brings together services in Karabakh. I worked on the front end.", role: "Frontend Developer" },
-      { category: "URBAN PLANNING IDEATHON", title: "“Növbədə sən”", text: "Our team of 5 took part. The idea: a paper with a QR code is posted at stops, and people scan it to take a place in the queue. [TODO: organizer, date, English name, my role]", role: "Team of 5" }
+      { category: "HOLBERTON · 24-HOUR GAMEHATON", title: "Ecore", text: "My team built Ecore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Frontend · presentation and team coordination" },
+      { category: "HOLBERTON · FINAL PROJECT", title: "GoKarabakh", text: "GoKarabakh is a tourism and service platform from my Holberton School final project. I built responsive interfaces and interactive web views. I worked with the team using Git and GitHub to integrate the frontend and deliver the release.", role: "Frontend Developer" },
+      { category: "YOUTH FOUNDATION · IDEATHON", title: "“Növbə Sənindir”", text: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Team member · concept and product ideation" }
     ],
     volunteer: {
       category: "VOLUNTEER",
       title: "Alheraz Group · Karting Event",
-      text: "I volunteered at an Alheraz Group karting event.",
-      role: "Volunteer"
+      text: "I helped organize an Alheraz Group karting event, guided participants, and coordinated with other teams.",
+      role: "Volunteer",
+      image: "images/projects/alhezars.jpeg",
+      imageAlt: "Graphic with the word Volunteer and colorful raised hands.",
+      imageCaption: "Alheraz Group · Karting Event"
     },
-    hobbies: "Outside class, I make time for badminton and drawing."
+    hobbies: "Outside class, I make time for badminton and drawing.",
+    heroTags: ["Software Engineering / IT", "IT Specialist Training"]
   },
   projects: [
-    { title: "Logic Gates", group: "university", boxIcon: "⊳", tags: ["AND", "OR", "NOT"], description: "We built AND, OR and NOT gates on a breadboard.", role: "Ada University · Project 1", image: "picture/projects_pictures/project_1.jpg", imageAlt: "Project 1 image", imageCaption: "Logic Gates", video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p" },
-    { title: "Hour of AI", group: "university", boxIcon: "✧", tags: ["Bug Arena", "Algorithms"], description: "We visited Children’s Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm.", role: "Ada University · Project 2", image: "picture/projects_pictures/project_2.jpg", imageAlt: "Project 2 image", imageCaption: "Hour of AI", video: "https://youtu.be/IEVpVx6bn1g", imageFit: "contain" },
-    { title: "Robotics", group: "university", boxIcon: "⚙", tags: ["LEGO", "Complex Path", "Square Path"], description: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path.", role: "Ada University · Project 3", image: "picture/projects_pictures/project_3.jpg", imageAlt: "Project 3 image", imageCaption: "Robotics", video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e" },
-    { title: "GameHaton", group: "team", boxIcon: "🎮", tags: ["Game Hackathon", "Frontend"], description: "I gave the presentation and worked on the front end. [TODO: date, team size, what we built]", role: "Holberton School · Front end and presentation", link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub" },
-    { title: "GoGarabakh", group: "team", boxIcon: "🧭", tags: ["Final project", "Frontend"], description: "A platform that brings together services in Karabakh. I worked on the front end.", role: "Holberton School · Frontend Developer", link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project" },
-    { title: "“Növbədə sən” · Urban Planning Ideathon", group: "team", boxIcon: "⌗", tags: ["QR code", "Queue"], description: "Our team of 5 took part. A paper with a QR code is posted at stops, and people scan it to take a place in the queue. [TODO: organizer, date, English name, my role]", role: "Urban Planning Ideathon", image: "picture/projects_pictures/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo", imageCaption: "Urban Planning Ideathon" }
+    { title: "Logic Gates", group: "university", boxIcon: "⊳", tags: ["AND", "OR", "NOT"], description: "In this project we built AND, OR and NOT logic gates on a breadboard, using LEDs, transistors and resistors. We worked as a team and finished the project together. I was the team leader and built the OR gate. I also edited about half of the project video.", role: "Ada University · Project 1", image: "images/projects/project_1.jpg", imageAlt: "Team photo from the Logic Gates project.", imageCaption: "Logic Gates", video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p" },
+    { title: "Hour of AI", group: "university", boxIcon: "✧", tags: ["Bug Arena", "Algorithms"], description: "We visited Children's Home No. 1, which we chose because we felt the children there needed this kind of activity more. We introduced them to Bug Arena and explained what an algorithm is. I explained the Square algorithm to the children, and I also helped with editing the project video.", role: "Ada University · Project 2", image: "images/projects/project_2.jpg", imageAlt: "Image from the Hour of AI project.", imageCaption: "Hour of AI", video: "https://youtu.be/IEVpVx6bn1g", imageFit: "contain" },
+    { title: "Robotics", group: "university", boxIcon: "⚙", tags: ["LEGO", "Complex Path", "Square Path"], description: "The goal was to give a ready-made LEGO robot code so it could complete a Complex Path and a Square Path. We wrote the code in MakeCode, downloaded it, and tested it on the robot. I also helped edit the project video.", role: "Ada University · Project 3", image: "images/projects/project_3.jpg", imageAlt: "A LEGO robot following a taped path on the floor.", imageCaption: "Robotics", video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e" },
+    { title: "Ecore · GameHaton", group: "team", boxIcon: "🎮", tags: ["24-hour hackathon", "Web application", "Presentation"], description: "Our team built Ecore, a web application, from scratch during Holberton’s 24-hour GameHaton. I worked on the front end, helped develop the project concept, and coordinated the pitch presentation.", role: "Holberton School · Frontend and presentation", image: "images/projects/gamehaton.png", imageAlt: "GameHaton controller and puzzle-piece artwork", imageCaption: "Ecore · GameHaton", imageFit: "contain", link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub" },
+    { title: "GoKarabakh", group: "team", boxIcon: "🧭", tags: ["Tourism", "Services", "Frontend"], description: "GoKarabakh is a tourism and service platform from my Holberton School final project. I built responsive interfaces and interactive web views. I worked with the team using Git and GitHub to integrate the frontend and deliver the release.", role: "Holberton School · Frontend Developer", image: "images/projects/gokarabakh.png", imageAlt: "Go Qarabağ homepage screenshot", imageCaption: "Go Qarabağ", imageFit: "contain", link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project" },
+    { title: "“Növbə Sənindir”", group: "team", boxIcon: "⌗", tags: ["QR code", "Queue access", "Product ideation"], description: "Our team of 5 took part in the Youth Foundation’s “Human-Centered Cities” Ideathon. We developed a QR queue concept for bus stops: people scan a posted code to take a place in line. I contributed to concept and product ideation.", role: "Youth Foundation · Human-Centered Cities Ideathon", image: "images/projects/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo", imageCaption: "Youth Foundation Ideathon" }
   ],
   projectsPage: {
     kicker: "Coursework",
@@ -58,30 +81,30 @@ window.PORTFOLIO_DATA = {
     teamGroup: "Hackathons and team events",
     openBox: "Open the magic box",
     closeBox: "Close the magic box",
-    technologyTags: "Technology and project tags",
+    technologyTags: "Project themes and tools",
     repositoryLabel: "GitHub repository ↗",
     videoLabel: "Watch project video ↗",
   },
   gameObjects: [
     {
       id: "education", icon: "📚", label: "Open the books", title: "A lesson in learning",
-      body: "I’m a first-year Information Technology student at ADA University. I completed Holberton School’s nine-month Computer Science program on a full scholarship, graduating with 94%.",
-      image: "picture/Turkan-portrait.jpg", alt: "Turkan outdoors in a yellow top", x: 0.37, y: 0.59, walkX: 0.25, walkY: 0.89
+      body: "I study Information Technology at ADA University. I completed Holberton School’s Software Engineering / IT Program on a 100% scholarship, with a 94% final grade. I also completed Ingress Academy’s IT Specialist Training Program in computer hardware, operating systems, virtualization, and networking.",
+      image: "images/profile/turkan-portrait.jpg", alt: "Turkan outdoors in a yellow top", x: 0.37, y: 0.59, walkX: 0.25, walkY: 0.89
     },
     {
       id: "skills", icon: "✎", label: "Read the blackboard", title: "Tools in my kit",
-      body: "C, Python, JavaScript, React, HTML5, CSS3, Linux, Shell, Git, and GitHub.",
-      image: "picture/skills.jpeg", alt: "A visual from Turkan’s skills portfolio", x: 0.84, y: 0.56, walkX: 0.77, walkY: 0.79
+      body: "My programming and web skills include C, Python, JavaScript, React, HTML5, and CSS3. My tools include Linux, Git, GitHub, VS Code, and Cursor. My IT Specialist Training at Ingress Academy covered computer hardware, operating systems, virtualization, and networking.",
+      image: "images/backgrounds/skills.jpeg", alt: "A visual from Turkan’s skills portfolio", x: 0.84, y: 0.56, walkX: 0.77, walkY: 0.79
     },
     {
       id: "projects", icon: "🏆", label: "Inspect the trophy shelf", title: "Projects and hackathons",
-      body: "Logic Gates, Hour of AI, Robotics, GameHaton, GoGarabakh, and the “Növbədə sən” Urban Planning Ideathon.",
-      image: "picture/projects_pictures/project_1.jpg", alt: "Turkan and her teammates working together on a university project", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
+      body: "Logic Gates, Hour of AI, Robotics, Ecore at GameHaton, GoKarabakh, and the “Növbə Sənindir” Ideathon.",
+      image: "images/projects/project_1.jpg", alt: "Turkan and her teammates working together on a university project", x: 0.68, y: 0.65, walkX: 0.73, walkY: 0.91
     },
     {
       id: "outside-code", icon: "✧", label: "Browse the sketchbook", title: "Away from the screen",
       body: "Outside class and projects, I enjoy badminton and drawing.",
-      image: "picture/personality.jpeg", alt: "Turkan’s original fairy character concept", x: 0.48, y: 0.7, walkX: 0.45, walkY: 0.92
+      image: "images/profile/personality.jpeg", alt: "Turkan’s original fairy character concept", x: 0.48, y: 0.7, walkX: 0.45, walkY: 0.92
     }
   ],
   worlds: {
@@ -97,31 +120,41 @@ window.PORTFOLIO_DATA = {
   libraries: {
     school: {
       title: "School Library",
-      subtitle: "HOLBERTON SCHOOL · NINE-MONTH CS PROGRAM",
-      background: "picture/library.jpeg",
+      subtitle: "HOLBERTON SCHOOL · SOFTWARE ENGINEERING / IT PROGRAM",
+      background: "images/backgrounds/library.jpeg",
       intro: "My Holberton School projects.",
       hint: "Hint: Walk around the library floor and open a project shelf to read its card.",
       items: [
         {
           id: "gamehaton", icon: "🎮", label: "GameHaton", title: "GameHaton · Game Hackathon",
           x: 0.82, y: 0.55, walkX: 0.8, walkY: 0.88,
-          image: "picture/projects.jpeg", imageAlt: "GameHaton project image placeholder",
-          fields: [ { label: "My role", value: "I gave the presentation and worked on the front end." }, { label: "Details", value: "[TODO: date, team size, what we built]" } ],
+          image: "images/projects/gamehaton.png", imageAlt: "GameHaton controller and puzzle-piece artwork", imageFit: "contain",
+      fields: [ { label: "Project", value: "Our team built Ecore, a web application, from scratch during a 24-hour hackathon." }, { label: "My role", value: "I worked on the front end, helped develop the concept, and coordinated the pitch presentation." } ],
           link: "https://github.com/BL4Y3-exe/GameHaton", linkLabel: "View on GitHub ↗"
         },
         {
-          id: "gogarabakh", icon: "🧭", label: "GoGarabakh", title: "GoGarabakh",
+          id: "gogarabakh", icon: "🧭", label: "GoKarabakh", title: "GoKarabakh",
           x: 0.53, y: 0.69, walkX: 0.51, walkY: 0.89,
-          image: "picture/projects.jpeg", imageAlt: "GoGarabakh project image placeholder",
+          image: "images/projects/gokarabakh.png", imageAlt: "Go Qarabağ homepage screenshot", imageFit: "contain",
           fields: [ { label: "What we built", value: "A platform that brings together services in Karabakh." }, { label: "My role", value: "Frontend Developer." } ],
           link: "https://gokarabakh.kerimvtamerlan.workers.dev/", linkLabel: "View project ↗"
+        },
+        {
+          id: "ideathon", icon: "⌗", label: "IdeaHaton", title: "IdeaHaton · “Növbə Sənindir”",
+          x: 0.28, y: 0.58, walkX: 0.28, walkY: 0.89,
+          image: "images/projects/ideahaton.jpeg", imageAlt: "Urban Planning Ideathon team photo",
+          fields: [
+            { label: "Project", value: "“Növbə Sənindir” at the Youth Foundation’s “Human-Centered Cities” Ideathon. Our team had 5 members." },
+            { label: "Idea", value: "Papers with QR codes are posted at stops. People scan a code to take a place in the queue." },
+            { label: "My role", value: "Team member focused on concept and product ideation." }
+          ]
         }
       ]
     },
     university: {
       title: "University Library",
       subtitle: "ADA UNIVERSITY · COURSE PROJECTS",
-      background: "picture/projects.jpeg",
+      background: "images/backgrounds/projects.jpeg",
       intro: "Projects from my IT studies at ADA University.",
       hint: "Hint: Open each of the 3 project cards to collect its knowledge crystal.",
       crystalIds: ["logic-gates", "hour-of-code", "robotics"],
@@ -129,30 +162,30 @@ window.PORTFOLIO_DATA = {
         {
           id: "logic-gates", icon: "📗", label: "Project 1 · Logic Gates", title: "Project 1: Logic Gates",
           x: 0.22, y: 0.43, walkX: 0.18, walkY: 0.88,
-          image: "picture/projects_pictures/project_1.jpg", imageAlt: "Turkan and teammates working at a lab table for their Logic Gates project.",
+          image: "images/projects/project_1.jpg", imageAlt: "Turkan and teammates working at a lab table for their Logic Gates project.",
           screenshotNote: "Team photo from the Logic Gates project.",
           fields: [
-            { label: "Description", value: "We built AND, OR and NOT gates on a breadboard." }
+            { label: "Description", value: "In this project we built AND, OR and NOT logic gates on a breadboard, using LEDs, transistors and resistors. We worked as a team and finished the project together. I was the team leader and built the OR gate. I also edited about half of the project video." }
           ],
           video: "https://youtu.be/qCbFAT3L8-U?si=jrjMcKtAnC06nl0p"
         },
         {
           id: "hour-of-code", icon: "📙", label: "Project 2 · Hour of AI", title: "Project 2: Hour of AI",
           x: 0.78, y: 0.43, walkX: 0.82, walkY: 0.88,
-          image: "picture/projects_pictures/project_2.jpg", imageAlt: "Hour of AI project image", imageFit: "contain",
+          image: "images/projects/project_2.jpg", imageAlt: "Hour of AI project image", imageFit: "contain",
           screenshotNote: "Hour of AI",
           fields: [
-            { label: "Description", value: "We visited Children’s Home No. 1 and taught the kids about algorithms using Bug Arena. We explained Random, Square, and Back and Forth. I explained the Square algorithm." }
+            { label: "Description", value: "We visited Children's Home No. 1, which we chose because we felt the children there needed this kind of activity more. We introduced them to Bug Arena and explained what an algorithm is. I explained the Square algorithm to the children, and I also helped with editing the project video." }
           ],
           video: "https://youtu.be/IEVpVx6bn1g"
         },
         {
           id: "robotics", icon: "🤖", label: "Project 3 · Robotics", title: "Project 3: Robotics",
           x: 0.53, y: 0.65, walkX: 0.54, walkY: 0.92,
-          image: "picture/projects_pictures/project_3.jpg", imageAlt: "A LEGO robot following a taped path on the floor.",
+          image: "images/projects/project_3.jpg", imageAlt: "A LEGO robot following a taped path on the floor.",
           screenshotNote: "LEGO robot completing the robotics path challenge.",
           fields: [
-            { label: "Description", value: "We were given a robot built from LEGO and programmed it to drive along a Complex Path and a Square Path." }
+            { label: "Description", value: "The goal was to give a ready-made LEGO robot code so it could complete a Complex Path and a Square Path. We wrote the code in MakeCode, downloaded it, and tested it on the robot. I also helped edit the project video." }
           ],
           video: "https://youtu.be/y-geQwusOCI?si=lejBto_P8vUhdj-e"
         }
@@ -162,21 +195,24 @@ window.PORTFOLIO_DATA = {
   skillsScene: {
     title: "The Skill Mine",
     subtitle: "SKILLS AND HOBBIES · UNEARTHED ONE BY ONE",
-    background: "picture/skills.jpeg",
+    background: "images/backgrounds/skills.jpeg",
     intro: "Take the pickaxe and uncover my skills and hobbies, one buried sparkle at a time.",
     sceneHint: "Hint: Click a buried sparkle to dig, then read the skill card you uncover.",
+    revealClose: "Close skill card",
     magicBag: {
       title: "Treasures",
       diamondLabel: "Battle diamonds",
       empty: "The mine is quiet. Dig at a buried sparkle to uncover your first treasure."
     },
     items: [
-      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "C is a general-purpose programming language that gives direct control over how a program uses memory. It is used to build operating systems, embedded software, and efficient command-line programs. At Holberton, I learned C through programming exercises; [add a project or concept you want to highlight].", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
-      { id: "skill-python", icon: "Py", label: "Python", title: "Python", category: "Skill", description: "Python is a readable, general-purpose programming language with a large ecosystem of libraries. It is often used for automation, data work, web services, and scripting. At Holberton, I learned Python through programming exercises; [add a project or concept you want to highlight].", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
-      { id: "skill-javascript", icon: "JS", label: "JavaScript", title: "JavaScript", category: "Skill", description: "JavaScript is the front-end language that makes web pages interactive. It is used to respond to user actions, update page content, and build browser-based applications. At Holberton, I learned JavaScript through web development exercises; [add a project or concept you want to highlight].", x: 0.46, y: 0.62, walkX: 0.46, walkY: 0.84 },
-      { id: "skill-html", icon: "5", label: "HTML", title: "HTML", category: "Skill", description: "HTML is the markup language that gives web pages their structure and meaning. It is used to organize headings, text, links, forms, images, and other page content. At Holberton, I learned HTML while building web pages; [add a project or concept you want to highlight].", x: 0.64, y: 0.62, walkX: 0.64, walkY: 0.84 },
-      { id: "skill-css", icon: "3", label: "CSS", title: "CSS", category: "Skill", description: "CSS is the style-sheet language used to control how web pages look and adapt to different screens. It is used for layouts, colors, typography, and responsive design. At Holberton, I learned CSS while styling web projects; [add a project or concept you want to highlight].", x: 0.82, y: 0.62, walkX: 0.82, walkY: 0.84 },
-      { id: "skill-linux", icon: "L", label: "Linux", title: "Linux", category: "Skill", description: "Linux is an open-source operating system commonly used on servers and in software development. Its command line helps developers navigate files, run programs, and manage development tools. At Holberton, I learned Linux command-line workflows; [add a project or concept you want to highlight].", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 }
+      { id: "skill-c", icon: "C", label: "C", title: "C", category: "Skill", description: "A low-level language for programs close to the hardware.", x: 0.1, y: 0.62, walkX: 0.1, walkY: 0.84 },
+      { id: "skill-python", icon: "Py", label: "Python", title: "Python", category: "Skill", description: "A general-purpose language for scripts, data, and back-end work.", x: 0.28, y: 0.62, walkX: 0.28, walkY: 0.84 },
+      { id: "skill-javascript", icon: "JS", label: "JavaScript", title: "JavaScript", category: "Skill", description: "A programming language that makes websites interactive on the front end.", x: 0.46, y: 0.62, walkX: 0.46, walkY: 0.84 },
+      { id: "skill-html", icon: "5", label: "HTML", title: "HTML", category: "Skill", description: "The structure of web pages.", x: 0.64, y: 0.62, walkX: 0.64, walkY: 0.84 },
+      { id: "skill-css", icon: "3", label: "CSS", title: "CSS", category: "Skill", description: "Styles and lays out web pages.", x: 0.82, y: 0.62, walkX: 0.82, walkY: 0.84 },
+      { id: "skill-linux", icon: "L", label: "Linux", title: "Linux", category: "Skill", description: "An operating system used for servers and development.", x: 0.1, y: 0.73, walkX: 0.1, walkY: 0.88 },
+      { id: "skill-hardware", icon: "HW", label: "Computer Hardware", title: "Computer Hardware", category: "Ingress Academy course", description: "The physical parts of a computer and how they work together.", x: 0.34, y: 0.73, walkX: 0.34, walkY: 0.88 },
+      { id: "skill-operating-systems", icon: "OS", label: "Operating Systems", title: "Operating Systems", category: "Ingress Academy course", description: "Software that manages computer hardware and applications.", x: 0.84, y: 0.75, walkX: 0.84, walkY: 0.88 }
     ]
   },
   sceneFloors: {
@@ -219,7 +255,7 @@ window.PORTFOLIO_DATA = {
       touchDodge: "DODGE",
       touchDodgeLabel: "Dodge away from the Ice Queen",
       freeMove: "",
-      superCostFormat: "{cost}% POWER + {diamonds} 💎",
+      superCostFormat: "{diamonds} 💎",
       moveKeys: { punch: "Z", kick: "X", light: "C", special: "↓ + → + Z", super: "V" },
       playerHp: "LIGHT",
       queenHp: "FROST",
@@ -228,10 +264,10 @@ window.PORTFOLIO_DATA = {
       timer: "TIME",
       diamonds: "DIAMONDS",
       power: "STARDUST",
-      powerReady: "SUPER READY",
+      powerReady: "STARDUST FULL",
       combo: "HIT STREAK ×{count}",
       practiceTitle: "Before the first bell",
-      practiceHint: "Move with A/D, jump with W, block with S, dodge with Shift, and attack with Z/X. C, ↓ + → + Z, and V use diamonds or Stardust.",
+      practiceHint: "Move with A/D, jump with W, block with S, dodge with Shift, and attack with Z/X. C and ↓ + → + Z use diamonds. V costs 4 diamonds.",
       startFight: "Start the duel",
       skipFight: "Skip fight, show CV",
       introRound: "ROUND {round} — FIGHT!",
@@ -239,15 +275,14 @@ window.PORTFOLIO_DATA = {
       warning: "{attack} is winding up — react now!",
       phaseChange: "PHASE {phase} · {name}",
       guardSuccess: "You guarded {damage} damage.",
-      shieldSuccess: "Your C skill shield stopped the hit!",
       hitPlayer: "{attack} lands for {damage}.",
       hitQueen: "{attack} connects for {damage}.",
       blockedQueen: "The Queen read that repeated move and blocked it.",
       queenGuard: "The Ice Queen guards!",
       queenDash: "The Ice Queen slips away!",
       noDiamonds: "Not enough diamonds for {move}. Collect more in the Mine.",
-      noPower: "Fill the Stardust bar to use your super.",
-      superReady: "Stardust is full. Press V for your super!",
+      noPower: "Aurora Break costs 4 diamonds.",
+      superReady: "Your Stardust meter is full.",
       outOfRange: "Move closer to land that strike.",
       projectileLaunched: "{move} is flying toward the Ice Queen!",
       roundWon: "ROUND {round} · YOUR POINT",
@@ -263,6 +298,10 @@ window.PORTFOLIO_DATA = {
       retry: "Retry",
       return: "Return to Castle World",
       controlsTitle: "Fight controls",
+      difficultyTitle: "Choose difficulty",
+      difficultyEasy: "Easy",
+      difficultyNormal: "Normal",
+      difficultyHard: "Hard",
       move: "Move",
       jump: "Jump",
       block: "Block",
@@ -271,14 +310,6 @@ window.PORTFOLIO_DATA = {
       light: "Light power",
       special: "Special",
       super: "Super",
-      skillsTitle: "Mine skills active",
-      noSkills: "No Mine skills equipped yet.",
-      bonusPython: "Python · click to heal once per round",
-      bonusC: "C · one-hit crystal guard each round",
-      bonusJavaScript: "JavaScript · faster dash",
-      bonusHtml: "HTML · cheaper light power",
-      bonusCss: "CSS · one sparkle burst each round",
-      bonusLinux: "Linux · stronger blocks",
       touchLeft: "←",
       touchRight: "→",
       touchLeftLabel: "A · Move left",
@@ -294,19 +325,24 @@ window.PORTFOLIO_DATA = {
       touchSuper: "Super",
       queenCombo: "ICE COMBO ×{hits}",
       playerCombo: "LIGHT COMBO ×{hits}",
-      skillHeal: "Python restores {amount} HP!",
-      skillHealFull: "Python can heal after you lose HP.",
-      skillHealUsed: "Python's heal has already been used this round.",
-      skillBurst: "CSS Sparkle Burst adds {amount} damage!",
-      skillsUsed: "Your Mine skills are ready when you need them.",
       cvAlt: "Open Turkan's CV in a new tab",
       diamondQuestionKicker: "Starlight reserve",
       diamondQuestionTitle: "Your diamonds are spent. Answer a skills question to continue.",
       diamondQuestionCorrect: "Correct! +{diamonds} diamonds. The fight continues.",
       diamondQuestionWrong: "Not quite. The Ice Queen wins this round.",
-      diamondReward: 4
+      diamondReward: 4,
+      comebackKicker: "A little starlight remains",
+      comebackTitle: "Quick portfolio question",
+      comebackCorrect: "Correct! +{diamonds} diamond, +{hp} HP, and {stardust} Stardust.",
+      comebackWrong: "Not quite. The duel continues.",
+      comebackClose: "Continue the duel",
+      comebackDiamondReward: 1,
+      comebackHpRestore: 18,
+      comebackStardustRestore: 20,
+      skillHeal: "Python restores {amount} HP!"
     },
     realTime: {
+      // Tune battle numbers here; Normal is the fixed duel preset shown to players.
       playerHp: 100,
       queenHp: 135,
       totalRounds: 1,
@@ -335,7 +371,8 @@ window.PORTFOLIO_DATA = {
         dashSpeed: 650,
         dashMilliseconds: 180,
         dashCooldownMilliseconds: 420,
-        doubleTapMilliseconds: 260
+        doubleTapMilliseconds: 260,
+        blockDamageMultiplier: 0.58
       },
       energy: {
         maximum: 100,
@@ -350,6 +387,7 @@ window.PORTFOLIO_DATA = {
         damageNumberMilliseconds: 720
       },
       moves: {
+        // Special-power damage was reduced relative to its unchanged diamond cost: Dawnflare 30 -> 27, Aurora 58 -> 48.
         punch: {
           name: "Radiant Jab", damage: 9, diamondCost: 0, range: 158,
           windupMilliseconds: 95, activeMilliseconds: 90, recoveryMilliseconds: 260,
@@ -366,27 +404,27 @@ window.PORTFOLIO_DATA = {
           knockback: 48, energyGain: 18, comboWindowMilliseconds: 900
         },
         special: {
-          name: "Dawnflare Arc", damage: 30, diamondCost: 3, type: "projectile", projectileSpeed: 790, projectileRadius: 24,
+          name: "Dawnflare Arc", damage: 27, diamondCost: 3, type: "projectile", projectileSpeed: 790, projectileRadius: 24,
           windupMilliseconds: 340, activeMilliseconds: 140, recoveryMilliseconds: 560,
           knockback: 65, energyGain: 22, comboWindowMilliseconds: 950
         },
         super: {
-          name: "Aurora Break", damage: 58, diamondCost: 5, type: "projectile", projectileSpeed: 900, projectileRadius: 30,
+          name: "Aurora Break", damage: 48, diamondCost: 4, type: "projectile", projectileSpeed: 900, projectileRadius: 30,
           windupMilliseconds: 520, activeMilliseconds: 180, recoveryMilliseconds: 780,
           knockback: 100, energyGain: 0, comboWindowMilliseconds: 1200
         }
       },
       queenAI: {
-        moveSpeed: 142,
+        moveSpeed: 148,
         approachDistance: 330,
         retreatDistance: 152,
-        decisionMilliseconds: 240,
-        attackCooldownMilliseconds: 460,
-        reactWindowMilliseconds: 240,
-        blockRepeatedMoveAt: 2,
-        blockDurationMilliseconds: 680,
-        blockDamageMultiplier: 0.18,
-        reactionBlockCooldownMilliseconds: 950,
+        decisionMilliseconds: 220,
+        attackCooldownMilliseconds: 450,
+        reactWindowMilliseconds: 220,
+        blockRepeatedMoveAt: 3,
+        blockDurationMilliseconds: 650,
+        blockDamageMultiplier: 0.3,
+        reactionBlockCooldownMilliseconds: 900,
         dashSpeed: 530,
         dashDistance: 150,
         dashDurationMilliseconds: 230,
@@ -394,7 +432,55 @@ window.PORTFOLIO_DATA = {
         projectileRadius: 22,
         projectileLifeMilliseconds: 1800,
         projectileStartHeight: 62,
-        minimumBlockedDamage: 1
+        minimumBlockedDamage: 1,
+        // More possible choices add attack variety; a small repeat chance keeps patterns less predictable.
+        attackOrderChoices: 2,
+        attackRepeatChance: 0.12
+      },
+      // Easy is forgiving, Normal is the default, and Hard keeps the original challenge.
+      difficultyDefault: "normal",
+      difficultyModes: {
+        easy: {
+          playerHp: 145, queenHp: 88, playerDamageMultiplier: 1.24,
+          queenDamageMultiplier: 0.62, queenWindupMultiplier: 1.4,
+          queenCooldownMultiplier: 1.32, queenDecisionMultiplier: 1.3,
+          queenReactWindowMultiplier: 0.72, queenReactionCooldownMultiplier: 1.5,
+          queenPhaseSpeedMultiplier: 0.86, blockDamageMultiplier: 0.28,
+          dashMilliseconds: 260, dashCooldownMilliseconds: 300,
+          diamondCostMultiplier: 0.65
+        },
+        normal: {
+          // Old -> new: Queen HP 126 -> 150, player damage x1.12 -> x1.05,
+          // Queen damage x0.78 -> x0.86, attack cooldown x1.20 -> x1.08,
+          // decision interval x1.15 -> x1.08, power-cost multiplier x0.78 -> x1
+          // (3-diamond moves cost 2 -> 3; Aurora Break costs 3 -> 4).
+          // Queen wind-up x1.12 -> x1 keeps her major attacks visibly telegraphed.
+          playerHp: 125, queenHp: 150, playerDamageMultiplier: 1.05,
+          queenDamageMultiplier: 0.86, queenWindupMultiplier: 1,
+          queenCooldownMultiplier: 1.08, queenDecisionMultiplier: 1.08,
+          queenReactWindowMultiplier: 0.8, queenReactionCooldownMultiplier: 1.3,
+          queenPhaseSpeedMultiplier: 0.94, blockDamageMultiplier: 0.38,
+          dashMilliseconds: 225, dashCooldownMilliseconds: 350,
+          diamondCostMultiplier: 1
+        },
+        hard: {
+          playerHp: 110, queenHp: 132, playerDamageMultiplier: 1,
+          queenDamageMultiplier: 0.94, queenWindupMultiplier: 1.06,
+          queenCooldownMultiplier: 1.08, queenDecisionMultiplier: 1,
+          queenReactWindowMultiplier: 0.94, queenReactionCooldownMultiplier: 1.08,
+          queenPhaseSpeedMultiplier: 1.04, blockDamageMultiplier: 0.48,
+          dashMilliseconds: 195, dashCooldownMilliseconds: 410,
+          diamondCostMultiplier: 1
+        }
+      },
+      // Mine skills now support combat without adding extra skill buttons to the arena.
+      skills: {
+        "skill-python": { healAmount: 18, healTriggerHp: 38 },
+        "skill-c": { blockDamageMultiplier: 0.25 },
+        "skill-javascript": { dashCooldownMultiplier: 0.78 },
+        "skill-html": { diamondDiscount: 1 },
+        "skill-css": { playerDamageMultiplier: 1.1 },
+        "skill-linux": { blockDamageMultiplier: 0.3 }
       },
       phases: [
         {
@@ -420,15 +506,7 @@ window.PORTFOLIO_DATA = {
             { id: "ice-spikes", name: "Crownfall Spikes", type: "spikes", damage: 25, range: 760, laneHalfWidth: 106, windupMilliseconds: 700, recoveryMilliseconds: 650, cooldownMilliseconds: 980 }
           ]
         }
-      ],
-      skills: {
-        "skill-python": { name: "Python", effect: "heal", amount: 24, triggerHp: 34 },
-        "skill-c": { name: "C", effect: "shield", chargesPerRound: 1 },
-        "skill-javascript": { name: "JavaScript", effect: "dash", speedMultiplier: 1.35, durationMultiplier: 1.2 },
-        "skill-html": { name: "HTML", effect: "discount", amount: 1, minimumCost: 1 },
-        "skill-css": { name: "CSS", effect: "burst", amount: 9, usesPerRound: 1 },
-        "skill-linux": { name: "Linux", effect: "block", damageMultiplier: 0.42 }
-      }
+      ]
     },
     diamondsPerTreasure: 2,
     combos: [
@@ -442,17 +520,18 @@ window.PORTFOLIO_DATA = {
         x: 0.88, y: 0.61, walkX: 0.86, walkY: 0.84, rewardDiamonds: 2,
         rounds: 3, requiredHits: 2, leadInMilliseconds: 650, hitWindowMilliseconds: 950, betweenRoundsMilliseconds: 300
       },
-      {
-        id: "ice-wall", world: "school", icon: "🧊", label: "Ice Wall", description: "Strike the wall during the brief warm flash.", comboId: "lunar-flare",
-        x: 0.5, y: 0.3, walkX: 0.5, walkY: 0.82, rewardDiamonds: 2,
-        rounds: 3, requiredHits: 2, leadInMilliseconds: 650, hitWindowMilliseconds: 950, betweenRoundsMilliseconds: 300
-      },
-      {
-        id: "frozen-door", world: "university", icon: "❄️", label: "Frozen Door", description: "Tap when the lock's light turns gold.", comboId: "prism-shatter",
-        x: 0.5, y: 0.3, walkX: 0.5, walkY: 0.82, rewardDiamonds: 2,
-        rounds: 3, requiredHits: 2, leadInMilliseconds: 650, hitWindowMilliseconds: 950, betweenRoundsMilliseconds: 300
-      }
     ],
+    lowHpQuiz: {
+      triggerHp: 25,
+      questions: [
+        { prompt: "Which project used AND, OR, and NOT gates on a breadboard?", options: ["Logic Gates", "Hour of AI", "GoKarabakh", "Ecore · GameHaton"], answer: "Logic Gates" },
+        { prompt: "Which algorithm did I explain at Hour of AI?", options: ["Square", "Random", "Back and Forth", "Complex Path"], answer: "Square" },
+        { prompt: "What did our team build for GameHaton?", options: ["Ecore, a web application", "A LEGO robot", "A QR queue for bus stops", "A tourism and service platform"], answer: "Ecore, a web application" },
+        { prompt: "What was my role on the GoKarabakh final project?", options: ["Frontend Developer", "I explained Square at Hour of AI", "I programmed the LEGO robot", "I taught Random and Back and Forth"], answer: "Frontend Developer" },
+        { prompt: "Which item is in my listed languages and tools?", options: ["Python", "React", "TypeScript", "SQL"], answer: "Python" },
+        { prompt: "What did our Robotics project use?", options: ["A LEGO-built robot", "Bug Arena", "A breadboard with AND, OR, and NOT", "A QR code queue"], answer: "A LEGO-built robot" }
+      ]
+    },
     questions: [
       { prompt: "In Python, what does list(range(2, 5)) produce?", options: ["[2, 3, 4]", "[2, 3, 4, 5]", "[0, 1, 2, 3, 4]", "[3, 4, 5]"], answer: "[2, 3, 4]" },
       { prompt: "In C, which symbol ends a typical statement?", options: [";", ":", ".", ","], answer: ";" },
@@ -503,7 +582,7 @@ window.PORTFOLIO_DATA = {
       unsupportedMessage: "This browser does not support Web Audio. Game progress still saves."
     },
     cv: {
-      href: "picture/cv/Turkan_cv.pdf",
+      href: "docs/turkan-baghirzade-resume.pdf",
       lockedLabel: "CV locked",
       openLabel: "Open CV ↗",
       lockedAria: "CV locked. Collect all Mine skills and defeat the Ice Queen to unlock it.",
@@ -613,6 +692,16 @@ window.PORTFOLIO_DATA = {
     ],
     progressLabel: "Scenes visited"
   },
+  contact: {
+    navLabel: "Contact",
+    kicker: "CONTACT",
+    title: "Find me online.",
+    intro: "You can find my professional profiles here.",
+    githubLabel: "GitHub",
+    githubUrl: "https://github.com/TurkanBaghirzade",
+    linkedinLabel: "LinkedIn",
+    linkedinUrl: "https://linkedin.com/in/turkan-baghirzade-514835374"
+  },
   footer: {
     githubLabel: "GitHub",
     githubUrl: "https://github.com/TurkanBaghirzade",
@@ -644,6 +733,24 @@ document.querySelectorAll("[data-href]").forEach((node) => {
   if (typeof value === "string") node.href = value;
 });
 
+const ingressSkillCards = document.querySelector("[data-ingress-skill-cards]");
+if (ingressSkillCards) {
+  const skills = window.PORTFOLIO_DATA.skillsScene.items.filter((skill) => skill.category === "Ingress Academy course");
+  const escapeSkillText = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  ingressSkillCards.innerHTML = skills.map((skill, index) => {
+    const descriptionId = `ingress-skill-description-${index + 1}`;
+    return `<article class="journey-ingress-skill"><button type="button" class="journey-ingress-skill-button" aria-expanded="false" aria-controls="${descriptionId}">${escapeSkillText(skill.title)}</button><p id="${descriptionId}" class="journey-ingress-skill-description" hidden>${escapeSkillText(skill.description)}</p></article>`;
+  }).join("");
+  ingressSkillCards.addEventListener("click", (event) => {
+    const button = event.target.closest(".journey-ingress-skill-button");
+    if (!button || !ingressSkillCards.contains(button)) return;
+    const description = document.getElementById(button.getAttribute("aria-controls"));
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!expanded));
+    description.hidden = expanded;
+  });
+}
+
 const projectsGrid = document.querySelector("[data-project-groups]");
 if (projectsGrid) {
   const portfolioData = window.PORTFOLIO_DATA;
@@ -670,6 +777,9 @@ if (projectsGrid) {
     const boxes = items.map(({ project, index }) => {
       const title = project.boxTitle || project.title;
       const panelId = `project-box-panel-${index + 1}`;
+      const preview = project.image
+        ? `<img class="magic-box-preview${project.imageFit === "contain" ? " is-contained" : ""}" src="${escapeHtml(project.image)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+        : "";
       const image = project.image
         ? `<figure class="magic-box-art${project.imageFit === "contain" ? " is-contained" : ""}"><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.boxImageAlt || project.imageAlt || "")}" loading="lazy" decoding="async">${project.boxImageCaption || project.imageCaption ? `<figcaption>${escapeHtml(project.boxImageCaption || project.imageCaption)}</figcaption>` : ""}</figure>`
         : `<div class="magic-box-art magic-box-icon-art" aria-hidden="true"><span>${escapeHtml(project.boxIcon)}</span></div>`;
@@ -682,7 +792,8 @@ if (projectsGrid) {
         : "";
 
       return `<article class="magic-project-box">
-        <button class="magic-box-lid" type="button" aria-expanded="false" aria-controls="${panelId}" aria-label="${escapeHtml(projectsPage.openBox)}: ${escapeHtml(title)}" data-open-label="${escapeHtml(projectsPage.openBox)}" data-close-label="${escapeHtml(projectsPage.closeBox)}" data-project-title="${escapeHtml(title)}">
+        <button class="magic-box-lid${preview ? " has-preview" : ""}" type="button" aria-expanded="false" aria-controls="${panelId}" aria-label="${escapeHtml(projectsPage.openBox)}: ${escapeHtml(title)}" data-open-label="${escapeHtml(projectsPage.openBox)}" data-close-label="${escapeHtml(projectsPage.closeBox)}" data-project-title="${escapeHtml(title)}">
+          ${preview}
           <span class="magic-box-gem" aria-hidden="true">${escapeHtml(project.boxIcon)}</span>
           <span class="magic-box-title">${escapeHtml(title)}</span>
           <span class="magic-box-action">${escapeHtml(projectsPage.openBox)}</span>
@@ -721,4 +832,3 @@ if (projectsGrid) {
     panel.hidden = isOpen;
   });
 }
-

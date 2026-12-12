@@ -1,67 +1,43 @@
-# Turkan Baghirzade — Personal Portfolio
+﻿# My portfolio
 
-A personal portfolio for sharing my studies, interests, and project work. The site uses a 2D game-inspired starlight-fairy theme, the fairy character from my uploaded concept image, original CSS artwork, and my own photos.
+I made this site to share my studies and projects in two ways: a classic portfolio and a small fairy-academy adventure.
 
-## Pages and features
+**Live site:** [TurkanBaghirzade.github.io](https://TurkanBaghirzade.github.io)
 
-- **Home (`index.html`):** a normal, scrollable portfolio homepage with a first visit choice between the site and game, using the portfolio’s dark violet theme.
-- **Game (`game.html`):** the full-screen fairy game entry. The Classic view link returns to the normal homepage.
-- **My journey (`about.html`):** my portrait and fairy avatar, education, skills, hobbies, selected projects, and volunteer experience, arranged in a dark violet theme.
-- **Projects (`projects.html`):** university projects, GameHaton, GoGarabakh, and the Urban Planning Ideathon. Project photos, video links, and available project links are included in the same dark violet theme.
-- **Exploration:** click or drag on the ground to walk, or use arrow keys/WASD. Open the glowing gate by clicking, pressing E nearby, or scrolling; explore the library, interact with its books, blackboard, trophy shelf, and sketchbook, then use its exit to return outside.
-- **Game progression:** follow the pixie’s Mine, obstacle-run, and Ice Queen quests; collect stars and diamonds in five themed obstacle runs, solve Logic Gates, Robotics, and Bug Arena puzzles, earn badges, and unlock the CV after collecting every Mine skill and winning the battle. Soft synthesized ambience and effects can be muted.
-- **Responsive layout:** navigation and content adapt to smaller screens, with reduced-motion support.
+## Two ways to explore
 
-Skills, quests, achievements, obstacle-run rewards, visited worlds, and sound preference save in the visitor's browser using `localStorage`. The site does not use a server, collect form data, or display a public email address.
+- **Classic site:** Home, My journey, Projects, and Contact pages.
+- **Game version:** travel through connected worlds, visit the Skills Mine and Magic Bag, try the obstacle run, and face the Ice Queen. The map book helps move between scenes. You can skip the game and use Classic view at any time.
 
-## Project structure
-
-```text
-.
-├── index.html
-├── game.html
-├── about.html
-├── projects.html
-├── styles.css
-├── script.js
-├── game.js
-├── js/
-│   ├── battle.js
-│   ├── data.js
-│   └── obstacle-run.js
-├── picture/
-│   ├── Turkan-portrait.jpg
-│   ├── background.jpeg
-│   ├── contact.jpeg
-│   ├── home.jpeg
-│   ├── library.jpeg
-│   ├── personality.jpeg
-│   ├── projects.jpeg
-│   ├── skills.jpeg
-│   └── projects_pictures/
-│       ├── project_1.jpg
-│       ├── project_2.jpg
-│       └── project_3.jpg
-├── assets/
-│   ├── fairy-avatar.svg
-│   └── turkan-fairy.png
-├── .gitignore
-└── README.md
-```
+The game also has a CV unlock path after completing its quests.
 
 ## Run locally
 
-Open `index.html` in a browser. No build step or package installation is required. The first visit choice is remembered in local storage.
+Open `index.html` in a browser, or serve this folder with any local static web server. There is no build step or package installation.
 
-## Publish with GitHub Pages
+## Folder structure
 
-1. Push this repository to the `main` branch of `TurkanBaghirzade/TurkanBaghirzade.github.io`.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. After GitHub Pages finishes deploying, visit <https://TurkanBaghirzade.github.io/>.
+```text
+.
+|-- index.html, about.html, projects.html, game.html
+|-- css/
+|   |-- styles.css
+|-- js/
+|   |-- classic.js, data.js, about-book.js
+|   |-- game/
+|       |-- home-scene.js, battle.js, obstacle-run.js
+|-- images/
+|   |-- backgrounds/, game/, profile/, projects/
+|-- docs/
+|   |-- turkan-baghirzade-resume.pdf
+|   |-- archive/
+|-- README.md
+```
 
-## Project notes
+## Technologies
 
-Project descriptions are based on my studies, project photos, and the details I provided. The optimized JPEG project images are used on the site; the original photo uploads are preserved locally and excluded from Git. The CV at `picture/cv/Turkan_cv.pdf` is included for the game’s unlock reward and will be publicly reachable on GitHub Pages when deployed. The game hides its link until the quests are complete, but this is a presentation gate only: anyone with the PDF URL can access it once deployed.
+HTML, CSS, JavaScript, and GitHub Pages.
 
-This repository contains the website source. The full AI conversation export required by the course is a separate submission item and should be exported from the AI chat interface.
+## Credits
+
+The character and background images were generated with AI tools. I wrote the code with AI assistance from Codex and Copilot, as required by my course. The fairy-academy theme takes inspiration from fairy fantasy worlds; the artwork in this portfolio is original. The idea of an interactive resume came from an example in my course.
