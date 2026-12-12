@@ -91,9 +91,7 @@ if (welcomeOverlay) {
     console.warn("Could not read the saved portfolio view.", error);
   }
 
-  if (savedChoice === "game") {
-    window.location.replace("game.html");
-  } else if (savedChoice !== "classic") {
+  if (savedChoice !== "classic" && savedChoice !== "game") {
     welcomeOverlay.hidden = false;
     welcomeOverlay.querySelector('[data-choice="game"]').focus();
   }
